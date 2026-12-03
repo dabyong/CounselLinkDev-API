@@ -3,6 +3,7 @@ using System.Text;
 using Microsoft.AspNetCore.WebUtilities;
 using OpenIddict.Abstractions;
 using CounselLink.Erp.Portal;
+using CounselLink.Erp.Data;
 using static CounselLink.Erp.Auth.AuthorityHost;
 using static OpenIddict.Abstractions.OpenIddictConstants;
 
@@ -20,10 +21,21 @@ internal static class AuthorityOperator
             await DirectorPilotOperator.Run(operation,data,services.GetRequiredService<IConfiguration>());
             return;
         }
+        var passwords = services.GetRequiredService<Passwords>();
+        var syntheticOperation = passwords.UsesSyntheticPasswords &&
+            operation is "prepare" or "sync-synthetic-passwords" or "verify-synthetic-passwords";
+        if (syntheticOperation)
+            await services.GetRequiredService<ErpDatabase>().VerifyFixtureAsync(CancellationToken.None);
         await using var tx = await data.Begin();
         string? response = null;
         switch (operation)
         {
+            case "prepare" when syntheticOperation:
+            case "sync-synthetic-passwords" when syntheticOperation:
+            case "verify-synthetic-passwords" when syntheticOperation:
+                if (operation == "prepare") await SyntheticCredentials.Prepare(data);
+                response = await SyntheticCredentials.Synchronize(data, passwords, operation == "verify-synthetic-passwords");
+                break;
             case "prepare":
                 await Prepare(services, data, settings);
                 await data.Audit("accounts_prepared", Guid.NewGuid());

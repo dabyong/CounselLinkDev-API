@@ -1,6 +1,6 @@
 # Simplified synthetic API
 
-Use HTTPS. Send JSON with `username` and `password` to `POST /api/Auth/UserLogin` or `POST /api/Auth/Login`. Send the issued Bearer token with protected API requests. Use `GET /api/Auth/UserInfo` to read server-resolved identity and `POST /api/Auth/Logout` to revoke the current session.
+Use HTTPS. `GET /health` and `GET /swagger/v1/swagger.json` are available directly. Send JSON with `username` and `password` to `POST /api/Auth/UserLogin` or `POST /api/Auth/Login`. An active account in the guarded synthetic environment uses its username as its password. Inactive accounts and incorrect credentials receive HTTP 401. A successful response returns the JWT in `data.accessToken`. Send `Authorization: Bearer <token>` on protected requests. Use `GET /api/Auth/UserInfo` for server-resolved identity and `POST /api/Auth/Logout` to revoke the current session. Logout returns HTTP 204 and token reuse returns HTTP 401.
 
 | Surface | Authorization |
 | --- | --- |

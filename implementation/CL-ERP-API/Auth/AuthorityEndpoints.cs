@@ -171,16 +171,16 @@ internal static class AuthorityEndpoints
         var password = form["password"].ToString();
         var correlation = Guid.NewGuid();
         CredentialAction? action = null;
-        if (proof.Length == 43 && password.Length is >= 15 and <= 256)
+        if (proof.Length == 43 && passwords.AllowsLength(password))
             action = await data.One<CredentialAction>("""
-                SELECT c.ActionId,c.AccountId,c.Purpose FROM auth.CredentialAction c
+                SELECT c.ActionId,c.AccountId,c.Purpose,a.Alias FROM auth.CredentialAction c
                 JOIN auth.Account a ON a.AccountId=c.AccountId
                 JOIN [identity].UserAccount u ON u.AccountID=a.AccountId
                 WHERE c.Digest=@digest AND c.EndedUtc IS NULL AND c.ExpiresUtc>SYSUTCDATETIME()
                   AND u.AccountStatus='UNPROVISIONED'
                   AND ((c.Purpose='ACTIVATE' AND a.State='PENDING') OR (c.Purpose='RECOVER' AND a.State='ACTIVE'))
                 """, new { digest = SHA256.HashData(Encoding.ASCII.GetBytes(proof)) });
-        if (action is null)
+        if (action is null || !passwords.AllowsCredential(action.Alias, password))
         {
             await data.Audit("credential_refused", correlation);
             return Results.Json(new { code = "invalid_credential_action" }, statusCode: 400);
@@ -257,5 +257,5 @@ internal static class AuthorityEndpoints
         new Dictionary<string, string?> { [OpenIddictServerAspNetCoreConstants.Properties.Error] = code }), [Server]);
     private static TimeSpan Min(TimeSpan left, TimeSpan right) => left < right ? left : right;
     private sealed record Revocation(Guid SessionId);
-    private sealed record CredentialAction(Guid ActionId, Guid AccountId, string Purpose);
+    private sealed record CredentialAction(Guid ActionId, Guid AccountId, string Purpose, string Alias);
 }

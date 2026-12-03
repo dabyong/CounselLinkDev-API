@@ -108,7 +108,7 @@ internal sealed class AuthorityData(ProtocolStore protocol, IConfiguration confi
         }
     }
 
-    internal async Task VerifyStartup(bool operatorMode)
+    internal async Task VerifyStartup(bool operatorMode, bool syntheticPasswords)
     {
         await using var tx = await Begin();
         var role = operatorMode ? "cl9a_erp_security_operator" : "cl9a_erp_runtime";
@@ -141,12 +141,17 @@ internal sealed class AuthorityData(ProtocolStore protocol, IConfiguration confi
              OR (SELECT COUNT(*) FROM ops.SeedManifest)<>1
              OR NOT EXISTS (SELECT 1 FROM ops.SeedManifest WHERE ManifestKey='GUIDANCE_DEMO' AND ManifestVersion=1 AND DataSha256=@digest)
              OR EXISTS (SELECT a.AccountId FROM auth.Account a LEFT JOIN auth.Credential c ON c.AccountId=a.AccountId
-               WHERE (a.State='ACTIVE' AND c.AccountId IS NULL) OR (a.State='PENDING' AND c.AccountId IS NOT NULL))
-             OR (SELECT COUNT(*) FROM auth.Account) NOT IN (0,32)
+               WHERE (a.State='ACTIVE' AND c.AccountId IS NULL)
+                  OR (@syntheticPasswords=0 AND a.State='PENDING' AND c.AccountId IS NOT NULL))
+             OR (@syntheticPasswords=0 AND (SELECT COUNT(*) FROM auth.Account) NOT IN (0,32))
+             OR (@syntheticPasswords=1 AND @operatorMode=0 AND EXISTS(
+                SELECT 1 FROM [identity].UserAccount u
+                WHERE u.AccountStatus='UNPROVISIONED'
+                  AND NOT EXISTS (SELECT 1 FROM auth.Account a WHERE a.AccountId=u.AccountId)))
              OR EXISTS (SELECT 1 FROM auth.SessionGrant g LEFT JOIN auth.OpenIddictAuthorizations a ON a.Id=g.AuthorizationId
                WHERE a.Id IS NULL)
               THROW 56001,'Phase 5B fixture or runtime integrity refused.',1;
-            """);
+            """, new { operatorMode, syntheticPasswords });
         var versions = (await Db.QueryAsync<string>("""
             SELECT VersionKey+'|'+CONVERT(char(64),ScriptSha256,2) FROM ops.SchemaMigration ORDER BY VersionKey
             """, transaction: Tx)).ToArray();

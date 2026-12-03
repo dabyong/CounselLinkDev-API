@@ -1,6 +1,6 @@
 # CounselLinkDev API
 
-Local publication review for the accepted Phase 9A simplified backend. The Counseling API is in `CL-API`, the reproduced ERP API is in `implementation/CL-ERP-API`, and the combined entry point is in `implementation/CounselLink.Hosted`. The accepted source revision and path-level SHA-256 inventory are in [the publication manifest](PUBLICATION-MANIFEST.json).
+The cumulative CounselLink API includes the Counseling API in `CL-API`, the reproduced ERP API in `implementation/CL-ERP-API`, and the combined entry point in `implementation/CounselLink.Hosted`. The source revision and path-level SHA-256 inventory are in [the publication manifest](PUBLICATION-MANIFEST.json).
 
 ## Build
 

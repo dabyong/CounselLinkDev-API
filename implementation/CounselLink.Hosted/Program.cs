@@ -30,6 +30,12 @@ foreach (var feature in new[] { "Phase72B:ManagementEnabled", "Phase73A:Operatio
 foreach (var feature in new[] { "Phase72B:ManagementEnabled", "Phase73A:OperationsEnabled", "Phase73B:CaseTransfersEnabled" })
     builder.Configuration[feature] ??= "true";
 HostedStage.Admit(builder);
+var passwordPepper = new byte[32];
+var configuredPepper = builder.Configuration["HostedSynthetic:PasswordPepper"];
+if (configuredPepper is not { Length: 44 } ||
+    !Convert.TryFromBase64String(configuredPepper, passwordPepper, out var pepperLength) ||
+    pepperLength != passwordPepper.Length)
+    throw new InvalidOperationException("HostedSynthetic:PasswordPepper requires a protected 32-byte base64 key.");
 var runOperator = args is ["--authority-operator"];
 if (args.Length != 0 && !runOperator || runOperator && !Console.IsInputRedirected)
     throw new InvalidOperationException("Only serving startup or redirected operator input is supported.");
@@ -51,7 +57,7 @@ builder.Services.AddSingleton(new SyntheticFixture(HostedStage.Database, "Counse
     "CC143A6FD8A730EAEDAC80DFA037618E2C6A51AA9817C9600829176B510931F5",
     new DateOnly(2031, 2, 15), 443));
 builder.Services.AddScoped<AuthorityData>();
-builder.Services.AddSingleton<Passwords>();
+builder.Services.AddSingleton(new Passwords(passwordPepper));
 builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<SimpleSessions>();
 builder.Services.AddScoped<ResourceIdentity>();

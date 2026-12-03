@@ -253,7 +253,9 @@ internal static class AuthorityHost
     internal static async Task Verify(WebApplication app, bool operatorMode)
     {
         await using var scope = app.Services.CreateAsyncScope();
-        await scope.ServiceProvider.GetRequiredService<AuthorityData>().VerifyStartup(operatorMode);
+        var passwords = scope.ServiceProvider.GetRequiredService<Passwords>();
+        await scope.ServiceProvider.GetRequiredService<AuthorityData>()
+            .VerifyStartup(operatorMode, passwords.UsesSyntheticPasswords);
         if (operatorMode) return;
         _ = app.Services.GetRequiredService<CounselorScope>();
         if (PortalEnabled(app.Configuration))
@@ -431,11 +433,28 @@ internal sealed class Passwords
     private readonly PasswordHasher<object> hasher = new();
     private readonly object user = new();
     private readonly string dummy;
+    private readonly byte[]? syntheticPepper;
 
-    public Passwords() => dummy = Hash(Convert.ToHexString(RandomNumberGenerator.GetBytes(32)));
-    internal string Hash(string password) => hasher.HashPassword(user, password);
+    public Passwords() : this(null) { }
+
+    internal Passwords(byte[]? syntheticPepper)
+    {
+        this.syntheticPepper = syntheticPepper;
+        dummy = Hash(Convert.ToHexString(RandomNumberGenerator.GetBytes(32)));
+    }
+
+    internal bool UsesSyntheticPasswords => syntheticPepper is not null;
+    internal bool AllowsLength(string password) =>
+        password.Length is >= 15 and <= 256 || UsesSyntheticPasswords && password.Length == 7;
+    internal bool AllowsCredential(string alias, string password) =>
+        AllowsLength(password) && (!UsesSyntheticPasswords || string.Equals(alias, password, StringComparison.Ordinal));
+
+    internal string Hash(string password) => hasher.HashPassword(user, HashInput(password));
     internal PasswordVerificationResult Verify(string? hash, string password) =>
-        hasher.VerifyHashedPassword(user, hash ?? dummy, password);
+        hasher.VerifyHashedPassword(user, hash ?? dummy, HashInput(password));
+
+    private string HashInput(string password) => syntheticPepper is null ? password :
+        Convert.ToBase64String(HMACSHA256.HashData(syntheticPepper, System.Text.Encoding.UTF8.GetBytes(password)));
 }
 
 internal sealed class LiveIntrospection(AuthorityData data, AuthoritySettings settings) : IOpenIddictServerHandler<HandleIntrospectionRequestContext>
