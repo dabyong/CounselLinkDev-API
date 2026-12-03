@@ -21,7 +21,7 @@ internal static class DirectorEligibility
         if (actor.Student || (clinical ? !Roster.Contains(actor.Id,StringComparer.Ordinal) : actor.Id!="EMP0307"))
             return Results.StatusCode(403);
         if (request.CorrelationId==Guid.Empty || request.Department is null || !Departments.Contains(request.Department,StringComparer.Ordinal) ||
-            request.Year!=2030 || request.Program is { Length:>10 or 0 } ||
+            request.Year!=fixture.PilotYear || request.Program is { Length:>10 or 0 } ||
             request.EmployeeId is not null && !ResourceGate.ValidId(request.EmployeeId) ||
             request.Grade is <1 or >12 ||
             request.Capability is not ("director_roster" or "director_eligibility_write" or "director_assignments" or

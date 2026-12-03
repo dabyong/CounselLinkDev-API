@@ -12,7 +12,7 @@ internal sealed partial class DirectorManagement
     private async Task<IResult> CaseWork(HttpContext http,int id,int year,string department) =>
         await Within(http,false,async (store,request,ct) =>
         {
-            if (!ManagementStore.Departments.Contains(department) || year!=ManagementStore.Year || id<=0) return Results.BadRequest();
+            if (!ManagementStore.Departments.Contains(department) || year!=store.Year || id<=0) return Results.BadRequest();
             await store.Grants(request.Actor.Account,CaseTransfer,year,[department]);
             if (await authority.DirectorFacts(request.Token,null,department,year,null,null,CaseTransfer,ct) is null)
                 return Results.NotFound();
@@ -28,7 +28,7 @@ internal sealed partial class DirectorManagement
     private async Task<IResult> ClinicalCase(HttpContext http,int id,int year,string department) =>
         await Within(http,false,async (store,request,ct) =>
         {
-            if (!ManagementStore.Departments.Contains(department) || year!=ManagementStore.Year || id<=0) return Results.BadRequest();
+            if (!ManagementStore.Departments.Contains(department) || year!=store.Year || id<=0) return Results.BadRequest();
             await store.Grants(request.Actor.Account,"clinical_read",year,[department]);
             var snapshot=await store.Case(id);
             if (snapshot is null || snapshot.Department!=department) return Results.NotFound();
@@ -53,10 +53,10 @@ internal sealed partial class DirectorManagement
             if (id<=0 || item<=0 || type is not ("session" or "assessment")) return Results.BadRequest();
             var snapshot=await store.Case(id);
             if (snapshot is null || snapshot.OwnerAccount!=request.Actor.Account || snapshot.Owner!=request.Actor.Id) return Results.NotFound();
-            await store.Grants(request.Actor.Account,"clinical_read",ManagementStore.Year,[snapshot.Department]);
-            await store.Grants(request.Actor.Account,HandoffAccept,ManagementStore.Year,[snapshot.Department]);
-            await VerifyCaseEnrollment(request,snapshot,ManagementStore.Year,ct);
-            var live=await authority.DirectorFacts(request.Token,request.Actor.Id,snapshot.Department,ManagementStore.Year,
+            await store.Grants(request.Actor.Account,"clinical_read",store.Year,[snapshot.Department]);
+            await store.Grants(request.Actor.Account,HandoffAccept,store.Year,[snapshot.Department]);
+            await VerifyCaseEnrollment(request,snapshot,store.Year,ct);
+            var live=await authority.DirectorFacts(request.Token,request.Actor.Id,snapshot.Department,store.Year,
                 snapshot.Program,snapshot.Grade,HandoffAccept,ct);
             if (live is not {Eligible:true} || !await store.CareScope(snapshot,request.Actor.Id,ManagementStore.Day(live.AsOf)))
                 return Results.NotFound();
@@ -77,7 +77,7 @@ internal sealed partial class DirectorManagement
         ManagementStore store,VerifiedRequest request,DirectorCommand c,CancellationToken ct)
     {
         var capability=Operations[c.Operation];
-        if (c.Year!=ManagementStore.Year) throw new ManagementFailure(404,"resource_not_found");
+        if (c.Year!=store.Year) throw new ManagementFailure(404,"resource_not_found");
         await store.Grants(request.Actor.Account,capability,c.Year,[c.Department]);
         var snapshot=await store.Case((int)c.Id!.Value);
         if (snapshot is null || snapshot.Department!=c.Department) throw new ManagementFailure(404,"resource_not_found");

@@ -31,7 +31,13 @@ internal sealed class ManagementFailure(int status,string code) : Exception(code
     internal string Code { get; }=code;
 }
 
-internal sealed partial class ManagementStore(IDbConnection db,IDbTransaction tx,CancellationToken ct)
+internal sealed record DirectorCalendar(int Year)
+{
+    internal DateTime Start => new(Year,8,1);
+    internal DateTime End => Start.AddYears(1);
+}
+
+internal sealed partial class ManagementStore(IDbConnection db,IDbTransaction tx,CancellationToken ct,DirectorCalendar calendar)
 {
     internal const string ScopeLockSql="""
         DECLARE @status int;
@@ -39,10 +45,10 @@ internal sealed partial class ManagementStore(IDbConnection db,IDbTransaction tx
             @LockMode=@Mode,@LockOwner='Transaction',@LockTimeout=8000;
         IF @status<0 THROW 56420,'Effective scope unavailable.',1;
         """;
-    internal const int Year=2030;
+    internal int Year => calendar.Year;
     internal static readonly string[] Departments=["SHAS","SACE","SECAP","SABH","BES"];
-    internal static readonly DateTime Start=new(2030,8,1);
-    internal static readonly DateTime End=Start.AddYears(1);
+    internal DateTime Start => calendar.Start;
+    internal DateTime End => calendar.End;
 
     internal static DateTime Day(DateOnly date) => date.ToDateTime(TimeOnly.MinValue);
     internal Task Execute(string sql,object? args=null) => db.ExecuteAsync(new CommandDefinition(sql,args,tx,10,cancellationToken:ct));

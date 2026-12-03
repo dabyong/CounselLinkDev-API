@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Transactions;
 using CounselLink.API.Authorization;
 using CounselLink.Erp.Auth;
 using CounselLink.Erp.Data;
@@ -20,6 +21,10 @@ internal sealed class SimpleBridge(IServiceScopeFactory scopes) : ILocalAuthorit
 
     public async Task<ErpFacts?> Facts(string token, string purpose, string id, CancellationToken ct, string? schoolYear)
     {
+        // The split-host implementation makes this lookup over HTTP. Preserve that
+        // transaction boundary while the caller holds its counseling write locks.
+        using var outsideCounseling = new TransactionScope(TransactionScopeOption.Suppress,
+            TransactionScopeAsyncFlowOption.Enabled);
         await using var scope = scopes.CreateAsyncScope();
         var services = scope.ServiceProvider;
         var result = await AuthorizationFacts.Read(new(token, purpose, id, schoolYear),

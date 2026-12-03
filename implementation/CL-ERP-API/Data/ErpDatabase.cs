@@ -37,13 +37,16 @@ public sealed class ErpDatabase(SyntheticFixture fixture, IConfiguration? config
 
         DECLARE @observed binary(32), @rows bigint;
         EXEC ops.GetFixtureDigest @observed OUTPUT, @rows OUTPUT;
-        IF @rows <> 430 OR @observed IS NULL OR @observed <> CONVERT(binary(32), @Digest, 2)
+        IF @rows <> @FixtureRows OR @observed IS NULL OR @observed <> CONVERT(binary(32), @Digest, 2)
            OR (SELECT COUNT(*) FROM ops.SchemaMigration) <> 4
            OR NOT EXISTS (SELECT 1 FROM ops.SchemaMigration WHERE VersionKey = '001-initial'
             AND ScriptSha256 = 0x3603A05B9E81EB240237B812A8A715065B32C706C644DB0C668ED39E02C631D3)
-           OR (SELECT COUNT(*) FROM ops.SeedManifest) <> 1
+           OR (SELECT COUNT(*) FROM ops.SeedManifest) <> @ManifestVersion
            OR NOT EXISTS (SELECT 1 FROM ops.SeedManifest WHERE ManifestKey = 'GUIDANCE_DEMO'
-            AND ManifestVersion = 1 AND DataSha256 = @observed)
+            AND ManifestVersion = @ManifestVersion AND DataSha256 = @observed)
+           OR (@ManifestVersion=2 AND NOT EXISTS (SELECT 1 FROM ops.SeedManifest
+            WHERE ManifestKey='GUIDANCE_DEMO' AND ManifestVersion=1
+            AND DataSha256=0xCC143A6FD8A730EAEDAC80DFA037618E2C6A51AA9817C9600829176B510931F5))
             THROW 56001, 'Synthetic ERP fixture guard refused.', 1;
         """;
 
@@ -68,7 +71,8 @@ public sealed class ErpDatabase(SyntheticFixture fixture, IConfiguration? config
         try
         {
             await using var connection = await OpenAsync(cancellationToken);
-            await connection.ExecuteAsync(new CommandDefinition(VerifyData, new { fixture.Digest },
+            await connection.ExecuteAsync(new CommandDefinition(VerifyData,
+                new { fixture.Digest, fixture.FixtureRows, fixture.ManifestVersion },
                 cancellationToken: cancellationToken));
         }
         catch (SqlException exception)

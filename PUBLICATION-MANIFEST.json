@@ -8,7 +8,7 @@
   "approved_refs": [
     "refs/heads/main"
   ],
-  "clearance_status": "Written institutional clearance and owner approval confirmed for this exact API release, the private destination, and its recipient scope on 2026-12-04.",
+  "clearance_status": "Written institutional clearance and owner approval confirmed for this private API calendar correction and guarded SQL migration on 2026-12-04.",
   "manifest_self_hash": "Recorded externally",
   "files": [
     {
@@ -62,10 +62,10 @@
     {
       "path": "CL-API/Authorization/CaseTransferCommands.cs",
       "origin": {
-        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
-        "path": "CL-API/Authorization/CaseTransferCommands.cs"
+        "kind": "verified calendar correction",
+        "base_commit": "b41f73ded1d7313c85ba84f2c7e010a052e73131"
       },
-      "sha256": "04d9a9fa3f1fbc75ec864e3064d360ce142fa89b31d77d8643aa33aa19041e8a",
+      "sha256": "da705786ed432e0c0a4e345fb59c391d7d0ce029e86caebe1866f6704c645561",
       "mode": "100644",
       "clearance": "approved for the private API publication"
     },
@@ -82,10 +82,10 @@
     {
       "path": "CL-API/Authorization/CounselingModule.cs",
       "origin": {
-        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
-        "path": "CL-API/Authorization/CounselingModule.cs"
+        "kind": "verified calendar correction",
+        "base_commit": "b41f73ded1d7313c85ba84f2c7e010a052e73131"
       },
-      "sha256": "180b46dfecce1b9b80fee9bacd6994560bc1b342bbbe92a0af22e8e95d9d5646",
+      "sha256": "ee46188974f6858ed3b18192df2e811555d453218dbb0cd6ab189b825a97707c",
       "mode": "100644",
       "clearance": "approved for the private API publication"
     },
@@ -102,20 +102,20 @@
     {
       "path": "CL-API/Authorization/DirectorManagement.cs",
       "origin": {
-        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
-        "path": "CL-API/Authorization/DirectorManagement.cs"
+        "kind": "verified calendar correction",
+        "base_commit": "b41f73ded1d7313c85ba84f2c7e010a052e73131"
       },
-      "sha256": "493a5dbd389452fcfb12f3e86002a2a32cb0dc83066f94949bc044a2adc5fb60",
+      "sha256": "bb11efa3fecccba87237f4aa491e1a5d14f59d5d96a59d6a961fc2e6c4bfcebf",
       "mode": "100644",
       "clearance": "approved for the private API publication"
     },
     {
       "path": "CL-API/Authorization/DirectorScheduling.cs",
       "origin": {
-        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
-        "path": "CL-API/Authorization/DirectorScheduling.cs"
+        "kind": "verified calendar correction",
+        "base_commit": "b41f73ded1d7313c85ba84f2c7e010a052e73131"
       },
-      "sha256": "73b63b52619499b847424bfec846f10b17f7e0a3525a459a14d397310a56ceab",
+      "sha256": "73d5814ef8da7f4b23566cf51db669dec038209c99a2063def617ad5d5c82410",
       "mode": "100644",
       "clearance": "approved for the private API publication"
     },
@@ -132,20 +132,20 @@
     {
       "path": "CL-API/Authorization/ManagementStore.cs",
       "origin": {
-        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
-        "path": "CL-API/Authorization/ManagementStore.cs"
+        "kind": "verified calendar correction",
+        "base_commit": "b41f73ded1d7313c85ba84f2c7e010a052e73131"
       },
-      "sha256": "560190223ec0b0c05e7d7f95f66228006b6a2e928784e5425a7f17584c030f74",
+      "sha256": "838672dc4da0e2fe44713820f72d2f2fce6df2c4feda514ac338d18dd90a59b9",
       "mode": "100644",
       "clearance": "approved for the private API publication"
     },
     {
       "path": "CL-API/Authorization/OperationalAppointments.cs",
       "origin": {
-        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
-        "path": "CL-API/Authorization/OperationalAppointments.cs"
+        "kind": "verified calendar correction",
+        "base_commit": "b41f73ded1d7313c85ba84f2c7e010a052e73131"
       },
-      "sha256": "93f3c2a7e710ac0c8c538a677825a4a7b990d7f02abef9f472705be71a2cac37",
+      "sha256": "200d84163842fa6d3f75aa457b8037a8b40abc298f8e754e2b67da88fd3ee3bf",
       "mode": "100644",
       "clearance": "approved for the private API publication"
     },
@@ -780,6 +780,16 @@
       "clearance": "approved for the private API publication"
     },
     {
+      "path": "Database/Migrations/6A-SyntheticCalendar2026/Apply.sql",
+      "origin": {
+        "kind": "verified calendar correction",
+        "base_commit": "b41f73ded1d7313c85ba84f2c7e010a052e73131"
+      },
+      "sha256": "941107355274305a8ddd822c1b0cf2abe8bd0b400cdbebbd081900fc1d1b9935",
+      "mode": "100644",
+      "clearance": "approved for the private API publication"
+    },
+    {
       "path": "Database/Migrations/7.2.0-CounselorManagement/Apply.sql",
       "origin": {
         "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
@@ -1041,9 +1051,10 @@
     {
       "path": "config/settings.example.json",
       "origin": {
-        "kind": "new sanitized candidate material"
+        "kind": "verified calendar correction",
+        "base_commit": "b41f73ded1d7313c85ba84f2c7e010a052e73131"
       },
-      "sha256": "ee44cdf304c9c47418893d4c6d8bdf4e44fb5c4ddd87641a1d23d3adacf0bf50",
+      "sha256": "896d7677adb065c3e975782fdf940b1e2e82fbfef7362828780d066cfddf3c2e",
       "mode": "100644",
       "clearance": "approved for the private API publication"
     },
@@ -1057,11 +1068,22 @@
       "clearance": "approved for the private API publication"
     },
     {
+      "path": "docs/Calendar-2026.md",
+      "origin": {
+        "kind": "verified calendar correction",
+        "base_commit": "b41f73ded1d7313c85ba84f2c7e010a052e73131"
+      },
+      "sha256": "b8b13196b6d288aebe7eccdfea2d0585219edd63011906d928e5e2b2d71acc8b",
+      "mode": "100644",
+      "clearance": "approved for the private API publication"
+    },
+    {
       "path": "docs/Deployment.md",
       "origin": {
-        "kind": "new sanitized candidate material"
+        "kind": "verified calendar correction",
+        "base_commit": "b41f73ded1d7313c85ba84f2c7e010a052e73131"
       },
-      "sha256": "68b3706603128d8ba34bf1bb08f5ecc8fc09f2d193fc109034343d21679c1956",
+      "sha256": "0bb1671c5cc9fc183bd9b346e22f6bbd4a7c431919d0681f74bc7bb13e72efe7",
       "mode": "100644",
       "clearance": "approved for the private API publication"
     },
@@ -1096,10 +1118,10 @@
     {
       "path": "implementation/CL-ERP-API/Auth/AuthorityData.cs",
       "origin": {
-        "commit": "72c105644f5490c77940ebaeb617875085a067a0",
-        "path": "implementation/CL-ERP-API/Auth/AuthorityData.cs"
+        "kind": "verified calendar correction",
+        "base_commit": "b41f73ded1d7313c85ba84f2c7e010a052e73131"
       },
-      "sha256": "53fe900b264fd45e977bd7a00838c46ed4db830ae4075e01e367ee45e1e37c42",
+      "sha256": "a321d754bdce36f51600c3fc550d9d4927513bb9cbcc8011a82c4628d91916b1",
       "mode": "100644",
       "clearance": "approved for the private API publication"
     },
@@ -1116,30 +1138,30 @@
     {
       "path": "implementation/CL-ERP-API/Auth/AuthorityHost.cs",
       "origin": {
-        "commit": "72c105644f5490c77940ebaeb617875085a067a0",
-        "path": "implementation/CL-ERP-API/Auth/AuthorityHost.cs"
+        "kind": "verified calendar correction",
+        "base_commit": "b41f73ded1d7313c85ba84f2c7e010a052e73131"
       },
-      "sha256": "19c3c04710e3ead4eb18a05ee1fcecf7c601d805e85ffe8903fcbfe709b4543d",
+      "sha256": "f0ff603c364d6893c30c0bf7aff004ac3a579626e536d3ba2147b97754b1a509",
       "mode": "100644",
       "clearance": "approved for the private API publication"
     },
     {
       "path": "implementation/CL-ERP-API/Auth/AuthorityOperator.cs",
       "origin": {
-        "commit": "72c105644f5490c77940ebaeb617875085a067a0",
-        "path": "implementation/CL-ERP-API/Auth/AuthorityOperator.cs"
+        "kind": "verified calendar correction",
+        "base_commit": "b41f73ded1d7313c85ba84f2c7e010a052e73131"
       },
-      "sha256": "9e6ccffc1c06843d695acba327fb10f8566d2fab1b4fc97465ff96fdd4b5b386",
+      "sha256": "e1c9dbc9732b33812a3dabfb5656b5119f2869cf8088a360e3cb912afccb2f94",
       "mode": "100644",
       "clearance": "approved for the private API publication"
     },
     {
       "path": "implementation/CL-ERP-API/Auth/DirectorPilotOperator.cs",
       "origin": {
-        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
-        "path": "implementation/CL-ERP-API/Auth/DirectorPilotOperator.cs"
+        "kind": "verified calendar correction",
+        "base_commit": "b41f73ded1d7313c85ba84f2c7e010a052e73131"
       },
-      "sha256": "b13114c848d459ab82e74481bdb0890e9f45d2a7b1ceeadbdf435dd3309c8a33",
+      "sha256": "5ea8a273752b035921bc035dea29d68a61828e581629b9fc331118708520aa32",
       "mode": "100644",
       "clearance": "approved for the private API publication"
     },
@@ -1336,10 +1358,10 @@
     {
       "path": "implementation/CL-ERP-API/Data/ErpDatabase.cs",
       "origin": {
-        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
-        "path": "implementation/CL-ERP-API/Data/ErpDatabase.cs"
+        "kind": "verified calendar correction",
+        "base_commit": "b41f73ded1d7313c85ba84f2c7e010a052e73131"
       },
-      "sha256": "04dceb7dffc24bf85aaea0f2a426b431e04e8fef3ae926d69eb010777d6bac3a",
+      "sha256": "bd54f720522bcc32f4f14f2e7e4733f824bff7702188015721ad6cb5113503f1",
       "mode": "100644",
       "clearance": "approved for the private API publication"
     },
@@ -1356,10 +1378,10 @@
     {
       "path": "implementation/CL-ERP-API/Data/SyntheticFixture.cs",
       "origin": {
-        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
-        "path": "implementation/CL-ERP-API/Data/SyntheticFixture.cs"
+        "kind": "verified calendar correction",
+        "base_commit": "b41f73ded1d7313c85ba84f2c7e010a052e73131"
       },
-      "sha256": "60f8ab8f2714e0448b7ebdd2c14f9a03d882889925407366e4a278405d559d24",
+      "sha256": "b3ed2e1e1372df72461d52b4b23bd218ad7f8a1c0bc1d9724c7fe5fd64de224f",
       "mode": "100644",
       "clearance": "approved for the private API publication"
     },
@@ -1506,10 +1528,10 @@
     {
       "path": "implementation/CL-ERP-API/Resource/DirectorEligibility.cs",
       "origin": {
-        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
-        "path": "implementation/CL-ERP-API/Resource/DirectorEligibility.cs"
+        "kind": "verified calendar correction",
+        "base_commit": "b41f73ded1d7313c85ba84f2c7e010a052e73131"
       },
-      "sha256": "74173315841b33f9f4fc010fe2bdb4cf3e69505dc6cf0e3eccb381416ab32dc9",
+      "sha256": "e192b22ce96b7ffd1d469f971e96084a1b392460faf55602b344b7b4794f6158",
       "mode": "100644",
       "clearance": "approved for the private API publication"
     },
@@ -1556,20 +1578,20 @@
     {
       "path": "implementation/CounselLink.Hosted/Program.cs",
       "origin": {
-        "commit": "72c105644f5490c77940ebaeb617875085a067a0",
-        "path": "implementation/CounselLink.Hosted/Program.cs"
+        "kind": "verified calendar correction",
+        "base_commit": "b41f73ded1d7313c85ba84f2c7e010a052e73131"
       },
-      "sha256": "ab01dda01a0b037665b444508462b0407cca667b3bce5a7e0cb01032ad36fb9b",
+      "sha256": "1ae2845bcd9faa47524473c541e898c4744d6fc5fa4a0b2f054793e6c104bef7",
       "mode": "100644",
       "clearance": "approved for the private API publication"
     },
     {
       "path": "implementation/CounselLink.Hosted/SimpleBridge.cs",
       "origin": {
-        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
-        "path": "implementation/CounselLink.Hosted/SimpleBridge.cs"
+        "kind": "verified calendar correction",
+        "base_commit": "b41f73ded1d7313c85ba84f2c7e010a052e73131"
       },
-      "sha256": "b8c173506f69c7617399908b2e5fa5ec904ff73d2c32294504e910b037161486",
+      "sha256": "5f5291b995b6a52b1d7d674cd51bf1c61c43b6bb412929d525c428ddd313ef82",
       "mode": "100644",
       "clearance": "approved for the private API publication"
     },
@@ -1643,5 +1665,6 @@
       "path": "Credentials, protected configuration, fingerprint keys, certificates, DPAPI files, database backups, records, binaries, build and verification outputs, and original Git history",
       "reason": "Excluded by publication scope"
     }
-  ]
+  ],
+  "base_publication_commit": "b41f73ded1d7313c85ba84f2c7e010a052e73131"
 }

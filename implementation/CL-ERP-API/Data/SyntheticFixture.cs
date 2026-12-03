@@ -3,8 +3,11 @@ using System.Globalization;
 namespace CounselLink.Erp.Data;
 
 public sealed record SyntheticFixture(
-    string Database, string MarkerName, string MarkerValue, string Digest, DateOnly AsOf, int Port)
+    string Database, string MarkerName, string MarkerValue, string Digest, DateOnly ReferenceDate, int Port,
+    int PilotYear = 2030, int ManifestVersion = 1, int FixtureRows = 430, bool UsePhilippineDate = false)
 {
+    public DateOnly AsOf => UsePhilippineDate ? DateOnly.FromDateTime(DateTime.UtcNow.AddHours(8)) : ReferenceDate;
+
     public static SyntheticFixture FromConfiguration(IConfiguration configuration)
     {
         var (database, markerName, markerValue, digest, defaultAsOf) = configuration["Erp:Fixture"] switch

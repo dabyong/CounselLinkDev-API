@@ -52,10 +52,22 @@ var config = builder.Configuration;
 builder.Services.AddDbContext<ProtocolStore>(options =>
     options.UseSqlServer(HostedStage.Connection(config, enlist: false), sql => sql.UseCompatibilityLevel(150)));
 builder.Services.AddSingleton(new AuthoritySettings(config));
-builder.Services.AddSingleton(new SyntheticFixture(HostedStage.Database, "CounselLinkERP.SyntheticStaging",
+var fixture = new SyntheticFixture(HostedStage.Database, "CounselLinkERP.SyntheticStaging",
     "f9d8f52b-11a6-4afc-94f8-930e79d03119",
     "CC143A6FD8A730EAEDAC80DFA037618E2C6A51AA9817C9600829176B510931F5",
-    new DateOnly(2031, 2, 15), 443));
+    new DateOnly(2031, 2, 15), 443);
+fixture = config["HostedSynthetic:CalendarProfile"] switch
+{
+    null or "Fixture2031" => fixture,
+    "Academic2026" => fixture with
+    {
+        Digest = "95EB2B2A261CCD9A2CD50884929DD532AA2FB6EC9E42A26040801EA3D70CE927",
+        PilotYear = 2026, ManifestVersion = 2, FixtureRows = 647, UsePhilippineDate = true
+    },
+    _ => throw new InvalidOperationException("Select an approved hosted synthetic calendar profile.")
+};
+builder.Services.AddSingleton(fixture);
+builder.Services.AddSingleton(new DirectorCalendar(fixture.PilotYear));
 builder.Services.AddScoped<AuthorityData>();
 builder.Services.AddSingleton(new Passwords(passwordPepper));
 builder.Services.AddMemoryCache();

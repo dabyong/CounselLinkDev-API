@@ -3,6 +3,7 @@ using CounselLink.API.Repositories;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ApplicationModels;
 using Microsoft.AspNetCore.Mvc.Controllers;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace CounselLink.API.Authorization;
 
@@ -31,6 +32,7 @@ internal static class CounselingModule
         builder.Services.AddSingleton<ErpScopeCredentials>();
         builder.Services.AddScoped<RequestAudit>();
         builder.Services.AddScoped<CounselingScope>();
+        builder.Services.TryAddSingleton(new DirectorCalendar(2030));
         builder.Services.AddScoped<DirectorManagement>();
         builder.Services.AddScoped<AppointmentProvenance>();
         builder.Services.AddScoped<CounselingAccessFilter>();

@@ -255,7 +255,8 @@ internal static class AuthorityHost
         await using var scope = app.Services.CreateAsyncScope();
         var passwords = scope.ServiceProvider.GetRequiredService<Passwords>();
         await scope.ServiceProvider.GetRequiredService<AuthorityData>()
-            .VerifyStartup(operatorMode, passwords.UsesSyntheticPasswords);
+            .VerifyStartup(operatorMode, passwords.UsesSyntheticPasswords,
+                scope.ServiceProvider.GetRequiredService<SyntheticFixture>());
         if (operatorMode) return;
         _ = app.Services.GetRequiredService<CounselorScope>();
         if (PortalEnabled(app.Configuration))

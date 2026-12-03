@@ -144,7 +144,7 @@ internal sealed partial class DirectorManagement
         if (await authority.DirectorFacts(request.Token,null,c.Department,c.Year,null,null,capability,ct) is null)
             throw new ManagementFailure(404,"resource_not_found");
         var a=await store.Operational(c.Id!.Value);
-        if (a is not { Consistent:true } || a.Department!=c.Department || a.SchoolYear!=ManagementStore.Start)
+        if (a is not { Consistent:true } || a.Department!=c.Department || a.SchoolYear!=store.Start)
             throw new ManagementFailure(404,"resource_not_found");
         var enrollment=await authority.Facts(request.Token,"student_enrollment",a.StudentId,ct);
         if (enrollment?.Facts is null) throw new ManagementFailure(503,"authorization_unavailable");
@@ -199,7 +199,7 @@ internal sealed partial class DirectorManagement
         var target=await authority.DirectorFacts(request.Token,c.Destination!,a.Department,c.Year,a.Program,a.Grade,capability,ct);
         if (locked.Type!=1 || locked.Status!=1 || locked.Attendance!=1 ||
             locked.ServiceDate+locked.SlotStart<=DateTime.UtcNow.AddHours(8) ||
-            locked.ServiceDate<ManagementStore.Start || locked.ServiceDate>=ManagementStore.End ||
+            locked.ServiceDate<store.Start || locked.ServiceDate>=store.End ||
             DateOnly.FromDateTime(locked.ServiceDate)!=c.From)
             throw new ManagementFailure(409,"appointment_ineligible");
         if (target is not { Eligible:true } || target.EffectiveTo.HasValue && locked.ServiceDate>=target.EffectiveTo.Value ||

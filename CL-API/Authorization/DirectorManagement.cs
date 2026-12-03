@@ -8,7 +8,7 @@ using CounselLink.API.Data;
 
 namespace CounselLink.API.Authorization;
 
-internal sealed partial class DirectorManagement(IDbConnectionFactory connections,AuthorityClient authority)
+internal sealed partial class DirectorManagement(IDbConnectionFactory connections,AuthorityClient authority,DirectorCalendar calendar)
 {
     private const string Eligibility="director_eligibility_write";
     private const string Assignments="director_assignment_write";
@@ -89,7 +89,7 @@ internal sealed partial class DirectorManagement(IDbConnectionFactory connection
             await using var connection=(DbConnection)connections.CreateConnection();
             await connection.OpenAsync(ct);
             await using var tx=await connection.BeginTransactionAsync(IsolationLevel.ReadCommitted,ct);
-            var store=new ManagementStore(connection,tx,ct);
+            var store=new ManagementStore(connection,tx,ct,calendar);
             await store.Execute("""
                 SET ANSI_NULLS ON; SET ANSI_PADDING ON; SET ANSI_WARNINGS ON; SET ARITHABORT ON;
                 SET CONCAT_NULL_YIELDS_NULL ON; SET QUOTED_IDENTIFIER ON; SET NUMERIC_ROUNDABORT OFF;
@@ -181,7 +181,7 @@ internal sealed partial class DirectorManagement(IDbConnectionFactory connection
                 return Results.Content(result,"application/json");
             }
             await store.Execute("EXEC clauth.SaveDirectorReceipt @Account=@Account,@RequestId=@RequestId,@Digest=@Digest,@result=@result,@Session=@Session,@Operation=@Operation,@Department=@Department,@schoolYear=@schoolYear,@Reason=@Reason,@Target=@Target,@change=@change;",new { request.Actor.Account,request.Actor.Session,command.RequestId,command.Operation,command.Department,
-                    schoolYear=ManagementStore.Start,command.Reason,preview.Target,preview.Digest,result,
+                    schoolYear=store.Start,command.Reason,preview.Target,preview.Digest,result,
                     change=JsonSerializer.Serialize(new
                     {
                         affected,command.EmployeeId,command.Destination,command.From,command.To,command.Program,command.Grade,
@@ -208,7 +208,7 @@ internal sealed partial class DirectorManagement(IDbConnectionFactory connection
             var rows=await store.Many<EligibilityRow>("""
                 SELECT Id,EmployeeId,State,EffectiveFrom,EffectiveTo,Version,Provenance FROM clauth.EligibilityPeriod
                 WHERE EmployeeId=@employee AND EffectiveFrom<@End AND (EffectiveTo IS NULL OR EffectiveTo>=@Start) ORDER BY Id;
-                """,new { employee,ManagementStore.Start,ManagementStore.End });
+                """,new { employee,store.Start,store.End });
             return Results.Ok(rows.Select(row=>new { row.Id,row.State,row.EffectiveFrom,row.EffectiveTo,row.Provenance,version=Convert.ToHexString(row.Version) }));
         });
     }
@@ -224,7 +224,7 @@ internal sealed partial class DirectorManagement(IDbConnectionFactory connection
             var fact=await authority.DirectorFacts(request.Token,null,department,year,program,grade,capability,ct);
             if (fact is null) return Results.NotFound();
             var day=ManagementStore.Day(date ?? fact.AsOf);
-            if (day<ManagementStore.Start || day>=ManagementStore.End) return Results.NotFound();
+            if (day<store.Start || day>=store.End) return Results.NotFound();
             var rows=(await store.CoverageAt(department,program,grade,day)).ToArray();
             var rule=rows.FirstOrDefault();
             var providers=new Dictionary<string,bool>(StringComparer.Ordinal);
@@ -241,7 +241,7 @@ internal sealed partial class DirectorManagement(IDbConnectionFactory connection
                      FROM clauth.CoveragePeriod c JOIN clauth.ResponsibilityPeriod r ON r.Id=c.ResponsibilityId
                      WHERE r.Department=@department AND r.SchoolYear=@Start
                      ORDER BY c.EffectiveFrom,c.Id;
-                    """,new { department,ManagementStore.Start })).Select(row=>new
+                    """,new { department,store.Start })).Select(row=>new
                     {
                         row.Id,row.ResponsibilityId,row.SubstituteId,row.EffectiveFrom,row.EffectiveTo,
                         version=Convert.ToHexString(row.Version)
@@ -262,7 +262,7 @@ internal sealed partial class DirectorManagement(IDbConnectionFactory connection
             var rows=await store.Many<ResponsibilityRow>("""
                 SELECT Id,EmployeeId,Department,Program,Grade,SchoolYear,EffectiveFrom,EffectiveTo,Version
                   FROM clauth.ResponsibilityPeriod WHERE Department=@department AND SchoolYear=@Start ORDER BY Id;
-                """,new { department,ManagementStore.Start });
+                """,new { department,store.Start });
             return Results.Ok(rows.Select(row=>new { row.Id,row.EmployeeId,row.Department,row.Program,row.Grade,
                 row.SchoolYear,row.EffectiveFrom,row.EffectiveTo,version=Convert.ToHexString(row.Version) }));
         });
@@ -308,8 +308,8 @@ internal sealed partial class DirectorManagement(IDbConnectionFactory connection
             }
             await EmployeeGrants(store,request,capability,c.Year,destination,source.AsOf,c.Department,false);
         }
-        if (c.Year!=ManagementStore.Year || c.From<source.AsOf || ManagementStore.Day(c.From)>=ManagementStore.End ||
-            c.To.HasValue && ManagementStore.Day(c.To.Value)>ManagementStore.End ||
+        if (c.Year!=store.Year || c.From<source.AsOf || ManagementStore.Day(c.From)>=store.End ||
+            c.To.HasValue && ManagementStore.Day(c.To.Value)>store.End ||
             source.EffectiveTo.HasValue && (ManagementStore.Day(c.From)>=source.EffectiveTo.Value ||
                 c.To.HasValue && ManagementStore.Day(c.To.Value)>source.EffectiveTo.Value))
             throw new ManagementFailure(409,"effective_period_invalid");
@@ -403,7 +403,7 @@ internal sealed partial class DirectorManagement(IDbConnectionFactory connection
         var old=c.Id.HasValue ? await store.Responsibility(c.Id.Value) : null;
         if (c.Id.HasValue)
         {
-            if (old is null || old.EmployeeId!=c.EmployeeId || old.Department!=c.Department || old.SchoolYear!=ManagementStore.Start)
+            if (old is null || old.EmployeeId!=c.EmployeeId || old.Department!=c.Department || old.SchoolYear!=store.Start)
                 throw new ManagementFailure(404,"resource_not_found");
             ManagementStore.Expect(old.Version,c.ExpectedVersion);
             if (old.EffectiveTo<=from || from<old.EffectiveFrom) throw new ManagementFailure(409,"effective_period_invalid");
@@ -424,7 +424,7 @@ internal sealed partial class DirectorManagement(IDbConnectionFactory connection
             throw new ManagementFailure(409,"counselor_ineligible");
         await store.NoPrimaryOverlap(c,c.Id);
         if (!apply) return null;
-        return await store.One<long>("EXEC clauth.SetDirectorResponsibility @Id=@Id,@employee=@employee,@Department=@Department,@Program=@Program,@Grade=@Grade,@Start=@Start,@from=@from,@until=@until;",new { employee,c.Department,c.Program,c.Grade,ManagementStore.Start,from,until,c.Id });
+        return await store.One<long>("EXEC clauth.SetDirectorResponsibility @Id=@Id,@employee=@employee,@Department=@Department,@Program=@Program,@Grade=@Grade,@Start=@Start,@from=@from,@until=@until;",new { employee,c.Department,c.Program,c.Grade,store.Start,from,until,c.Id });
     }
 
     private static async Task<long?> ChangeCoverage(ManagementStore store,DirectorCommand c,bool apply)

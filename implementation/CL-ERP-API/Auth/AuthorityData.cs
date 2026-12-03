@@ -1,6 +1,7 @@
 using System.Data;
 using System.Diagnostics;
 using System.Reflection;
+using CounselLink.Erp.Data;
 using Dapper;
 using CounselLink.Erp.Hosting;
 using Microsoft.AspNetCore.Identity;
@@ -108,7 +109,7 @@ internal sealed class AuthorityData(ProtocolStore protocol, IConfiguration confi
         }
     }
 
-    internal async Task VerifyStartup(bool operatorMode, bool syntheticPasswords)
+    internal async Task VerifyStartup(bool operatorMode, bool syntheticPasswords, SyntheticFixture fixture)
     {
         await using var tx = await Begin();
         var role = operatorMode ? "cl9a_erp_security_operator" : "cl9a_erp_runtime";
@@ -137,9 +138,12 @@ internal sealed class AuthorityData(ProtocolStore protocol, IConfiguration confi
               THROW 56001,'Digest procedure guard refused.',1;
             DECLARE @digest binary(32),@rows bigint;
             EXEC ops.GetFixtureDigest @digest OUTPUT,@rows OUTPUT;
-            IF @rows<>430 OR @digest IS NULL OR @digest<>0xCC143A6FD8A730EAEDAC80DFA037618E2C6A51AA9817C9600829176B510931F5
-             OR (SELECT COUNT(*) FROM ops.SeedManifest)<>1
-             OR NOT EXISTS (SELECT 1 FROM ops.SeedManifest WHERE ManifestKey='GUIDANCE_DEMO' AND ManifestVersion=1 AND DataSha256=@digest)
+            IF @rows<>@FixtureRows OR @digest IS NULL OR @digest<>CONVERT(binary(32),@FixtureDigest,2)
+             OR (SELECT COUNT(*) FROM ops.SeedManifest)<>@ManifestVersion
+             OR NOT EXISTS (SELECT 1 FROM ops.SeedManifest WHERE ManifestKey='GUIDANCE_DEMO' AND ManifestVersion=@ManifestVersion AND DataSha256=@digest)
+             OR (@ManifestVersion=2 AND NOT EXISTS (SELECT 1 FROM ops.SeedManifest
+                WHERE ManifestKey='GUIDANCE_DEMO' AND ManifestVersion=1
+                AND DataSha256=0xCC143A6FD8A730EAEDAC80DFA037618E2C6A51AA9817C9600829176B510931F5))
              OR EXISTS (SELECT a.AccountId FROM auth.Account a LEFT JOIN auth.Credential c ON c.AccountId=a.AccountId
                WHERE (a.State='ACTIVE' AND c.AccountId IS NULL)
                   OR (@syntheticPasswords=0 AND a.State='PENDING' AND c.AccountId IS NOT NULL))
@@ -151,7 +155,7 @@ internal sealed class AuthorityData(ProtocolStore protocol, IConfiguration confi
              OR EXISTS (SELECT 1 FROM auth.SessionGrant g LEFT JOIN auth.OpenIddictAuthorizations a ON a.Id=g.AuthorizationId
                WHERE a.Id IS NULL)
               THROW 56001,'Phase 5B fixture or runtime integrity refused.',1;
-            """, new { operatorMode, syntheticPasswords });
+            """, new { operatorMode, syntheticPasswords, fixture.FixtureRows, FixtureDigest = fixture.Digest, fixture.ManifestVersion });
         var versions = (await Db.QueryAsync<string>("""
             SELECT VersionKey+'|'+CONVERT(char(64),ScriptSha256,2) FROM ops.SchemaMigration ORDER BY VersionKey
             """, transaction: Tx)).ToArray();

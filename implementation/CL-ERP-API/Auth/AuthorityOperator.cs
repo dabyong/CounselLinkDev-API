@@ -18,7 +18,8 @@ internal static class AuthorityOperator
         var operation = await Console.In.ReadLineAsync();
         if (operation is "director-pilot-issue" or "director-pilot-revoke" or "director-pilot-expire")
         {
-            await DirectorPilotOperator.Run(operation,data,services.GetRequiredService<IConfiguration>());
+            await DirectorPilotOperator.Run(operation,data,services.GetRequiredService<IConfiguration>(),
+                services.GetRequiredService<SyntheticFixture>());
             return;
         }
         var passwords = services.GetRequiredService<Passwords>();

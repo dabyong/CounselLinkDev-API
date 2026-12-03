@@ -3,7 +3,8 @@
     "DefaultConnection": ""
   },
   "HostedSynthetic": {
-    "PasswordPepper": ""
+    "PasswordPepper": "",
+    "CalendarProfile": "Fixture2031"
   },
   "ClinicalCompletion": {
     "FingerprintKey": ""

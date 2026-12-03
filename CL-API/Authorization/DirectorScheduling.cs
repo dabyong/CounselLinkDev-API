@@ -37,7 +37,7 @@ internal sealed partial class DirectorManagement
     {
         var first=ManagementStore.Day(from);
         var end=ManagementStore.Day(to);
-        if (year!=ManagementStore.Year || first<ManagementStore.Start || end>ManagementStore.End ||
+        if (year!=store.Year || first<store.Start || end>store.End ||
             fact.EffectiveFrom>first || fact.EffectiveTo<end)
             throw new ManagementFailure(409,"effective_period_invalid");
         var known=await store.EmployeeScopes(employee,first);
@@ -50,7 +50,7 @@ internal sealed partial class DirectorManagement
             FROM Days d CROSS APPLY clauth.EffectiveCounselorScope(d.Day) s
             WHERE s.EmployeeID=@employee AND s.SchoolYear=@yearStart
             OPTION (MAXRECURSION 366);
-            """,new { first,end,employee,yearStart=ManagementStore.Start });
+            """,new { first,end,employee,yearStart=store.Start });
         var scope=effective.ToArray();
         var departments=known.Concat(scope.Select(s=>s.Department)).Distinct(StringComparer.Ordinal).ToArray();
         if (!departments.Contains(department,StringComparer.Ordinal) ||
