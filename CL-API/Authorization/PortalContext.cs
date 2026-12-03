@@ -1,0 +1,62 @@
+using System.Security.Cryptography;
+using System.Text;
+
+namespace CounselLink.API.Authorization;
+
+internal static class PortalContext
+{
+    internal static bool Workload(HttpRequest request, IConfiguration config)
+    {
+        var expected=config["Phase5E:ContextSecret"];
+        return expected is { Length: >=32 and <=256 } && request.Headers["X-CL-Portal-Workload"].Count==1 &&
+            request.Headers["X-CL-Portal-Workload"][0] is { Length: >=32 and <=256 } presented &&
+            CryptographicOperations.FixedTimeEquals(SHA256.HashData(Encoding.UTF8.GetBytes(expected)),
+                SHA256.HashData(Encoding.UTF8.GetBytes(presented)));
+    }
+
+    internal static async Task<IResult> Read(HttpContext http,AuthorityClient authority,CounselingScope scope,RequestAudit audit,CancellationToken ct)
+    {
+        var request=PolicyGate.Get(http);
+        var actor=request.Actor;
+        var mode="student";
+        string[] capabilities=["appointments.self","booking.self","notifications.self"];
+        PortalAssignment[] assignments=[];
+        if (!actor.Student)
+        {
+            var service=await authority.Facts(request.Token,"employee_service",actor.Id,ct);
+            if (service is null) return Results.StatusCode(503);
+            if (!CounselingScope.Active(service)) return Results.StatusCode(403);
+            var year=CounselingScope.AcademicYear(service.AsOf);
+            var management=await scope.GrantedDepartments(actor.Account,"portal_director",year,ct);
+            if (management.Length>0)
+            {
+                mode="director";
+                var controls=new List<string>();
+                foreach (var (grant,label) in new[] { ("director_roster","roster.read"),("director_assignments","assignments.read"),("director_aggregate","reports.aggregate") })
+                    if ((await scope.GrantedDepartments(actor.Account,grant,year,ct)).Intersect(management,StringComparer.Ordinal).Any())
+                        controls.Add(label);
+                capabilities=controls.ToArray();
+            }
+            else
+            {
+                if (!await scope.Roster(actor.Id,service.AsOf,ct)) return Results.StatusCode(403);
+                assignments=(await scope.Assignments(actor.Id,service.AsOf,ct)).Where(a=>a.Year==new DateTime(year,8,1))
+                    .Select(a=>new PortalAssignment(DateOnly.FromDateTime(a.Year),a.Department,a.Program,a.Grade)).ToArray();
+                mode=assignments.Length==0 ? "unassignedCounselor" : "counselor";
+                var controls=new List<string> { "assignments.self" };
+                if (assignments.Length>0)
+                {
+                    controls.AddRange(["appointments.cases","schedule.self","reports.cases"]);
+                    foreach (var (grant,label) in new[] { ("clinical_read","clinical.read"),("clinical_completion","clinical.complete") })
+                        if ((await scope.GrantedDepartments(actor.Account,grant,year,ct))
+                            .Intersect(assignments.Select(a=>a.DepartmentCode),StringComparer.Ordinal).Any()) controls.Add(label);
+                }
+                capabilities=controls.ToArray();
+            }
+        }
+        await audit.Write(http,"portal-context","allowed",actor);
+        return Results.Ok(new { mode,capabilities,assignments });
+    }
+
+    private sealed record PortalAssignment(DateOnly SchoolYearStart,string DepartmentCode,string? ProgramCode,int? GradeOrYearLevel);
+}

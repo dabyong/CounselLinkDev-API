@@ -1,0 +1,1637 @@
+{
+  "destination": "https://github.com/dabyong/CounselLinkDev-API",
+  "intended_visibility": "private",
+  "source_commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+  "proposed_refs": [
+    "refs/heads/main",
+    "refs/heads/develop",
+    "refs/tags/v0.1.0-alpha"
+  ],
+  "approved_refs": [],
+  "clearance_status": "pending written institutional clearance and owner approval of exact candidate and recipient scope",
+  "manifest_self_hash": "Recorded externally",
+  "files": [
+    {
+      "path": ".gitignore",
+      "origin": {
+        "kind": "new sanitized candidate material"
+      },
+      "sha256": "7ea44b1ae53729d80c5d6d94016b54e189e9baf77ca2aed0753d129c7109e024",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "AGENTS.md",
+      "origin": {
+        "kind": "new sanitized candidate material"
+      },
+      "sha256": "5e8b3707e0dcc5a198cd5a22a71e6bd4eb27c55b1a7d8bb2684a0c92d36cb60d",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Authorization/AppointmentProvenance.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Authorization/AppointmentProvenance.cs"
+      },
+      "sha256": "678f14428143b9e100b21cd2110edd75452c74abdcb915b10deaedd11f1de6a7",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Authorization/AuthorityClient.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Authorization/AuthorityClient.cs"
+      },
+      "sha256": "e545855d06e5072be66e8880f1bc51d356f049444050f55b0435cf89f4de4738",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Authorization/CaseManagementStore.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Authorization/CaseManagementStore.cs"
+      },
+      "sha256": "12023ff0960a6bb06ba9b4fe1d21bbdd638f8fa0b4c84c08f487eb4be29f9d13",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Authorization/CaseTransferCommands.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Authorization/CaseTransferCommands.cs"
+      },
+      "sha256": "04d9a9fa3f1fbc75ec864e3064d360ce142fa89b31d77d8643aa33aa19041e8a",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Authorization/CounselingAccessFilter.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Authorization/CounselingAccessFilter.cs"
+      },
+      "sha256": "b3c52c6cc7857fd6aacfb13f867807af2587b8c287c16085ab39bd0087408b9c",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Authorization/CounselingModule.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Authorization/CounselingModule.cs"
+      },
+      "sha256": "180b46dfecce1b9b80fee9bacd6994560bc1b342bbbe92a0af22e8e95d9d5646",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Authorization/CounselingScope.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Authorization/CounselingScope.cs"
+      },
+      "sha256": "806a7932349527e6fb3ae73c5b314c06b153ea19f3fb0d124facf7714e37aa8a",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Authorization/DirectorManagement.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Authorization/DirectorManagement.cs"
+      },
+      "sha256": "493a5dbd389452fcfb12f3e86002a2a32cb0dc83066f94949bc044a2adc5fb60",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Authorization/DirectorScheduling.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Authorization/DirectorScheduling.cs"
+      },
+      "sha256": "73b63b52619499b847424bfec846f10b17f7e0a3525a459a14d397310a56ceab",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Authorization/DisposableHost.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Authorization/DisposableHost.cs"
+      },
+      "sha256": "d2e9ae441d33e44016cd85cc9e7a18f4faa10d3705d66049759a673a59cc1ba2",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Authorization/ManagementStore.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Authorization/ManagementStore.cs"
+      },
+      "sha256": "560190223ec0b0c05e7d7f95f66228006b6a2e928784e5425a7f17584c030f74",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Authorization/OperationalAppointments.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Authorization/OperationalAppointments.cs"
+      },
+      "sha256": "93f3c2a7e710ac0c8c538a677825a4a7b990d7f02abef9f472705be71a2cac37",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Authorization/Policy.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Authorization/Policy.cs"
+      },
+      "sha256": "481c670f0a444be95b40e817b32244cc9f81b835ace6c7bd9a32b03d873a7b59",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Authorization/PortalContext.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Authorization/PortalContext.cs"
+      },
+      "sha256": "ace30c34cad9c438afb09b7a54c68cf72860287a226de51b12bedbd48279d26e",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Controllers/AppointmentDraftDeleteController.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Controllers/AppointmentDraftDeleteController.cs"
+      },
+      "sha256": "ebeaeb855b13c25a561b11ba19ba0dbe07ab58a27e8fb62d3608557e82d126a5",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Controllers/AppointmentDraftsController.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Controllers/AppointmentDraftsController.cs"
+      },
+      "sha256": "0f0a51cc9dfca728d1c724b2b911a4f6199bf67bc4357fb596de822f1cb22f4c",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Controllers/AppointmentsController.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Controllers/AppointmentsController.cs"
+      },
+      "sha256": "79420b16059618fc3db7f385a13680f59a90f9355b1a9a9ebb0dd7b7b059d09f",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Controllers/ClinicalCompletionController.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Controllers/ClinicalCompletionController.cs"
+      },
+      "sha256": "38eecd9f6eac13da17026f3d39612c8c1e4aa9725f52e0fdf0b1e2c86d6cdafe",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Controllers/ClinicalController.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Controllers/ClinicalController.cs"
+      },
+      "sha256": "e73206177c1229e306f4ca2f0ec970f3b504d0fbfda6ae741ef3c9921907d791",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Controllers/ClinicalFollowUpAppointmentsController.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Controllers/ClinicalFollowUpAppointmentsController.cs"
+      },
+      "sha256": "a7bc3cc89c7a1f464d4241174502eb40f864727630281d1ad3d776638e382ac1",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Controllers/ClinicalSessionsDeleteController.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Controllers/ClinicalSessionsDeleteController.cs"
+      },
+      "sha256": "2aaa9fa834b7dc3d287656ce36c3008227d301ef29c58b3bed54ed085412792f",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Controllers/ClinicalWriteErrors.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Controllers/ClinicalWriteErrors.cs"
+      },
+      "sha256": "cb989009a32e5038b189df68b00c29fcc919ef8889e3bcec05f453bfd332880e",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Controllers/ConstantsController.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Controllers/ConstantsController.cs"
+      },
+      "sha256": "384cb240492d7e70a0b7b2bf7a86bec3d449172a9853d5ac948624addc333a39",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Controllers/CounselorRecordsController.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Controllers/CounselorRecordsController.cs"
+      },
+      "sha256": "07caf54b5354257f27f023b1edafc712d8d720824ca2346d925d8d3a6daf1428",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Controllers/CounselorSchedulesController.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Controllers/CounselorSchedulesController.cs"
+      },
+      "sha256": "2df9a26e0cc37ad4df4ca809bdaeaeea66796fea6b100d20e962067e8f2733f1",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Controllers/CounselorsController.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Controllers/CounselorsController.cs"
+      },
+      "sha256": "55ddfcc9719b14169e4abbe1ebb4853df6f624d21f599b061b3a0a54723b41db",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Controllers/FollowUpsController.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Controllers/FollowUpsController.cs"
+      },
+      "sha256": "399d218a7b5f7c82dff231734372f6271cc5bbf9582e0a72dad1ab2bf061121d",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Controllers/NotificationsController.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Controllers/NotificationsController.cs"
+      },
+      "sha256": "c50058bbca8898480febeb38e8b8a742dec2d95784a9dcff1a83584cce70c2f2",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Controllers/ReportsController.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Controllers/ReportsController.cs"
+      },
+      "sha256": "c15ee7a942a84141d7fb99efc51007c75e6d56fd407bd7fde1afc16fe7a2d664",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Controllers/RescheduleV2Controller.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Controllers/RescheduleV2Controller.cs"
+      },
+      "sha256": "13438a26ef0a6adbaa7aaf13915e26220b99bbdb594d666939df98cad5b20d20",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Controllers/ScheduleBlockingController.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Controllers/ScheduleBlockingController.cs"
+      },
+      "sha256": "794b9fb4b696496cb86303a128053b45fbb8ba444e0443fb29bdfabc7ff69dd2",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Controllers/ScheduleWriteErrors.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Controllers/ScheduleWriteErrors.cs"
+      },
+      "sha256": "25370223998224296e1fb256073698e405157a4d47e4e603befdc8fd35510650",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Controllers/TestSuperAdminsController.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Controllers/TestSuperAdminsController.cs"
+      },
+      "sha256": "c29a3ffce12ec5995204615bb8ca88c58432970b5278ece304df27715c25808a",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/CounselLink.API.csproj",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/CounselLink.API.csproj"
+      },
+      "sha256": "fbb1f55768ea0261bf7595d2132d70e5c0081103f956046badd319e0bd41ba01",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/DTOs/AppointmentDtos.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/DTOs/AppointmentDtos.cs"
+      },
+      "sha256": "357eebc3afc8f867f03ec811d50f5e6bc02a9515d053d1589b615456b443856d",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/DTOs/AppointmentInput.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/DTOs/AppointmentInput.cs"
+      },
+      "sha256": "8071d38440257d4a81eb1b4e4708ad53003673e9f484c203cf579d862586364a",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/DTOs/ClinicalCompletionDtos.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/DTOs/ClinicalCompletionDtos.cs"
+      },
+      "sha256": "0948aa59c4312dac72de0bb211dca50aa53c25fc647965fce18a97abc52e7d9a",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/DTOs/ClinicalDtos.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/DTOs/ClinicalDtos.cs"
+      },
+      "sha256": "40d3bb5f13a9c4471d55224c1643adf14c641a7095e91a02e34b0dcd811d5a20",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/DTOs/ClinicalInput.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/DTOs/ClinicalInput.cs"
+      },
+      "sha256": "8d138b5f82c122b4be93a450d34f04526a4c0056707fba7243e2048c86e62ca2",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/DTOs/ConstantDto.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/DTOs/ConstantDto.cs"
+      },
+      "sha256": "62e40bd5f0d5b37bf9a1a01922576290fff9eb10d3241405da20ff6714aa2bf7",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/DTOs/CounselorAvailabilitySlotDto.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/DTOs/CounselorAvailabilitySlotDto.cs"
+      },
+      "sha256": "e99185aa5089c9fc9c0c931a9897c02ba5413a6d910207ce864b2e184bd91238",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/DTOs/CounselorDtos.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/DTOs/CounselorDtos.cs"
+      },
+      "sha256": "caf5bf093d7830bab809d15d8b51aa4bcbca786d6454b3fd3bf9ea8fade7c6c3",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/DTOs/NotificationDto.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/DTOs/NotificationDto.cs"
+      },
+      "sha256": "92217df60b73b69e9730f23d4c8c5a81aca18e1717d77066039fc1719d9ba9ca",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/DTOs/OneTimePatchDtos.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/DTOs/OneTimePatchDtos.cs"
+      },
+      "sha256": "e38a603a8d37f98a90a03482341cf589b2eb7a40aab3b77267cf5c9b8fbbe39b",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/DTOs/ReportDtos.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/DTOs/ReportDtos.cs"
+      },
+      "sha256": "c78605578748eff11c78b6117ab6b3b16739f1c59041d26f8854746433f1987e",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/DTOs/RescheduleV2Dtos.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/DTOs/RescheduleV2Dtos.cs"
+      },
+      "sha256": "c19760e3c6f3699419267fbde24533910ba1c6d4ac4446e76765c45c31d16bfb",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/DTOs/WriteResult.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/DTOs/WriteResult.cs"
+      },
+      "sha256": "481d9ebea69979405aa36bd7356a0954b010e4dcfaa21617be1a69cdff2c1ac0",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Data/IDbConnectionFactory.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Data/IDbConnectionFactory.cs"
+      },
+      "sha256": "422460fd1ba4d10f8260f7c64f0ec7a782ab48238c5603e37f25242c7266e6c4",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Data/OutputParameters.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Data/OutputParameters.cs"
+      },
+      "sha256": "7a3a0ceaa7aaa1e4c082585457bab2450abccc8d559866c7a40757d2f2f3bd85",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Data/SqlConnectionFactory.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Data/SqlConnectionFactory.cs"
+      },
+      "sha256": "15ed008446bc2235cc251ba8e02d8decf4100ddf879e466330f3b159ef8b504c",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Program.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Program.cs"
+      },
+      "sha256": "78caf1975d72428ae9b422366590e04996c871be8dd21752537c09e9e1e1bd7b",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Repositories/AppointmentRepository.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Repositories/AppointmentRepository.cs"
+      },
+      "sha256": "0b95f56d4b8dfd9e22ad6e69bf3926a808119839cc033657e48bcacf3538ba8c",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Repositories/ClinicalCompletionRepository.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Repositories/ClinicalCompletionRepository.cs"
+      },
+      "sha256": "738fd545f46407a3dbc8a8d1dcb8c57336abe5a935f5ce0a40f175fe2d7def1e",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Repositories/ClinicalRepository.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Repositories/ClinicalRepository.cs"
+      },
+      "sha256": "4b4ff22b5c78cc872eb81d14ec902343ef1594945e96881cf1e007f6ca6fb5af",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Repositories/ConstantRepository.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Repositories/ConstantRepository.cs"
+      },
+      "sha256": "c398285f444d30026b73483b7ed152f89e625d54a9fe5175542c12d53c350b16",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Repositories/CounselorRepository.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Repositories/CounselorRepository.cs"
+      },
+      "sha256": "01dd75575d8c40a890893f75f9b6f32a3fb7f9a7ab5e3528511c0a1420b3eb0a",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Repositories/CounselorScheduleRepository.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Repositories/CounselorScheduleRepository.cs"
+      },
+      "sha256": "4ae8afde46460fccb370edada585cfd362a05c68912349c5ae7f45ad654b7313",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Repositories/CounselorScopedRepository.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Repositories/CounselorScopedRepository.cs"
+      },
+      "sha256": "f58e4e9a0695fd7e9208c5746761cc38489e0b419223c84b0fb70fcbb9105934",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Repositories/IAppointmentRepository.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Repositories/IAppointmentRepository.cs"
+      },
+      "sha256": "e4e7f513129bc8b3f80eaccc3365bed0f1e51af31b443de05c2494d312dc3f4f",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Repositories/IClinicalRepository.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Repositories/IClinicalRepository.cs"
+      },
+      "sha256": "624cbfd6e6cf8cdb5611e1a83c82cb2219e4839504e2d38bf36f356325ba249d",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Repositories/IConstantRepository.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Repositories/IConstantRepository.cs"
+      },
+      "sha256": "63dbeefc85ca6c0d1da978c9fc72866c7d44d3ec89e5ca027a33073cb3e2dade",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Repositories/ICounselorRepository.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Repositories/ICounselorRepository.cs"
+      },
+      "sha256": "eafa116d003993d6d79bfbdf802bd61d742c0732ae50ca0162d159a6d9c3c6f6",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Repositories/ICounselorScheduleRepository.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Repositories/ICounselorScheduleRepository.cs"
+      },
+      "sha256": "45f30dd864fee26258ec07ad6fbb04f22365055b3230844d73bb58f4e55a98d4",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Repositories/ICounselorScopedRepository.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Repositories/ICounselorScopedRepository.cs"
+      },
+      "sha256": "9a48983182d37f0e55578ba9ee4a7568ef48802347b1b11a87f6ff652c210cb3",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Repositories/INotificationRepository.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Repositories/INotificationRepository.cs"
+      },
+      "sha256": "5309bbb3552f25270929cdcb40834aeae74e18e0b2ea3b47be29cfe82de1afea",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Repositories/IReportRepository.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Repositories/IReportRepository.cs"
+      },
+      "sha256": "ab0c6bab9bedacae95ecff057118ebb4bab68042341168999b35ff984bcd12bf",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Repositories/NotificationRepository.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Repositories/NotificationRepository.cs"
+      },
+      "sha256": "f7c4ff9abe0130bab64486e61666a1e0866727a5159858ee69d0af5ebfde970d",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Repositories/ReportRepository.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Repositories/ReportRepository.cs"
+      },
+      "sha256": "fde0192fb4d16cfb4e9be76ccfcde04e5d2007ae30f9942684588a04c957024a",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Repositories/RescheduleV2Repository.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Repositories/RescheduleV2Repository.cs"
+      },
+      "sha256": "2b57528390628fefc83b1f832b52e63c42c7e7ef2510c39ed74b9a365e804ea2",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Repositories/ScopedClinicalSql.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Repositories/ScopedClinicalSql.cs"
+      },
+      "sha256": "714ab466fa42203983ea3995e39c07400e1e2ec79e04abe78bb567cbefd6e3dc",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Repositories/ScopedReportSql.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Repositories/ScopedReportSql.cs"
+      },
+      "sha256": "49b04fb0b1b071cdac2b805c62e04fd20c217ce9d1762ee4beb81f582bc0535d",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/Swagger/ExampleSchemaFilter.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/Swagger/ExampleSchemaFilter.cs"
+      },
+      "sha256": "8b1e394e10f594f0a1df9d3f62accbe904dcfabaed280986f32f4bacf957e4f6",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "CL-API/global.json",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "CL-API/global.json"
+      },
+      "sha256": "ec929ae13afb830d25bb6c0b89de4c2b7301c47e02314aadb3ff446406306d6f",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "Database/Migrations/5.0.0-CounselingAuthorization/Apply.sql",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "Database/Migrations/5.0.0-CounselingAuthorization/Apply.sql"
+      },
+      "sha256": "c0ee6407bfafc725182f29981cb72e48a106083dda03c595289da0581e6d31df",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "Database/Migrations/5.0.0-CounselingAuthorization/CompleteClinicalAppointment.sql",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "Database/Migrations/5.0.0-CounselingAuthorization/CompleteClinicalAppointment.sql"
+      },
+      "sha256": "d98dce453c3338247c9c8725c8cb3ae9df6c07b1709bd46420910ecc63e92a9a",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "Database/Migrations/7.2.0-CounselorManagement/Apply.sql",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "Database/Migrations/7.2.0-CounselorManagement/Apply.sql"
+      },
+      "sha256": "e65af1639f5a77f2c5104a36128851ee98fb71a69c50c25d4692f243a3eb40fd",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "Database/Migrations/7.2.0-CounselorManagement/ScopeCompatibility.sql",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "Database/Migrations/7.2.0-CounselorManagement/ScopeCompatibility.sql"
+      },
+      "sha256": "a693e1c9c7c746f10ea1cc1113edb0fd7b29cb29864a0263d35a90afefc29a8b",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "Database/Migrations/7.3.0-OperationalAppointments/Apply.sql",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "Database/Migrations/7.3.0-OperationalAppointments/Apply.sql"
+      },
+      "sha256": "05ee3dd8b86f309ddddb7e5d91f0845edf238c2387f0e89d2fdd8f04afff60a1",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "Database/Migrations/7.3.0-OperationalAppointments/Rollback.sql",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "Database/Migrations/7.3.0-OperationalAppointments/Rollback.sql"
+      },
+      "sha256": "bc6a46adf106b47bbd1603952e2bff71b1b53957311c9130382b569efb9a3ed6",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "Database/Migrations/7.3.1-ClinicalCaseTransfers/Apply.sql",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "Database/Migrations/7.3.1-ClinicalCaseTransfers/Apply.sql"
+      },
+      "sha256": "b5049bd6f233169208c5e5e27f5c59d9ab79e9ace7f22db5dc03c32293d1035e",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "Database/Migrations/7.3.1-ClinicalCaseTransfers/CheckRollback.sql",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "Database/Migrations/7.3.1-ClinicalCaseTransfers/CheckRollback.sql"
+      },
+      "sha256": "55fefe2b737c5d92c3c03b01a574a153aad634ca1666d0cc693c3d1b9eee8bf8",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "Database/Migrations/7.3.1-ClinicalCaseTransfers/Compatibility.sql",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "Database/Migrations/7.3.1-ClinicalCaseTransfers/Compatibility.sql"
+      },
+      "sha256": "7d961a138729f7cbeca917280e735e694bbc101b3229425bae73ad1bd0d12838",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "Database/Migrations/8.2.0-ConfigurableScheduling/Apply.sql",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "Database/Migrations/8.2.0-ConfigurableScheduling/Apply.sql"
+      },
+      "sha256": "81aa53df2e3140ae0085776910437362d3f9dcb9b05d1946cafa8856d009e175",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "Database/Migrations/8.2.0-ConfigurableScheduling/Procedures.sql",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "Database/Migrations/8.2.0-ConfigurableScheduling/Procedures.sql"
+      },
+      "sha256": "f4a4c235a8247c8fd71653a00b5175be434a7db2d9d418b97cd8c417748bb944",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "Database/Migrations/8.2.0-ConfigurableScheduling/Resolver.sql",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "Database/Migrations/8.2.0-ConfigurableScheduling/Resolver.sql"
+      },
+      "sha256": "1684b08253d09d6c8970bdeb4191716c588e53640f1ec42bd665b5980504b9c2",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "Database/Migrations/8.2.0-ConfigurableScheduling/Rollback.sql",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "Database/Migrations/8.2.0-ConfigurableScheduling/Rollback.sql"
+      },
+      "sha256": "7dba8750cb5d9d466abceaad0ace7a2f5fa7946baf6bfe4e776d647c5db09176",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "Database/Migrations/8.2.0-ConfigurableScheduling/Schema.sql",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "Database/Migrations/8.2.0-ConfigurableScheduling/Schema.sql"
+      },
+      "sha256": "c4108d863a579d523b0afe2e99e849299ae669f4795c6c4ecfd6c1f2bad733bb",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "Database/Migrations/9A.1-RuntimeBoundary/Counseling.sql",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "Database/Migrations/9A.1-RuntimeBoundary/Counseling.sql"
+      },
+      "sha256": "183bbfc5bb37c9ce7455ecdcfd9d9da28ea61151fcf5fbedb3cb5edf985b9bcb",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "Database/Migrations/9A.1-RuntimeBoundary/CounselingRoles.sql",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "Database/Migrations/9A.1-RuntimeBoundary/CounselingRoles.sql"
+      },
+      "sha256": "aabdc7eb70c8ca16cfde88134da1f92ec901d3ee45a33298a947b1166db35690",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "Database/Migrations/9A.1-RuntimeBoundary/ErpRoles.sql",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "Database/Migrations/9A.1-RuntimeBoundary/ErpRoles.sql"
+      },
+      "sha256": "31174f5a464020ab2868c2c32baf7f0458f80500ff0822b005a8591851ae6d32",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "Database/Migrations/9A.1B-RuntimeBoundary/Apply-Counseling.sql",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "Database/Migrations/9A.1B-RuntimeBoundary/Apply-Counseling.sql"
+      },
+      "sha256": "8c00ad783e44bd7f1677d5fad8482b9a12f559ffad9f522804875050e540396b",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "Database/Migrations/9A.1B-RuntimeBoundary/Apply-Erp.sql",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "Database/Migrations/9A.1B-RuntimeBoundary/Apply-Erp.sql"
+      },
+      "sha256": "5534df8c2c283d3425abc5a254a7807ae193f7e79c7489e2c61ba2e7537f890f",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "Database/Migrations/9A.1B-RuntimeBoundary/CounselingPermissions.sql",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "Database/Migrations/9A.1B-RuntimeBoundary/CounselingPermissions.sql"
+      },
+      "sha256": "4a395c4384ed7c1993a66f449befb4eb9ad84bbb20b791f8d8c0984ab57166de",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "Database/Migrations/9A.1B-RuntimeBoundary/CounselingProcedures.sql",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "Database/Migrations/9A.1B-RuntimeBoundary/CounselingProcedures.sql"
+      },
+      "sha256": "4f63e3aa7ec5757b35100baffbc22bb635c48e19515792f95e3683f95fe9ba54",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "Database/Migrations/9A.1B-RuntimeBoundary/ErpPermissions.sql",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "Database/Migrations/9A.1B-RuntimeBoundary/ErpPermissions.sql"
+      },
+      "sha256": "8fd12bbcaa9f4b4be3c841cd0c57b3ea975d7b10fc8836b794bee0af0147be6b",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "Database/Migrations/9A.1B-RuntimeBoundary/ErpProcedures.sql",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "Database/Migrations/9A.1B-RuntimeBoundary/ErpProcedures.sql"
+      },
+      "sha256": "bfbc998599ef0726e757baf8ff21e232e3e852f9fc0d297f3396b64d54125179",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "Database/Migrations/9A.1B-RuntimeBoundary/Provisioning.md",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "Database/Migrations/9A.1B-RuntimeBoundary/Provisioning.md"
+      },
+      "sha256": "7dbeadb4d91ee6616f6b5d1d52707f1017c7bef0869b0527dd31c697df5cad7e",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "Database/Migrations/9A.2-SingleDatabase/Consolidate.py",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "Database/Migrations/9A.2-SingleDatabase/Consolidate.py"
+      },
+      "sha256": "f2e4b52796e08b4e0899ba35d8210080888f35ee343b81b9fe3f817b18baa296",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "Database/Migrations/9A.2-SingleDatabase/README.md",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "Database/Migrations/9A.2-SingleDatabase/README.md"
+      },
+      "sha256": "54734781ea19c29db220e678cf461d7863974f6743cf6d60831ce1e805acfd93",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "Database/Migrations/9A.2-SingleDatabase/Verify.py",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "Database/Migrations/9A.2-SingleDatabase/Verify.py"
+      },
+      "sha256": "7bd6da9ff239bda0f836eae91628949caa10723b2b7a94e9bc166e53bd40403d",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "README.md",
+      "origin": {
+        "kind": "new sanitized candidate material"
+      },
+      "sha256": "1519f69a6809012defbd86832e00173f51ea67eadb54e5c00d69a5c1e49c6c75",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "config/settings.example.json",
+      "origin": {
+        "kind": "new sanitized candidate material"
+      },
+      "sha256": "8365cf052bf864760dd0d37843fb8351560ed8c7f61b48a568a17817da236df5",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "docs/API.md",
+      "origin": {
+        "kind": "new sanitized candidate material"
+      },
+      "sha256": "18ef156325c985ff011cb134f4621ae63a0e22b16cdf54591172c32580dc245a",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "docs/Deployment.md",
+      "origin": {
+        "kind": "new sanitized candidate material"
+      },
+      "sha256": "01e517cbdcbaa18cd155f3f67aa529db0b6e9fb4dc132b5ea3d0d6b7c835f2ed",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "docs/Institutional-Turnover.md",
+      "origin": {
+        "kind": "new sanitized candidate material"
+      },
+      "sha256": "a723b46dd103a69c03349e28527f3fcbd7562b96d0d6f0d2927195abd00a4f78",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "docs/Phase-9A-Closeout.md",
+      "origin": {
+        "kind": "new sanitized candidate material"
+      },
+      "sha256": "b78bd5439029ffad226edd5f3f7df818e77d635421b7919151ab5fbf5f83e222",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "implementation/CL-ERP-API/.gitignore",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "implementation/CL-ERP-API/.gitignore"
+      },
+      "sha256": "d3eb215b7149f1a083086e40169425ddddd17159d3401fb1a3a9b1b3f97337b0",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "implementation/CL-ERP-API/Auth/AuthorityData.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "implementation/CL-ERP-API/Auth/AuthorityData.cs"
+      },
+      "sha256": "5ff60f4839a810eeb71a42af67699daed31547c9c37187840bbc40223392bda8",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "implementation/CL-ERP-API/Auth/AuthorityEndpoints.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "implementation/CL-ERP-API/Auth/AuthorityEndpoints.cs"
+      },
+      "sha256": "69261b72e777343a06321d73cace1d967979da36cae689bfc20f2e495127d549",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "implementation/CL-ERP-API/Auth/AuthorityHost.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "implementation/CL-ERP-API/Auth/AuthorityHost.cs"
+      },
+      "sha256": "cf233693d8fba1f48843684d2a0dd2a806474281b0749ac254b983e222ce477c",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "implementation/CL-ERP-API/Auth/AuthorityOperator.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "implementation/CL-ERP-API/Auth/AuthorityOperator.cs"
+      },
+      "sha256": "563469bd32b3c715ebc1e77ef57ace82fdb384537f32f083f9e9fa90cf959453",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "implementation/CL-ERP-API/Auth/DirectorPilotOperator.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "implementation/CL-ERP-API/Auth/DirectorPilotOperator.cs"
+      },
+      "sha256": "b13114c848d459ab82e74481bdb0890e9f45d2a7b1ceeadbdf435dd3309c8a33",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "implementation/CL-ERP-API/Auth/PrivilegedPasskeys.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "implementation/CL-ERP-API/Auth/PrivilegedPasskeys.cs"
+      },
+      "sha256": "52dceb8dc79097b24247b19fc1418328e9cbfae9d7aba92327760be8f71abd61",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "implementation/CL-ERP-API/Auth/Schema/002-auth-state.sql",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "implementation/CL-ERP-API/Auth/Schema/002-auth-state.sql"
+      },
+      "sha256": "5284a0c3602f152c9bc046037b8ed3598cce32ba288b1edf4b77d2856baf099c",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "implementation/CL-ERP-API/Auth/Schema/003-openiddict-store.sql",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "implementation/CL-ERP-API/Auth/Schema/003-openiddict-store.sql"
+      },
+      "sha256": "b0652283cf04d8911592460c540a621a0ded4cba453fee8cc066f538fe715ec9",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "implementation/CL-ERP-API/Auth/Schema/004-privileged-auth.sql",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "implementation/CL-ERP-API/Auth/Schema/004-privileged-auth.sql"
+      },
+      "sha256": "aa67da4465fbc29ed0ee964228c2fe9fea4042f27dd975dc5c9f68fcaa306e0e",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "implementation/CL-ERP-API/Auth/Schema/catalog.sql",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "implementation/CL-ERP-API/Auth/Schema/catalog.sql"
+      },
+      "sha256": "f9fae8c3c26cb6f4735abd9d6a3e4b50849ce06bcdf36cc2cebc0a351a445725",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "implementation/CL-ERP-API/Auth/Schema/catalog.txt",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "implementation/CL-ERP-API/Auth/Schema/catalog.txt"
+      },
+      "sha256": "1907b9b5e839cd02904edb43279f563a2344e0438e4cebc17cf7acbfa0e33b35",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "implementation/CL-ERP-API/Auth/Schema/runtime-catalog.txt",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "implementation/CL-ERP-API/Auth/Schema/runtime-catalog.txt"
+      },
+      "sha256": "71a39e25d13e53ec021682baf5e871de98fe8a0483a4a760b34b53d1a4584b95",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "implementation/CL-ERP-API/Auth/Schema/versions.txt",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "implementation/CL-ERP-API/Auth/Schema/versions.txt"
+      },
+      "sha256": "7e7dfc6242610f62aa6350b6bc3caed670e46db9d287e5d9ddbfb09e4043be7c",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "implementation/CL-ERP-API/Auth/SimpleSessions.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "implementation/CL-ERP-API/Auth/SimpleSessions.cs"
+      },
+      "sha256": "408055c100d00870b56682893fb155454f55fd82165fef04baebe911636c22c0",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "implementation/CL-ERP-API/Controllers/EmployeePortalController.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "implementation/CL-ERP-API/Controllers/EmployeePortalController.cs"
+      },
+      "sha256": "82ca48bf022c0f37ed80f6d6d8e1ecfcf3dd057454bf2505bf8faa882f5da330",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "implementation/CL-ERP-API/Controllers/ErpReadController.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "implementation/CL-ERP-API/Controllers/ErpReadController.cs"
+      },
+      "sha256": "35c6bdd223262a428a0917e47ae4097ea2915698243a4579e303ab2b5cc0d1b6",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "implementation/CL-ERP-API/Controllers/PublicApiController.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "implementation/CL-ERP-API/Controllers/PublicApiController.cs"
+      },
+      "sha256": "cc03ee7952bf559638956d3ae9315da391e8e56601ae7b6718a9d62a0839146e",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "implementation/CL-ERP-API/Controllers/StudentController.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "implementation/CL-ERP-API/Controllers/StudentController.cs"
+      },
+      "sha256": "cc56a442f11b5db0b12b5685fb573ced2bce79c37f40fca27b7849a8682cf660",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "implementation/CL-ERP-API/Controllers/StudentPortalController.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "implementation/CL-ERP-API/Controllers/StudentPortalController.cs"
+      },
+      "sha256": "6ea053cb3649bd477763a480e4c32c42f0ebafd42c1010d67cce75480d55161e",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "implementation/CL-ERP-API/CounselLink.ERP.API.csproj",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "implementation/CL-ERP-API/CounselLink.ERP.API.csproj"
+      },
+      "sha256": "673cd4f5748ccc0fea878680867ed4d37a1f5f1c676f408cf65a68801f7cc2c6",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "implementation/CL-ERP-API/DTOs/BootstrapDtos.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "implementation/CL-ERP-API/DTOs/BootstrapDtos.cs"
+      },
+      "sha256": "0c8826689c435dc1d635a813865adf76c8c9bc2feedfc0d230a3be108ea8748d",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "implementation/CL-ERP-API/DTOs/StudentDtos.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "implementation/CL-ERP-API/DTOs/StudentDtos.cs"
+      },
+      "sha256": "23a681a595cf755d6177b526d8a8c2ab3fc5ff09e502ef340bb1cd2d400dad89",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "implementation/CL-ERP-API/Data/AcademicSelector.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "implementation/CL-ERP-API/Data/AcademicSelector.cs"
+      },
+      "sha256": "c7f7439e9da592d9ce3b40f2860c0d74579e00a5de08a492a84d2c10bdd33892",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "implementation/CL-ERP-API/Data/ErpDatabase.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "implementation/CL-ERP-API/Data/ErpDatabase.cs"
+      },
+      "sha256": "04dceb7dffc24bf85aaea0f2a426b431e04e8fef3ae926d69eb010777d6bac3a",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "implementation/CL-ERP-API/Data/PortalLevel.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "implementation/CL-ERP-API/Data/PortalLevel.cs"
+      },
+      "sha256": "9bd412b10637fc12666d86e179eaf3448ec246301eaf3c45975dbd7786b21a4b",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "implementation/CL-ERP-API/Data/SyntheticFixture.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "implementation/CL-ERP-API/Data/SyntheticFixture.cs"
+      },
+      "sha256": "60f8ab8f2714e0448b7ebdd2c14f9a03d882889925407366e4a278405d559d24",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "implementation/CL-ERP-API/Portal/PortalBootstrap.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "implementation/CL-ERP-API/Portal/PortalBootstrap.cs"
+      },
+      "sha256": "843119b6d907e86afdaa6ae1afb75508bbfaecf7c4dab29cd03e29211e1ed00a",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "implementation/CL-ERP-API/Portal/PortalEndpoints.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "implementation/CL-ERP-API/Portal/PortalEndpoints.cs"
+      },
+      "sha256": "25fa8f8f97bb15093b3837e860e00952d00facd4c24772b7fb0799901d7563e5",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "implementation/CL-ERP-API/Portal/PortalHarness.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "implementation/CL-ERP-API/Portal/PortalHarness.cs"
+      },
+      "sha256": "e1c85b10025cbb1dd850a50cf347bd78e7910383eb7ec8dc588c7adcf4875eaa",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "implementation/CL-ERP-API/Portal/PortalRecovery.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "implementation/CL-ERP-API/Portal/PortalRecovery.cs"
+      },
+      "sha256": "3b530451d68e8bfac24aff543b636b918b5eb04b8e4278969d5149e77f16e1fb",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "implementation/CL-ERP-API/Portal/PortalRoutes.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "implementation/CL-ERP-API/Portal/PortalRoutes.cs"
+      },
+      "sha256": "9c4f0be8b9e1cd1cc9798984ecff53e199da489771b892ab6381fd93ef2f9ba3",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "implementation/CL-ERP-API/Portal/PortalStore.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "implementation/CL-ERP-API/Portal/PortalStore.cs"
+      },
+      "sha256": "3da7466e4c653ff87176a3e485345d24e564f99b94a50c14619bbb996d064b9f",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "implementation/CL-ERP-API/Portal/PortalUpstreams.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "implementation/CL-ERP-API/Portal/PortalUpstreams.cs"
+      },
+      "sha256": "8cbdbc92bf000cac28200bec41ed2434a5c980ddc34d5c000087f1447c43777d",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "implementation/CL-ERP-API/Program.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "implementation/CL-ERP-API/Program.cs"
+      },
+      "sha256": "6b863a6c7617c024794b673716c8a890c1ef35b1659088ea2cf216f702d1a62c",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "implementation/CL-ERP-API/Repositories/CalendarRepository.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "implementation/CL-ERP-API/Repositories/CalendarRepository.cs"
+      },
+      "sha256": "1c4ee226bd51c868da06bc478716b961e5c83e1568c39e4b24773f81ba9a1261",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "implementation/CL-ERP-API/Repositories/DirectoryRepository.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "implementation/CL-ERP-API/Repositories/DirectoryRepository.cs"
+      },
+      "sha256": "056f368e9b1e06c7257c1ce7985d9f0c564f397fb9f6c806d253a81cfd8e350d",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "implementation/CL-ERP-API/Repositories/StudentRepository.Portal.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "implementation/CL-ERP-API/Repositories/StudentRepository.Portal.cs"
+      },
+      "sha256": "57d57b4a7c6b98febe26b87e6ea793e89c5d1da04147b5bc9b588e02f7ee9129",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "implementation/CL-ERP-API/Repositories/StudentRepository.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "implementation/CL-ERP-API/Repositories/StudentRepository.cs"
+      },
+      "sha256": "a371890e95d32990123bacb9ec9406405124415adfb0ffadd1b2db5a4ad07789",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "implementation/CL-ERP-API/Resource/AuthorizationFacts.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "implementation/CL-ERP-API/Resource/AuthorizationFacts.cs"
+      },
+      "sha256": "a1a70fdd069692e50680217e9eb321b15963d1de1bec8e960f49cd92c6cdce47",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "implementation/CL-ERP-API/Resource/CounselorScope.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "implementation/CL-ERP-API/Resource/CounselorScope.cs"
+      },
+      "sha256": "ca391fd722e028be44747c32d36490f6a13a993b58262390952ef3d41dac35ec",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "implementation/CL-ERP-API/Resource/DirectorEligibility.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "implementation/CL-ERP-API/Resource/DirectorEligibility.cs"
+      },
+      "sha256": "74173315841b33f9f4fc010fe2bdb4cf3e69505dc6cf0e3eccb381416ab32dc9",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "implementation/CL-ERP-API/Resource/ResourceIdentity.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "implementation/CL-ERP-API/Resource/ResourceIdentity.cs"
+      },
+      "sha256": "ad9e1f6fb83ba0221fed07645fe06496a8d09a57aff1a28a313a1632939b01ed",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "implementation/CL-ERP-API/packages.lock.json",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "implementation/CL-ERP-API/packages.lock.json"
+      },
+      "sha256": "7ced2855082109f41d7facc6830abf6f24f05c92556c8508744382b87b8cc4be",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "implementation/CounselLink.Hosted/CounselLink.Hosted.csproj",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "implementation/CounselLink.Hosted/CounselLink.Hosted.csproj"
+      },
+      "sha256": "a1f2e55b91490e36506cdc630b8339d289e69f3194406c477ee75ef030200f03",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "implementation/CounselLink.Hosted/HostedHttp.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "implementation/CounselLink.Hosted/HostedHttp.cs"
+      },
+      "sha256": "77d8133878970df44008601d0e15741d72a223aa7a466c9b0983acd909165ce4",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "implementation/CounselLink.Hosted/Program.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "implementation/CounselLink.Hosted/Program.cs"
+      },
+      "sha256": "0a3cb9bfb865b9ee987094b89d292ed281cb3839e7af40a742245673448011ca",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "implementation/CounselLink.Hosted/SimpleBridge.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "implementation/CounselLink.Hosted/SimpleBridge.cs"
+      },
+      "sha256": "b8c173506f69c7617399908b2e5fa5ec904ff73d2c32294504e910b037161486",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "implementation/CounselLink.Hosted/SimpleLogin.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "implementation/CounselLink.Hosted/SimpleLogin.cs"
+      },
+      "sha256": "f8d08819517d2b80939be3ad935e0d1142900dce17dc8c1b6c12e01f5b53fae2",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "implementation/NuGet.Config",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "implementation/NuGet.Config"
+      },
+      "sha256": "325c38a3472cef3d0eebcd4e8efd2178f4311d6a08682ee03fc0e3cdb3b15db3",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "implementation/Shared/HostedStage.cs",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "implementation/Shared/HostedStage.cs"
+      },
+      "sha256": "7a0ad8d1fa3d8e777fbb59a3dce2d6bb9d83fba094beaec7e0d6fe58317c4334",
+      "mode": "100644",
+      "clearance": "pending"
+    },
+    {
+      "path": "implementation/global.json",
+      "origin": {
+        "commit": "a1db70a654275ee0dfa0a00d7b4c59cbeec04de9",
+        "path": "implementation/global.json"
+      },
+      "sha256": "830ef8b8bb52e6cbf69c2c315f314855066a0d31f4a7de1b09920c7fc06658e7",
+      "mode": "100644",
+      "clearance": "pending"
+    }
+  ],
+  "withheld": [
+    {
+      "path": "implementation/CounselLink.Hosted.Verification/CounselLink.Hosted.Verification.csproj",
+      "reason": "Local verification harness and staging-specific probe details"
+    },
+    {
+      "path": "implementation/CounselLink.Hosted.Verification/ExistingPfxProbe.cs",
+      "reason": "Local verification harness and staging-specific probe details"
+    },
+    {
+      "path": "implementation/CounselLink.Hosted.Verification/Program.cs",
+      "reason": "Local verification harness and staging-specific probe details"
+    },
+    {
+      "path": "Database/Reconstructed-SQL2019/**, Database/Reconstructed/** and pre-Phase-5 migrations",
+      "reason": "Base schema provenance, prerequisites and institutional path clearance pending"
+    },
+    {
+      "path": "Database/ERP/** and Database/SyntheticFixtures/**",
+      "reason": "Fictional fixture provenance, dependency closure and institutional path clearance pending"
+    },
+    {
+      "path": "Original API contracts, verification files and deployment records",
+      "reason": "Full source records require publication clearance; local candidate contains newly drafted summaries"
+    },
+    {
+      "path": "Credentials, protected configuration, fingerprint keys, certificates, DPAPI files, database backups, records, binaries, build and verification outputs, and original Git history",
+      "reason": "Excluded by publication scope"
+    }
+  ]
+}

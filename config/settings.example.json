@@ -1,0 +1,11 @@
+{
+  "ConnectionStrings": {
+    "DefaultConnection": ""
+  },
+  "ClinicalCompletion": {
+    "FingerprintKey": ""
+  },
+  "SimpleAuth": {
+    "AllowedOrigins": []
+  }
+}
