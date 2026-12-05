@@ -102,7 +102,7 @@ internal static class DisposableHost
                          AND CONVERT(varchar(16),value)='9A.1B')
               AND EXISTS(SELECT 1 FROM sys.databases WHERE database_id=DB_ID() AND compatibility_level=150
                          AND is_trustworthy_on=0 AND is_db_chaining_on=0)
-              AND (SELECT COUNT(*) FROM clauth.SchemaMigration)=8
+              AND (SELECT COUNT(*) FROM clauth.SchemaMigration)=9
               AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='001-counseling-authorization'
                 AND ScriptSha256=0xC0EE6407BFAFC725182F29981CB72E48A106083DDA03C595289DA0581E6D31DF)
               AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='002-clinical-authorization'
@@ -118,7 +118,9 @@ internal static class DisposableHost
               AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='007-configurable-scheduling'
                   AND ScriptSha256=0xAF0F83A0D6E71B9D48D99A55CD104D6805027A9DA46E7695FE83DCC3069F127A)
               AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='008-r1a-clinical-completion-integrity'
-                  AND ScriptSha256=0x6C64297522F41F564CABEDAD37A0B1AC781E77F2671B4E13FCA0AF95E438D30D);
+                  AND ScriptSha256=0x6C64297522F41F564CABEDAD37A0B1AC781E77F2671B4E13FCA0AF95E438D30D)
+              AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='009-r1b-historical-department-ownership'
+                  AND ScriptSha256=0x5F3D5FC08F48753D02E0C065827D7AE54F8E130D372FE90092E179CFC951DFB5);
             """, new { hosted });
         if (valid != 1) throw new InvalidOperationException("Counseling startup fixture refused.");
         if (configuration["Phase73B:CaseTransfersEnabled"]!="true" &&

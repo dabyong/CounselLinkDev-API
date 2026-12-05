@@ -40,7 +40,8 @@ internal static class ScopedReportSql
                 YEAR(a.AppointmentDate) AS ReportYear,
                 MONTH(a.AppointmentDate) AS ReportMonthNumber,
                 DATENAME(MONTH, a.AppointmentDate) AS ReportMonthName,
-                ca.DepartmentID,
+                e.HistoricalCounselingDepartment AS DepartmentID,
+                CASE WHEN e.HistoricalCounselingDepartment IS NULL THEN 'unknown' ELSE 'verified' END AS OwnershipStatus,
                 c.EmployeeID,
                 CONCAT(c.FirstName, ' ', c.LastName) AS CounselorName,
                 COUNT(DISTINCT a.AppointmentID)
@@ -48,17 +49,8 @@ internal static class ScopedReportSql
             FROM dbo.Appointment a
             LEFT JOIN dbo.Counselor c
                 ON c.EmployeeID = a.EmployeeID
-            OUTER APPLY
-            (
-                SELECT TOP 1 ca_sub.DepartmentID
-                FROM dbo.CounselorAssignment ca_sub
-                WHERE ca_sub.EmployeeID = c.EmployeeID
-                  AND (
-                      ca_sub.SchoolYear IS NULL
-                      OR YEAR(ca_sub.SchoolYear) = @SchoolYearStart
-                  )
-                ORDER BY ca_sub.AssignmentID DESC
-            ) ca
+            LEFT JOIN clauth.AppointmentScopeEvidence e
+                ON e.AppointmentId = a.AppointmentID
             WHERE a.AppointmentID IN @Authorized
               AND a.AppointmentDate >= @StartDate
               AND a.AppointmentDate < @EndDate
@@ -71,14 +63,14 @@ internal static class ScopedReportSql
                 YEAR(a.AppointmentDate),
                 MONTH(a.AppointmentDate),
                 DATENAME(MONTH, a.AppointmentDate),
-                ca.DepartmentID,
+                e.HistoricalCounselingDepartment,
                 c.EmployeeID,
                 c.FirstName,
                 c.LastName
             ORDER BY
                 ReportYear,
                 ReportMonthNumber,
-                ca.DepartmentID,
+                DepartmentID,
                 CounselorName;
         """;
 
