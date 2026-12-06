@@ -169,7 +169,9 @@ internal sealed partial class DirectorManagement(IDbConnectionFactory connection
             if (care) await store.Grants(request.Actor.Account,Operations[command.Operation],command.Year,[command.Department]);
             else await Authorize(store,request,command,ct);
             var existing=await Existing(store,request,command,preview.Digest);
-            if (existing is null) await Transition(store,request,command,apply:false,ct);
+            // A direct final command consumes its proof before acquiring the signed ERP authority locks.
+            // Do not hold those locks across the separate ERP proof-consumption transaction.
+            if (existing is null && (!commit || !ConfirmedOperation(command))) await Transition(store,request,command,apply:false,ct);
             else if (care) await Authorize(store,request,command,ct);
             if (!commit) return Results.Ok(new
             {
@@ -180,11 +182,11 @@ internal sealed partial class DirectorManagement(IDbConnectionFactory connection
             if (assurance!=204) return Results.Json(new { code="step_up_required" },statusCode:403);
             if (!care || existing is not null) await Authorize(store,request,command,ct);
             if (existing is not null) return Results.Content(existing.ResultJson,"application/json");
+            if (ConfirmedOperation(command))
+                return Results.Content(await CommitConfirmed(store,request,command,preview),"application/json");
             // Locks remain held through the CL commit. The ERP proof has already been consumed.
-            var direct=ConfirmedOperation(command) ? await ChangeConfirmed(store,request,command,apply:true) : null;
-            var affected=direct is null ? await Transition(store,request,command,apply:true,ct) : direct.AffectedId;
-            var result=direct is null ? JsonSerializer.Serialize(new DirectorResult(command.RequestId,affected),Json) :
-                JsonSerializer.Serialize(direct,Json);
+            var affected=await Transition(store,request,command,apply:true,ct);
+            var result=JsonSerializer.Serialize(new DirectorResult(command.RequestId,affected),Json);
             if (clinical)
             {
                 await store.Execute("EXEC clauth.SaveClinicalDirectorReceipt @Account=@Account,@RequestId=@RequestId,@Digest=@Digest,@result=@result,@HandoffId=@HandoffId,@Session=@Session,@Operation=@Operation;",new { request.Actor.Account,request.Actor.Session,command.RequestId,preview.Digest,result,
@@ -377,17 +379,16 @@ internal sealed partial class DirectorManagement(IDbConnectionFactory connection
     private static bool ValidProgram(string? value) => value is null ||
         value.Length is >0 and <=10 && value.All(ch=>char.IsAsciiLetterUpper(ch) || char.IsAsciiDigit(ch) || ch=='-');
 
-    private async Task<long?> Transition(ManagementStore store,VerifiedRequest request,DirectorCommand c,bool apply,CancellationToken ct) =>
+    private Task<long?> Transition(ManagementStore store,VerifiedRequest request,DirectorCommand c,bool apply,CancellationToken ct) =>
         Operations[c.Operation] switch
         {
-            CaseTransfer or HandoffApprove or HandoffAccept => await ChangeCase(store,request,c,apply,ct),
-            Eligibility => await ChangeEligibility(store,c,apply),
-            Assignments => await ChangeResponsibility(store,c,apply),
-            Coverage => await ChangeCoverage(store,c,apply),
-            ScheduleWrite => await ChangeCalendar(store,c,apply),
-            ConfirmedTransfers.Capability when !apply => (await ChangeConfirmed(store,request,c,apply:false))?.AffectedId,
-            ConfirmedTransfers.Capability => throw new InvalidOperationException("Direct transfer requires its typed receipt."),
-            _ => await ChangeOwner(store,request,c,apply,ct)
+            CaseTransfer or HandoffApprove or HandoffAccept => ChangeCase(store,request,c,apply,ct),
+            Eligibility => ChangeEligibility(store,c,apply),
+            Assignments => ChangeResponsibility(store,c,apply),
+            Coverage => ChangeCoverage(store,c,apply),
+            ScheduleWrite => ChangeCalendar(store,c,apply),
+            ConfirmedTransfers.Capability => ChangeConfirmed(store,request,c,apply),
+            _ => ChangeOwner(store,request,c,apply,ct)
         };
 
     private static async Task<long?> ChangeEligibility(ManagementStore store,DirectorCommand c,bool apply)

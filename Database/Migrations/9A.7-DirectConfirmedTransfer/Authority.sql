@@ -1,11 +1,12 @@
 CREATE PROCEDURE clauth.CheckDirectConfirmedTransferAuthority
-    @Appointment int,@Director uniqueidentifier,@Source varchar(7),@Target varchar(7),
+    @Appointment int,@Director uniqueidentifier,@Session uniqueidentifier,@Source varchar(7),@Target varchar(7),
     @Year date,@Department varchar(10),@ServiceDay date,@ExpectedVersion char(64),@Start time(0),@End time(0),
-    @Outcome varchar(11) OUTPUT
+    @Outcome varchar(11) OUTPUT,@ValidUntil datetime2(7) OUTPUT
 AS
 BEGIN
     SET NOCOUNT ON;
     SET @Outcome='Unavailable';
+    SET @ValidUntil=NULL;
     IF @@TRANCOUNT=0 OR XACT_STATE()<>1 OR NOT EXISTS (
         SELECT 1 FROM sys.dm_exec_sessions WHERE session_id=@@SPID AND transaction_isolation_level=4)
        OR APPLOCK_MODE('public','CounselLink.Director.EffectiveScope','Transaction')<>'Exclusive'
@@ -14,7 +15,7 @@ BEGIN
     BEGIN TRY
         DECLARE @Version char(64),@Student varchar(7),@StudentAccount uniqueidentifier,@Enrollment int,
             @Program varchar(10),@Grade int,@Now datetime2(7)=SYSUTCDATETIME(),@Today date,
-            @DirectorEmployee varchar(7);
+            @DirectorEmployee varchar(7),@SessionDeadline datetime2(7),@IdleDeadline datetime2(7),@GrantDeadline datetime2(7);
         SET @Today=CONVERT(date,DATEADD(hour,8,@Now));
 
         IF APPLOCK_MODE('public',CONCAT('CLRescheduleV2:',@Appointment),'Transaction')<>'Exclusive'
@@ -36,8 +37,8 @@ BEGIN
           AND a.GradeOrYearLevel=e.Grade AND e.SchoolYear=@Year AND e.Department=@Department
           AND a.EmployeeID=@Source AND a.EmployeeID=COALESCE(h.NewOwner,e.OriginalEmployeeId)
           AND a.AppointmentTypeID=1 AND a.AppointmentStatusID=2 AND a.AttendanceStatusID=1
-          AND a.AppointmentDate=@ServiceDay AND a.StartTime=@Start AND a.EndTime=@End;
-        IF @Version IS NULL OR @Version COLLATE Latin1_General_100_BIN2 <> @ExpectedVersion
+          AND a.AppointmentDate=@ServiceDay AND a.StartTime=@Start AND a.EndTime=@End AND a.AppointmentTime=@Start;
+        IF @Version IS NULL OR @ExpectedVersion IS NULL OR @Version COLLATE Latin1_General_100_BIN2 <> @ExpectedVersion
         BEGIN
             SET @Outcome='Invalid';
             RETURN;
@@ -54,10 +55,26 @@ BEGIN
             RETURN;
         END;
 
-        SELECT @DirectorEmployee=a.EmployeeId FROM auth.Account a WITH(HOLDLOCK)
+        SELECT @GrantDeadline=MIN(expiry.ExpiresUtc)
+        FROM clauth.PermissionGrant grantRow WITH(HOLDLOCK)
+        JOIN clauth.DirectorGrantExpiry expiry WITH(HOLDLOCK) ON expiry.GrantId=grantRow.GrantID
+        WHERE grantRow.AccountID=@Director AND grantRow.SchoolYearStart=YEAR(@Year)
+          AND grantRow.DepartmentCode=@Department AND grantRow.GrantedUtc<=@Now
+          AND grantRow.RevokedUtc IS NULL AND expiry.ExpiresUtc>@Now
+          AND grantRow.Capability IN ('director_confirmed_work_read','director_confirmed_appointment_transfer');
+
+        -- Hold the exact live Director session/account facts through the Counseling commit.
+        -- The API consumes the command-bound proof before this final locked authority check.
+        SELECT @DirectorEmployee=a.EmployeeId,@SessionDeadline=s.DeadlineUtc,
+            @IdleDeadline=DATEADD(minute,30,s.LastActiveUtc)
+        FROM auth.Account a WITH(HOLDLOCK)
         JOIN [identity].UserAccount u WITH(HOLDLOCK) ON u.AccountID=a.AccountId
         JOIN [identity].AccountRole r WITH(HOLDLOCK) ON r.AccountID=a.AccountId AND r.RoleCode='EMPLOYEE'
-        WHERE a.AccountId=@Director AND a.State='ACTIVE' AND u.AccountStatus='UNPROVISIONED';
+        JOIN auth.Session s WITH(HOLDLOCK) ON s.AccountId=a.AccountId AND s.Generation=a.Generation
+        JOIN auth.SessionGrant sg WITH(HOLDLOCK) ON sg.SessionId=s.SessionId AND sg.Audience='counsellink-api' AND sg.Issued=1
+        WHERE a.AccountId=@Director AND a.State='ACTIVE' AND u.AccountStatus='UNPROVISIONED'
+          AND s.SessionId=@Session AND s.RevokedUtc IS NULL AND s.DeadlineUtc>@Now
+          AND DATEADD(minute,30,s.LastActiveUtc)>@Now;
 
         IF @DirectorEmployee IS NULL OR @DirectorEmployee<>'EMP0307' OR EXISTS (
             SELECT 1 FROM (VALUES (@DirectorEmployee,@Today),(@Target,@Today),(@Target,@ServiceDay)) people(EmployeeID,EffectiveDay)
@@ -96,11 +113,18 @@ BEGIN
             RETURN;
         END;
 
+        SELECT @ValidUntil=MIN(deadline) FROM (VALUES(@SessionDeadline),(@IdleDeadline),(@GrantDeadline)) d(deadline);
+        IF @ValidUntil IS NULL OR @ValidUntil<=SYSUTCDATETIME()
+           OR @Today<>CONVERT(date,DATEADD(hour,8,SYSUTCDATETIME()))
+        BEGIN
+            SET @Outcome='Invalid';
+            RETURN;
+        END;
         SET @Outcome='Valid';
     END TRY
     BEGIN CATCH
         IF ERROR_NUMBER() IN (56530,56531) THROW;
-        -- Permission failures, timeouts and incomplete authority reads are not invalidation evidence.
+        -- Permission failures, timeouts and incomplete authority reads are not definitive refusals.
         SET @Outcome='Unavailable';
     END CATCH;
 END;

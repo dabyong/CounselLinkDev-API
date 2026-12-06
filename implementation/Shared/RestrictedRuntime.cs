@@ -96,6 +96,9 @@ internal static class RestrictedRuntime
              OR EXISTS(SELECT 1 FROM sys.user_token WHERE type='DATABASE ROLE' AND name NOT IN ('public',@role))
              OR ISNULL(HAS_PERMS_BY_NAME('clauth.CheckConfirmedTransferAuthority','OBJECT','EXECUTE'),0)<>0
              OR ISNULL(HAS_PERMS_BY_NAME('clauth.CheckDirectConfirmedTransferAuthority','OBJECT','EXECUTE'),0)<>0
+             OR (@erp=1 AND (ISNULL(HAS_PERMS_BY_NAME('clauth.ExecuteDirectConfirmedTransfer','OBJECT','EXECUTE'),0)<>0
+               OR ISNULL(HAS_PERMS_BY_NAME('clauth.ReadDirectConfirmedTransfers','OBJECT','EXECUTE'),0)<>0
+               OR ISNULL(HAS_PERMS_BY_NAME('clauth.ReadDirectConfirmedTransferNotices','OBJECT','EXECUTE'),0)<>0))
              OR (@erp=0 AND (ISNULL(HAS_PERMS_BY_NAME('academic.Enrollment','OBJECT','SELECT'),0)<>0
                OR ISNULL(HAS_PERMS_BY_NAME('directory.EmployeeServicePeriod','OBJECT','SELECT'),0)<>0
                OR ISNULL(HAS_PERMS_BY_NAME('auth.Account','OBJECT','SELECT'),0)<>0

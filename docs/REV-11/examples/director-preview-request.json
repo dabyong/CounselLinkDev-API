@@ -1,0 +1,12 @@
+{
+  "operation": "execute_confirmed_transfer",
+  "requestId": "6c7abeb7-362e-45ee-bbbf-fbac10e17bd5",
+  "id": 85,
+  "year": 2026,
+  "department": "SACE",
+  "employeeId": "EMP0301",
+  "destination": "EMP0302",
+  "from": "2026-12-16",
+  "expectedVersion": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+  "reason": "COUNSELOR_DEPARTURE"
+}

@@ -113,20 +113,29 @@ internal static class DisposableHost
                   OR (@restricted=1 AND (SELECT COUNT(*) FROM clauth.SchemaMigration)=10
                       AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='010-r4b-confirmed-transfer-authority'
                        AND ScriptSha256=0xB380865871DD4729088DD035182C09B8BBF3F45871F876FCA48EE267D3E4CAEF))
-                  OR (@restricted=1 AND (SELECT COUNT(*) FROM clauth.SchemaMigration) IN (11,12)
+                  OR (@restricted=1 AND (SELECT COUNT(*) FROM clauth.SchemaMigration)=11
                       AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='010-r4b-confirmed-transfer-authority'
                        AND ScriptSha256=0xB380865871DD4729088DD035182C09B8BBF3F45871F876FCA48EE267D3E4CAEF)
                       AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='011-r4b-confirmed-transfer-workflow'
-                       AND ScriptSha256=0xDE39D6AECDD4252D9EA2C49776B94E57C5ACD36DD7906988957069B2271B20FE)))
-              AND ((SELECT COUNT(*) FROM clauth.SchemaMigration)<>12 OR EXISTS(SELECT 1 FROM clauth.SchemaMigration
-                WHERE VersionKey='012-rev11-direct-confirmed-transfer'
-                AND ScriptSha256=0x08981EEEF1E73C5D3AC142E2B0F9C0673112E56C6AF42D9C47172D087148C5BE))
-              AND (@directTransfer=0 OR ((SELECT COUNT(*) FROM clauth.SchemaMigration)=12
-                AND HAS_PERMS_BY_NAME('clauth.ExecuteConfirmedTransfer','OBJECT','EXECUTE')=1
+                       AND ScriptSha256=0xDE39D6AECDD4252D9EA2C49776B94E57C5ACD36DD7906988957069B2271B20FE))
+                  OR (@restricted=1 AND (SELECT COUNT(*) FROM clauth.SchemaMigration)=12
+                      AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='010-r4b-confirmed-transfer-authority'
+                       AND ScriptSha256=0xB380865871DD4729088DD035182C09B8BBF3F45871F876FCA48EE267D3E4CAEF)
+                      AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='011-r4b-confirmed-transfer-workflow'
+                       AND ScriptSha256=0xDE39D6AECDD4252D9EA2C49776B94E57C5ACD36DD7906988957069B2271B20FE)
+                      AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='012-rev11-direct-confirmed-transfer'
+                       AND ScriptSha256=0xF51A7B8BDDD784AF597199C597D03CC8A89A33A261E70B8B9CD9EDEF72C60DFB)))
+              AND (@workflow=0 OR (EXISTS(SELECT 1 FROM clauth.SchemaMigration
+                WHERE VersionKey='012-rev11-direct-confirmed-transfer' AND ScriptSha256=0xF51A7B8BDDD784AF597199C597D03CC8A89A33A261E70B8B9CD9EDEF72C60DFB)
+                AND HAS_PERMS_BY_NAME('clauth.ExecuteDirectConfirmedTransfer','OBJECT','EXECUTE')=1
+                AND HAS_PERMS_BY_NAME('clauth.ReadDirectConfirmedTransfers','OBJECT','EXECUTE')=1
                 AND HAS_PERMS_BY_NAME('clauth.ReadDirectConfirmedTransferNotices','OBJECT','EXECUTE')=1
-                AND HAS_PERMS_BY_NAME('clauth.ReadDirectConfirmedTransferHistory','OBJECT','EXECUTE')=1
-                AND ISNULL(HAS_PERMS_BY_NAME('clauth.CheckDirectConfirmedTransferAuthority','OBJECT','EXECUTE'),0)=0
-                AND ISNULL(HAS_PERMS_BY_NAME('clauth.DecideConfirmedTransfer','OBJECT','EXECUTE'),0)=0))
+                AND ISNULL(HAS_PERMS_BY_NAME('clauth.CreateConfirmedTransfer','OBJECT','EXECUTE'),0)=0
+                AND ISNULL(HAS_PERMS_BY_NAME('clauth.DecideConfirmedTransfer','OBJECT','EXECUTE'),0)=0
+                AND ISNULL(HAS_PERMS_BY_NAME('clauth.ReadConfirmedTransferReconcile','OBJECT','EXECUTE'),0)=0
+                AND ISNULL(HAS_PERMS_BY_NAME('clauth.ReadConfirmedTransfers','OBJECT','EXECUTE'),0)=0
+                AND ISNULL(HAS_PERMS_BY_NAME('clauth.ReadConfirmedTransferNotices','OBJECT','EXECUTE'),0)=0
+                AND ISNULL(HAS_PERMS_BY_NAME('clauth.CheckDirectConfirmedTransferAuthority','OBJECT','EXECUTE'),0)=0))
               AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='001-counseling-authorization'
                 AND ScriptSha256=0xC0EE6407BFAFC725182F29981CB72E48A106083DDA03C595289DA0581E6D31DF)
               AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='002-clinical-authorization'
@@ -145,7 +154,7 @@ internal static class DisposableHost
                   AND ScriptSha256=0x6C64297522F41F564CABEDAD37A0B1AC781E77F2671B4E13FCA0AF95E438D30D)
               AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='009-r1b-historical-department-ownership'
                   AND ScriptSha256=0x5F3D5FC08F48753D02E0C065827D7AE54F8E130D372FE90092E179CFC951DFB5);
-            """, new { hosted, restricted, directTransfer = ConfirmedTransfers.Enabled(configuration) });
+            """, new { hosted, restricted, workflow = ConfirmedTransfers.Enabled(configuration) });
         if (valid != 1) throw new InvalidOperationException("Counseling startup fixture refused.");
         if (configuration["Phase73B:CaseTransfersEnabled"]!="true" &&
             await connection.ExecuteScalarAsync<bool>("""

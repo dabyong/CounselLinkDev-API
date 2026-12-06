@@ -1,7 +1,8 @@
 :ON ERROR EXIT
 :r .\Variables.sql
 :r .\Guard.sql
+SET NOCOUNT ON;
 :r .\VerifyState.sql
-SELECT VersionKey,ScriptSha256 FROM clauth.SchemaMigration
-    WHERE VersionKey IN ('010-r4b-confirmed-transfer-authority','011-r4b-confirmed-transfer-workflow',
-        '012-rev11-direct-confirmed-transfer') ORDER BY VersionKey;
+SELECT VersionKey,CONVERT(varchar(64),ScriptSha256,2) PackageSHA256 FROM clauth.SchemaMigration ORDER BY VersionKey;
+SELECT COUNT_BIG(*) DirectTransfers FROM clauth.DirectConfirmedTransfer;
+SELECT COUNT_BIG(*) DirectNotices FROM clauth.DirectConfirmedTransferNotice;
