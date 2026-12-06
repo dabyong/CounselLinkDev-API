@@ -51,8 +51,10 @@ public sealed class ErpDatabase(SyntheticFixture fixture, IConfiguration? config
         """;
 
     private readonly bool hosted = configuration is not null && HostedStage.Enabled(configuration);
-    private readonly string connectionString = configuration is not null && HostedStage.Enabled(configuration)
-        ? HostedStage.Connection(configuration, enlist: false) : new SqlConnectionStringBuilder
+    private readonly string connectionString = configuration is not null && RestrictedRuntime.Enabled(configuration)
+        ? RestrictedRuntime.Connection(configuration, erp: true, enlist: false)
+        : configuration is not null && HostedStage.Enabled(configuration)
+            ? HostedStage.Connection(configuration, enlist: false) : new SqlConnectionStringBuilder
     {
         DataSource = @"lpc:.\CLSTAGING",
         InitialCatalog = fixture.Database,
@@ -87,7 +89,9 @@ public sealed class ErpDatabase(SyntheticFixture fixture, IConfiguration? config
         try
         {
             await connection.OpenAsync(cancellationToken);
-            if (hosted)
+            if (configuration is not null && RestrictedRuntime.Enabled(configuration))
+                await RestrictedRuntime.VerifySql(connection, erp: true, cancellationToken);
+            else if (hosted)
                 await HostedStage.VerifySql(connection, configuration!);
             else
                 await connection.ExecuteAsync(new CommandDefinition(VerifyTarget,

@@ -101,7 +101,9 @@ internal static class AuthorityHost
 
     private static void AddProtocolStore(WebApplicationBuilder builder, bool hosted)
     {
-        var connection = hosted ? HostedStage.Connection(builder.Configuration, enlist: false) : AuthorityData.Connection;
+        var connection = RestrictedRuntime.Enabled(builder.Configuration)
+            ? RestrictedRuntime.Connection(builder.Configuration, erp: true, enlist: false)
+            : hosted ? HostedStage.Connection(builder.Configuration, enlist: false) : AuthorityData.Connection;
         builder.Services.AddDbContext<ProtocolStore>(options =>
             options.UseSqlServer(connection, sql => sql.UseCompatibilityLevel(150)).UseOpenIddict());
     }
@@ -117,10 +119,18 @@ internal static class AuthorityHost
             signing.Thumbprint == encryption.Thumbprint)
             throw new InvalidOperationException("Distinct certificate purposes are required.");
         builder.Services.AddSingleton(settings);
-        builder.Services.AddSingleton(new SyntheticFixture(hosted ? HostedStage.Database : AuthorityData.Target, "CounselLinkERP.SyntheticStaging",
+        var fixture = new SyntheticFixture(hosted ? HostedStage.Database : AuthorityData.Target, "CounselLinkERP.SyntheticStaging",
             "f9d8f52b-11a6-4afc-94f8-930e79d03119",
             "CC143A6FD8A730EAEDAC80DFA037618E2C6A51AA9817C9600829176B510931F5",
-            new DateOnly(2031, 2, 15), settings.Issuer.Port));
+            new DateOnly(2031, 2, 15), settings.Issuer.Port);
+        if (RestrictedRuntime.Enabled(builder.Configuration))
+            fixture = fixture with
+            {
+                Database = RestrictedRuntime.Database,
+                Digest = "95EB2B2A261CCD9A2CD50884929DD532AA2FB6EC9E42A26040801EA3D70CE927",
+                PilotYear = 2026, ManifestVersion = 2, FixtureRows = 647, UsePhilippineDate = true
+            };
+        builder.Services.AddSingleton(fixture);
         builder.Services.AddSingleton<ErpDatabase>();
         builder.Services.AddScoped<StudentRepository>();
         builder.Services.AddScoped<CalendarRepository>();
