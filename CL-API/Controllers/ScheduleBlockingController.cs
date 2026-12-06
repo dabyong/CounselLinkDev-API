@@ -131,6 +131,8 @@ public sealed class ScheduleBlockingController : ControllerBase
                 {
                     if (!coverage.HasCoverage)
                         return SlotConflict(tx, slot, "slot_schedule_changed", "is outside the counselor's available schedule");
+                    if (reservations.Contains("transfer"))
+                        return SlotConflict(tx, slot, "slot_pending_transfer", "overlaps a pending confirmed transfer");
                     if (reservations.Contains("legacy") || reservations.Contains("proposal"))
                         return SlotConflict(tx, slot, "slot_pending_reschedule", "overlaps a pending reschedule");
                     if (coverage.IsDisabled && !coverage.ExistingBlock)

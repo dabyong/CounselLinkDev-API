@@ -112,7 +112,15 @@ internal static class DisposableHost
               AND ((@restricted=0 AND (SELECT COUNT(*) FROM clauth.SchemaMigration)=9)
                   OR (@restricted=1 AND (SELECT COUNT(*) FROM clauth.SchemaMigration)=10
                       AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='010-r4b-confirmed-transfer-authority'
-                       AND ScriptSha256=0xB380865871DD4729088DD035182C09B8BBF3F45871F876FCA48EE267D3E4CAEF)))
+                       AND ScriptSha256=0xB380865871DD4729088DD035182C09B8BBF3F45871F876FCA48EE267D3E4CAEF))
+                  OR (@restricted=1 AND (SELECT COUNT(*) FROM clauth.SchemaMigration)=11
+                      AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='010-r4b-confirmed-transfer-authority'
+                       AND ScriptSha256=0xB380865871DD4729088DD035182C09B8BBF3F45871F876FCA48EE267D3E4CAEF)
+                      AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='011-r4b-confirmed-transfer-workflow'
+                       AND ScriptSha256=0xDE39D6AECDD4252D9EA2C49776B94E57C5ACD36DD7906988957069B2271B20FE)))
+              AND (@workflow=0 OR EXISTS(SELECT 1 FROM clauth.SchemaMigration
+                WHERE VersionKey='011-r4b-confirmed-transfer-workflow'
+                AND ScriptSha256=0xDE39D6AECDD4252D9EA2C49776B94E57C5ACD36DD7906988957069B2271B20FE))
               AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='001-counseling-authorization'
                 AND ScriptSha256=0xC0EE6407BFAFC725182F29981CB72E48A106083DDA03C595289DA0581E6D31DF)
               AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='002-clinical-authorization'
@@ -131,7 +139,7 @@ internal static class DisposableHost
                   AND ScriptSha256=0x6C64297522F41F564CABEDAD37A0B1AC781E77F2671B4E13FCA0AF95E438D30D)
               AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='009-r1b-historical-department-ownership'
                   AND ScriptSha256=0x5F3D5FC08F48753D02E0C065827D7AE54F8E130D372FE90092E179CFC951DFB5);
-            """, new { hosted, restricted });
+            """, new { hosted, restricted, workflow = ConfirmedTransfers.Enabled(configuration) });
         if (valid != 1) throw new InvalidOperationException("Counseling startup fixture refused.");
         if (configuration["Phase73B:CaseTransfersEnabled"]!="true" &&
             await connection.ExecuteScalarAsync<bool>("""

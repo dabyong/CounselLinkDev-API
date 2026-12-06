@@ -34,6 +34,13 @@ internal static class CounselingModule
         builder.Services.AddScoped<CounselingScope>();
         builder.Services.TryAddSingleton(new DirectorCalendar(2030));
         builder.Services.AddScoped<DirectorManagement>();
+        if (builder.Configuration["PhaseR4B:ConfirmedTransfersEnabled"]=="true" && !ConfirmedTransfers.Enabled(builder.Configuration))
+            throw new InvalidOperationException("Confirmed transfer requires the restricted runtime and approved Director features.");
+        if (ConfirmedTransfers.Enabled(builder.Configuration))
+        {
+            builder.Services.AddScoped<ConfirmedTransfers>();
+            builder.Services.AddHostedService<ConfirmedTransferReconciler>();
+        }
         builder.Services.AddScoped<AppointmentProvenance>();
         builder.Services.AddScoped<CounselingAccessFilter>();
 
@@ -75,6 +82,7 @@ internal static class CounselingModule
                 .WithMetadata(new EndpointRule(EndpointAccess.PortalContext),new CounselingAccessAttribute(CounselingPolicy.Reference));
         }
         DirectorManagement.Map(app, configuration, combinedCatalog: !remoteWorkloads);
+        if (ConfirmedTransfers.Enabled(configuration)) ConfirmedTransfers.Map(app);
         if (configuration["Phase73A:OperationsEnabled"]=="true")
             app.MapPost("/api/appointments/intake",(HttpContext http,IntakeSubmission input,AppointmentProvenance service) =>
                 service.OpenIntake(http,input)).WithMetadata(new CounselingAccessAttribute(CounselingPolicy.Student));

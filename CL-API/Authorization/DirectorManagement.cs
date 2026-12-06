@@ -24,12 +24,14 @@ internal sealed partial class DirectorManagement(IDbConnectionFactory connection
         ["replace"]=Coverage,["amend_coverage"]=Coverage,["end_coverage"]=Coverage,
         ["allocate_intake"]=Allocate,["transfer_requested"]=TransferRequested,
         ["transfer_case"]=CaseTransfer,["approve_handoff"]=HandoffApprove,["accept_handoff"]=HandoffAccept,["revoke_handoff"]=HandoffApprove,
-        ["publish_schedule"]=ScheduleWrite,["withdraw_schedule"]=ScheduleWrite
+        ["publish_schedule"]=ScheduleWrite,["withdraw_schedule"]=ScheduleWrite,
+        [TransferConfirmed]=ConfirmedTransfers.Capability,[WithdrawConfirmed]=ConfirmedTransfers.Capability
     };
 
     internal static void Map(IEndpointRouteBuilder app, IConfiguration configuration, bool combinedCatalog)
     {
         var group=app.MapGroup("/api/director/v1").WithMetadata(new CounselingAccessAttribute(CounselingPolicy.Director));
+        if (ConfirmedTransfers.Enabled(configuration)) MapConfirmedTransfers(group);
         if (configuration["Phase72B:ManagementEnabled"]=="true")
         {
             group.MapPost("/previews",(HttpContext http,DirectorManagement service) => service.CreatePreview(http,clinical:false));
@@ -102,7 +104,7 @@ internal sealed partial class DirectorManagement(IDbConnectionFactory connection
             return result;
         }
         catch (ManagementFailure error) { return Results.Json(new { code=error.Code },statusCode:error.Status); }
-        catch (Microsoft.Data.SqlClient.SqlException error) when (ScheduleError(error.Number) is { } outcome)
+        catch (Microsoft.Data.SqlClient.SqlException error) when ((ScheduleError(error.Number) ?? (ConfirmedTransfers.Enabled(http.RequestServices.GetRequiredService<IConfiguration>()) ? ConfirmedTransfers.TransferError(error.Number) : null)) is { } outcome)
         {
             return Results.Json(new { code=outcome.Code },statusCode:outcome.Status);
         }
@@ -124,9 +126,11 @@ internal sealed partial class DirectorManagement(IDbConnectionFactory connection
         if (CaseCommand(command.Operation) && !CareEnabled(http)) return Results.NotFound();
         if (Operational(command) && http.RequestServices.GetRequiredService<IConfiguration>()["Phase73A:OperationsEnabled"]!="true")
             return Results.NotFound();
+        var transfer=ConfirmedOperation(command);
+        if (transfer && !ConfirmedTransfers.Enabled(http.RequestServices.GetRequiredService<IConfiguration>())) return Results.NotFound();
         var id=Guid.NewGuid();
         var target=command.RequestId.ToString("D");
-        return await Within(http,CaseCommand(command.Operation),async (store,request,ct) =>
+        return await Within(http,transfer || CaseCommand(command.Operation),async (store,request,ct) =>
         {
             var bound=command.Operation=="allocate_intake" ? await BindAllocation(store,request,command,ct) : command;
             var payload=JsonSerializer.Serialize(bound,Json);
@@ -139,7 +143,7 @@ internal sealed partial class DirectorManagement(IDbConnectionFactory connection
             else if (care) await Authorize(store,request,bound,ct);
             await store.Execute("EXEC clauth.SaveDirectorPreview @id=@id,@Account=@Account,@Session=@Session,@RequestId=@RequestId,@Operation=@Operation,@target=@target,@digest=@digest,@payload=@payload;",new { id,request.Actor.Account,request.Actor.Session,command.RequestId,command.Operation,target,digest,payload });
             return Results.Ok(new { previewId=id,bound.RequestId,bound.Operation,bound.EmployeeId,bound.Department,bound.Year,bound.Destination });
-        },clinical);
+        },clinical,transfer ? IsolationLevel.Serializable : IsolationLevel.ReadCommitted);
     }
 
     private async Task<IResult> UsePreview(HttpContext http,Guid previewId,bool commit,bool clinical)
@@ -147,7 +151,8 @@ internal sealed partial class DirectorManagement(IDbConnectionFactory connection
         if (previewId==Guid.Empty || http.Request.QueryString.HasValue || commit &&
             (http.Request.ContentLength is >0 || http.Request.Headers.ContainsKey("Transfer-Encoding")))
             return Results.BadRequest();
-        return await Within(http,commit,async (store,request,ct) =>
+        var transferEnabled=ConfirmedTransfers.Enabled(http.RequestServices.GetRequiredService<IConfiguration>());
+        return await Within(http,commit || transferEnabled,async (store,request,ct) =>
         {
             var preview=await store.Preview(previewId,request.Actor.Account,request.Actor.Session);
             if (preview is null) return Results.NotFound();
@@ -159,6 +164,7 @@ internal sealed partial class DirectorManagement(IDbConnectionFactory connection
             if (ClinicalCommand(command.Operation)!=clinical || CaseCommand(command.Operation) && !CareEnabled(http)) return Results.NotFound();
             if (Operational(command) && http.RequestServices.GetRequiredService<IConfiguration>()["Phase73A:OperationsEnabled"]!="true")
                 return Results.NotFound();
+            if (ConfirmedOperation(command) && !transferEnabled) return Results.NotFound();
             var care=CaseCommand(command.Operation);
             if (care) await store.Grants(request.Actor.Account,Operations[command.Operation],command.Year,[command.Department]);
             else await Authorize(store,request,command,ct);
@@ -191,7 +197,7 @@ internal sealed partial class DirectorManagement(IDbConnectionFactory connection
                         predecessor=command.Id,previousVersion=command.ExpectedVersion
                     },Json) });
             return Results.Content(result,"application/json");
-        },clinical);
+        },clinical,transferEnabled ? IsolationLevel.Serializable : IsolationLevel.ReadCommitted);
     }
 
     private static bool CareEnabled(HttpContext http) =>
@@ -278,6 +284,11 @@ internal sealed partial class DirectorManagement(IDbConnectionFactory connection
             await AuthorizeCare(store,request,c,ct);
             return;
         }
+        if (ConfirmedOperation(c))
+        {
+            await AuthorizeConfirmed(store,request,c.Year,c.Department,ct);
+            return;
+        }
         if (Operational(c))
         {
             var appointment=await ScopedAppointment(store,request,c,ct);
@@ -340,6 +351,8 @@ internal sealed partial class DirectorManagement(IDbConnectionFactory connection
         ManagementStore.Departments.Contains(c.Department) && c.Year is >=2000 and <=2197 &&
         c.Reason is { Length:>0 and <=32 } && c.Reason.All(ch=>ch=='_' || char.IsAsciiLetterUpper(ch) || char.IsAsciiDigit(ch)) &&
         ValidProgram(c.Program) && c.Grade is null or >=1 and <=12 &&
+        (ConfirmedOperation(c) ? c.Schedule is null && c.HandoffId is null && c.HandoffExpiresUtc is null &&
+            c.HandoffItems is null && ValidConfirmed(c) : c.TransferProposalId is null &&
         (capability==ScheduleWrite ? ValidSchedule(c) : c.Schedule is null &&
         (CaseCommand(c.Operation) ? ValidCaseCommand(c) : c.HandoffId is null && c.HandoffExpiresUtc is null && c.HandoffItems is null &&
         (Operational(c) ? ValidOperational(c,stored) : AuthorityClient.ValidId(c.EmployeeId) && c.EmployeeId!="EMP0307" &&
@@ -349,7 +362,7 @@ internal sealed partial class DirectorManagement(IDbConnectionFactory connection
         (c.Operation=="assign" ? c.Id is null && c.ExpectedVersion is null :
             c.ExpectedVersion is { Length:16 } && c.ExpectedVersion.All(char.IsAsciiHexDigit) &&
             (capability==Eligibility ? c.Id is null : c.Id>0)) &&
-        (capability==Eligibility ? c.Program is null && c.Grade is null : true))));
+        (capability==Eligibility ? c.Program is null && c.Grade is null : true)))));
 
     private static bool ValidOperational(DirectorCommand c,bool stored) =>
         c.Id is >0 and <=int.MaxValue && c.ExpectedVersion is { Length:64 } && c.ExpectedVersion.All(char.IsAsciiHexDigit) &&
@@ -370,6 +383,7 @@ internal sealed partial class DirectorManagement(IDbConnectionFactory connection
             Assignments => ChangeResponsibility(store,c,apply),
             Coverage => ChangeCoverage(store,c,apply),
             ScheduleWrite => ChangeCalendar(store,c,apply),
+            ConfirmedTransfers.Capability => ChangeConfirmed(store,request,c,apply),
             _ => ChangeOwner(store,request,c,apply,ct)
         };
 

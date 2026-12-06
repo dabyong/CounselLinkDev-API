@@ -309,10 +309,10 @@ internal static class PortalEndpoints
     }
 
     [System.Text.Json.Serialization.JsonUnmappedMemberHandling(System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow)]
-    private sealed record StepUpSelection(Guid PreviewId);
+    private sealed record StepUpSelection(Guid PreviewId,string? Password=null);
 
     private static async Task<IResult> DirectorStepUp(HttpContext http, PortalStore store, AuthorityData data,
-        PortalUpstreams upstream, IAntiforgery csrf, PrivilegedPasskeys passkeys,StepUpSelection selection)
+        PortalUpstreams upstream, IAntiforgery csrf, PrivilegedPasskeys passkeys,Passwords passwords,StepUpSelection selection)
     {
         var handle=await BrowserHandle(http);
         if (handle is null) return Results.Unauthorized();
@@ -332,6 +332,16 @@ internal static class PortalEndpoints
             var session=await IssuerSession(http,data);
             if (session is null || session.SessionId!=ticket.IssuerSession || session.AccountId!=ticket.Account ||
                 session.EmployeeId!=ticket.Alias) return Results.Unauthorized();
+            if (command.Operation is "propose_confirmed_transfer" or "withdraw_confirmed_transfer")
+            {
+                if (ticket.Alias!="EMP0307" || selection.Password is not { Length:>0 and <=256 })
+                    return Results.StatusCode(403);
+                var account=await data.GetAccount(session.Alias);
+                if (passwords.Verify(account?.PasswordHash,selection.Password)==Microsoft.AspNetCore.Identity.PasswordVerificationResult.Failed ||
+                    account is not { State:"ACTIVE" } || account.AccountId!=session.AccountId)
+                    return Results.StatusCode(403);
+            }
+            else if (selection.Password is not null) return Results.BadRequest();
             var result=await passkeys.Options(http,session,false,command);
             await tx.CommitAsync();
             return result;
