@@ -69,7 +69,7 @@ internal sealed partial class DirectorManagement(IDbConnectionFactory connection
         if (configuration["Phase73A:OperationsEnabled"]=="true")
         {
             if (combinedCatalog) MapDashboard(group);
-            if (configuration["PhaseR4A:AppointmentListsEnabled"]=="true") MapAppointmentLists(group);
+            if (configuration["PhaseR4A:AppointmentListsEnabled"]=="true") MapAppointmentLists(group,combinedCatalog);
             else group.MapGet("/work-items",(HttpContext http,int year,string department,long? after,int? limit,DirectorManagement service) =>
                 http.Request.Query.ContainsKey("studentId") ? Task.FromResult<IResult>(Results.NotFound()) :
                     service.ReadOperations(http,"work-items",year,department,after,limit));

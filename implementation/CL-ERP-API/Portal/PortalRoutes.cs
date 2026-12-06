@@ -41,6 +41,7 @@ internal static class PortalRoutes
         Route(false,"GET","api/confirmed-transfers/v2/notifications","after"),
         Route(false,"GET","api/director/v1/audit-events","year department after limit"),
         Route(false,"GET","api/director/v1/(workload|reports/aggregate)","year department"),
+        Route(false,"GET","api/director/v1/appointment-list-years","view",protectedOnly:true),
         Route(false,"GET","api/director/v1/academic-years","view",protectedOnly:true),
         Route(false,"GET","api/director/v1/dashboard","year department asOfDate",protectedOnly:true),
         Route(false,"GET","api/director/v1/reports/aggregate-scope","year department",protectedOnly:true),
@@ -96,6 +97,8 @@ internal static class PortalRoutes
         }
         if (!erp && unencoded=="api/director/v1/academic-years" &&
             query.TryGetValue("view",out var view) && view is not ("workload" or "aggregate")) return null;
+        if (!erp && unencoded=="api/director/v1/appointment-list-years" &&
+            (!query.TryGetValue("view",out var listView) || listView is not ("requested" or "confirmed"))) return null;
         var escaped=string.Join('/',parts.Skip(4).Select(Uri.EscapeDataString));
         return new Forwarding(erp,QueryHelpers.AddQueryString(escaped,query),erp &&
             (unencoded.Contains("/BES/Schedule/",StringComparison.Ordinal) || unencoded.StartsWith("api/StudentPortal/ClassSchedule/",StringComparison.Ordinal)));
