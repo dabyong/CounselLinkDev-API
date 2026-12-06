@@ -7,7 +7,7 @@ namespace CounselLink.Erp.Portal;
 internal static class PortalBootstrap
 {
     internal static async Task<IResult> Read(HttpContext http,PortalTicket ticket,PortalGrant erp,PortalGrant counseling,
-        PortalUpstreams upstream,IAntiforgery csrf)
+        PortalUpstreams upstream,IAntiforgery csrf,string handle)
     {
         var ct=http.RequestAborted;
         using var access=await upstream.Context(counseling.AccessToken,ct);
@@ -37,9 +37,12 @@ internal static class PortalBootstrap
         return Results.Ok(new
         {
             version=1,user=new { kind=ticket.Student ? "student" : "employee",idNumber=id,displayName=name },
-            guidance=new { mode,capabilities=context.GetProperty("capabilities").Clone(),assignments=context.GetProperty("assignments").Clone() },
+            guidance=new { mode,capabilities=context.GetProperty("capabilities").Clone(),assignments=context.GetProperty("assignments").Clone(),
+                rev11=context.GetProperty("rev11").Clone() },
             calendar=new { activeSchoolYear=schoolYear,schoolYearStart=new DateOnly(start,8,1) },
-            session=new { absoluteExpiresAtUtc=DateTime.SpecifyKind(ticket.DeadlineUtc,DateTimeKind.Utc) },
+            session=new { absoluteExpiresAtUtc=DateTime.SpecifyKind(ticket.DeadlineUtc,DateTimeKind.Utc),epoch=PortalStore.BrowserEpoch(handle) },
+            shell=PortalShells.Enabled(http.RequestServices.GetRequiredService<IConfiguration>()) ?
+                (ticket.Student ? "/guidance/student/" : "/guidance/erp/") : null,
             csrfToken=csrf.GetAndStoreTokens(http).RequestToken
         });
     }

@@ -268,6 +268,7 @@ internal static class AuthorityHost
             .VerifyStartup(operatorMode, passwords.UsesSyntheticPasswords,
                 scope.ServiceProvider.GetRequiredService<SyntheticFixture>());
         if (operatorMode) return;
+        PortalShells.Verify(app.Configuration);
         _ = app.Services.GetRequiredService<CounselorScope>();
         if (PortalEnabled(app.Configuration))
         {

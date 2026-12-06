@@ -25,12 +25,25 @@ internal static class PortalHarness
         const status = document.querySelector('#guidance-status');
         const logout = document.querySelector('#logout');
         let antiForgery;
+        let epoch;
+        const invalidateOtherTabs = () => {
+          try { localStorage.setItem('cl-guidance-invalidation', String(Date.now()) + ':' + Math.random()); } catch (_) {}
+        };
+        form.addEventListener('submit', invalidateOtherTabs);
+        const headers = () => ({'X-CSRF-Token':antiForgery, ...(epoch ? {'X-CL-Guidance-Epoch':epoch} : {})});
 
         async function openGuidance() {
           const response = await fetch('/guidance/auth/bootstrap');
           if (response.ok) {
             const data = await response.json();
             antiForgery = data.csrfToken;
+            epoch = data.session && data.session.epoch;
+            if (data.shell === '/guidance/student/' && data.user.kind === 'student' ||
+                data.shell === '/guidance/erp/' && data.user.kind === 'employee') {
+              invalidateOtherTabs();
+              location.replace(data.shell);
+              return;
+            }
             form.hidden = true;
             logout.hidden = false;
             status.textContent = `${data.user.displayName} · ${data.guidance.mode}`;
@@ -46,13 +59,16 @@ internal static class PortalHarness
         document.addEventListener('pointerdown', (event) => {
           if (!event.isTrusted || event.target === logout || !antiForgery || Date.now() - lastActivity < 60000) return;
           lastActivity = Date.now();
-          fetch('/guidance/auth/activity', {method:'POST', headers:{'X-CSRF-Token':antiForgery}}).catch(() => {});
+          fetch('/guidance/auth/activity', {method:'POST', headers:headers()}).catch(() => {});
         });
         logout.addEventListener('click', async () => {
-          const response = await fetch('/guidance/auth/logout', {method:'POST', headers:{'X-CSRF-Token':antiForgery}});
+          let confirmed = false;
+          try { confirmed = (await fetch('/guidance/auth/logout', {method:'POST', headers:headers()})).ok; } catch (_) {}
           antiForgery = undefined;
+          epoch = undefined;
+          invalidateOtherTabs();
           logout.hidden = true;
-          if (response.ok) location.replace('/guidance/');
+          if (confirmed) location.replace('/guidance/');
           else status.textContent = 'Signed out locally. Revocation is awaiting confirmation.';
         });
         openGuidance().catch(() => {status.textContent = 'Guidance is unavailable.';});

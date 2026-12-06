@@ -21,6 +21,9 @@ internal static class PortalContext
         var mode="student";
         string[] capabilities=["appointments.self","booking.self","notifications.self"];
         PortalAssignment[] assignments=[];
+        var directTransfers=ConfirmedTransfers.Enabled(http.RequestServices.GetRequiredService<IConfiguration>());
+        string[] transferDepartments=[];
+        int? transferYear=null;
         if (!actor.Student)
         {
             var service=await authority.Facts(request.Token,"employee_service",actor.Id,ct);
@@ -36,6 +39,23 @@ internal static class PortalContext
                     if ((await scope.GrantedDepartments(actor.Account,grant,year,ct)).Intersect(management,StringComparer.Ordinal).Any())
                         controls.Add(label);
                 capabilities=controls.ToArray();
+                // Advisory projection only. The direct command still performs its own live, locked authorization.
+                // Preserve the current fictional Director restriction; never derive permission from the UI.
+                if (directTransfers && actor.Id=="EMP0307")
+                {
+                    var read=await scope.GrantedDepartments(actor.Account,"director_confirmed_work_read",year,ct);
+                    var write=await scope.GrantedDepartments(actor.Account,ConfirmedTransfers.Capability,year,ct);
+                    var eligible=new List<string>();
+                    foreach (var department in ManagementStore.Departments.Intersect(management,StringComparer.Ordinal)
+                        .Intersect(read,StringComparer.Ordinal).Intersect(write,StringComparer.Ordinal))
+                    {
+                        if (await authority.DirectorFacts(request.Token,null,department,year,null,null,"director_confirmed_work_read",ct) is not null &&
+                            await authority.DirectorFacts(request.Token,null,department,year,null,null,ConfirmedTransfers.Capability,ct) is not null)
+                            eligible.Add(department);
+                    }
+                    transferDepartments=eligible.ToArray();
+                    if (transferDepartments.Length>0) transferYear=year;
+                }
             }
             else
             {
@@ -55,7 +75,10 @@ internal static class PortalContext
             }
         }
         await audit.Write(http,"portal-context","allowed",actor);
-        return Results.Ok(new { mode,capabilities,assignments });
+        return Results.Ok(new { mode,capabilities,assignments,rev11=new {
+            inboxAvailable=directTransfers && mode is ("student" or "counselor" or "unassignedCounselor"),
+            directorYear=transferYear,directorDepartments=transferDepartments
+        } });
     }
 
     private sealed record PortalAssignment(DateOnly SchoolYearStart,string DepartmentCode,string? ProgramCode,int? GradeOrYearLevel);
