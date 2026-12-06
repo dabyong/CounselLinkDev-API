@@ -59,7 +59,7 @@ internal static class PortalShells
         var file=SafeFile(DirectoryFor(config,student),"index.html");
         if (file is null) return Results.NotFound();
         // Angular injects component styles. No inline scripts, external origins, frames or unsafe-eval.
-        http.Response.Headers.ContentSecurityPolicy="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+        http.Response.Headers.ContentSecurityPolicy="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
         http.Response.Headers.CacheControl="no-store";
         return Results.File(file,"text/html; charset=utf-8");
     }
@@ -72,6 +72,19 @@ internal static class PortalShells
     {
         var config=http.RequestServices.GetRequiredService<IConfiguration>();
         if (!Enabled(config) || http.Request.QueryString.HasValue) return Results.NotFound();
+        // The ERP also serves the exact blank institutional form used by local PDF generation.
+        if (!student && asset=="EOMS-FM-GCC-308.pdf")
+        {
+            var template=SafeFile(DirectoryFor(config,false),asset);
+            if (template is null) return Results.NotFound();
+            http.Response.Headers.XContentTypeOptions="nosniff";
+            return Results.File(template,"application/pdf");
+        }
+        if (!student && asset=="USLHeader3.png")
+        {
+            var logo=SafeFile(DirectoryFor(config,false),asset);
+            return logo is null ? Results.NotFound() : Results.File(logo,"image/png");
+        }
         // Only top-level built JavaScript and CSS. No source maps, HTML, config, uploads, or arbitrary files.
         var mime=Path.GetExtension(asset) switch { ".js"=>"application/javascript", ".css"=>"text/css", _=>null };
         if (mime is null || !Artifact(asset)) return Results.NotFound();

@@ -28,6 +28,21 @@ Check(Route("GET",root+"academic-years","?view=workload",portal:false) is null &
       Route("GET",root+"dashboard","?year=2026&department=All",portal:false) is null &&
       Route("GET",root+"reports/aggregate-scope","?year=2026&department=All",portal:false) is null,"legacy hosted forwarding unchanged");
 Check(Route("GET","api/appointments","?searchStatusID=2",portal:false) is not null,"existing legacy route preserved");
+Check(Route("GET","api/appointments/reschedule-history","?employeeId=EMP0301") is not null &&
+      Route("GET","api/appointments/reschedule-history","?employeeId=EMP0301",portal:false) is null &&
+      Route("GET","api/appointments/reschedule-history","?idNumber=SYN0006") is null &&
+      Route("GET","api/appointments/reschedule-history","?employeeId=EMP0301&employeeId=EMP0302") is null,
+      "legacy history uses the exact protected counselor route");
+Check(Route("PUT","api/appointments/42/concern") is not null &&
+      Route("PUT","api/appointments/42/concern",portal:false) is null &&
+      Route("POST","api/appointments/42/concern") is null &&
+      Route("PUT","api/appointments/42/concern","?actorId=SYN0006") is null,
+      "concern edits use the exact protected method and path");
+Check(Route("PUT","api/clinical/assessments/42") is not null &&
+      Route("PUT","api/clinical/assessments/42",portal:false) is null &&
+      Route("POST","api/clinical/assessments") is null &&
+      Route("POST","api/clinical/sessions") is null,
+      "protected assessment update keeps standalone clinical writes outside the adapter");
 Check(Route("GET","api/confirmed-transfers/v2/notifications","?after=0") is not null &&
       Route("GET","api/confirmed-transfers/v1/proposals") is null &&
       Route("POST","api/confirmed-transfers/v1/proposals/00000000-0000-0000-0000-000000000001/decisions") is null,"committed notices only; consent stays retired");

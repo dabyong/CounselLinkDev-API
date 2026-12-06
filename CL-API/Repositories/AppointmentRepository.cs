@@ -1,4 +1,5 @@
 using System.Data;
+using CounselLink.API.Authorization;
 using CounselLink.API.Data;
 using CounselLink.API.DTOs;
 using Dapper;
@@ -173,6 +174,27 @@ public sealed class AppointmentRepository : IAppointmentRepository
         return parameters.ReadMessageResult();
     }
 
+    public async Task<WriteResult> EditConcernAsync(int id,string actor,bool student,EditAppointmentConcern detail)
+    {
+        using var connection=_factory.CreateConnection();
+        return await connection.QuerySingleAsync<WriteResult>("""
+            SET NOCOUNT ON;
+            SET XACT_ABORT ON;
+            BEGIN TRANSACTION;
+            DECLARE @Status int,@Attendance int,@Note varchar(max),@Message varchar(255);
+            SELECT @Status=AppointmentStatusID,@Attendance=AttendanceStatusID,@Note=RescheduleNote
+            FROM dbo.Appointment WITH(UPDLOCK,HOLDLOCK)
+            WHERE AppointmentID=@Id AND ((@Student=1 AND IDNumber=@Actor) OR (@Student=0 AND EmployeeID=@Actor));
+            IF @Status IS NULL THROW 51950,'Appointment not found.',1;
+            IF @Status NOT IN (1,2,4) OR @Attendance<>1 THROW 51954,'Appointment changed.',1;
+            EXEC dbo.spAppointment_Update @AppointmentID=@Id,@AppointmentStatusID=@Status,
+                @AttendanceStatusID=@Attendance,@RescheduleNote=@Note,@ConcernDescription=@Description,
+                @Message=@Message OUTPUT,@ConcernTypeID=@Concern;
+            COMMIT;
+            SELECT @Message AS Message;
+            """, new { Id=id,Actor=CounselingScope.Id(actor),Student=student,Description=detail.ConcernDescription,Concern=detail.ConcernTypeID });
+    }
+
     public async Task<WriteResult> DeleteAsync(int id)
     {
         using var connection = _factory.CreateConnection();
@@ -318,16 +340,18 @@ public sealed class AppointmentRepository : IAppointmentRepository
             commandType: CommandType.StoredProcedure);
     }
 
-    public async Task<IEnumerable<dynamic>> GetRescheduleHistoryAsync(string? employeeId)
+    public async Task<IEnumerable<dynamic>> GetRescheduleHistoryAsync(string employeeId, int[] authorized)
     {
+        if (authorized.Length == 0) return [];
         using var connection = _factory.CreateConnection();
-        var parameters = new DynamicParameters();
-        parameters.Add("@EmployeeID", employeeId);
-
-        return await connection.QueryAsync(
-            "dbo.spGetCounselorRescheduleHistory",
-            parameters,
-            commandType: CommandType.StoredProcedure);
+        return await connection.QueryAsync("""
+            SELECT a.AppointmentID,a.IDNumber AS StudentID,a.EmployeeID,s.StartScheduleDate,s.EndScheduleDate,
+                s.RescheduleNote,s.IsAcceptedByStudent,s.UpdatedAt
+            FROM dbo.AppointmentSchedule s
+            """ + CounselingScope.LegacyHistoryOwner + """
+                AND s.ScheduleID IN @Authorized
+            ORDER BY s.UpdatedAt DESC,s.ScheduleID DESC;
+            """, new { Employee = new DbString { Value=employeeId, IsAnsi=true, Length=7 }, Authorized=authorized });
     }
 
 }

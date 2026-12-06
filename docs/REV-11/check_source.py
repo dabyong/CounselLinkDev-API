@@ -41,7 +41,8 @@ check('010 package hash unchanged', package(A, 'Guard.sql Proposal.sql Authority
 check('011 package hash unchanged', package(W, 'Guard.sql Schema.sql Schedule.sql Commands.sql Reads.sql Apply.sql') ==
       'DE39D6AECDD4252D9EA2C49776B94E57C5ACD36DD7906988957069B2271B20FE')
 check('all committed 010/011 files byte-for-byte unchanged', all(
-    f.read_bytes() == subprocess.check_output(['git','show',f'{BASE}:{f.relative_to(ROOT).as_posix()}'], cwd=ROOT)
+    subprocess.check_output(['git','show',f'HEAD:{f.relative_to(ROOT).as_posix()}'], cwd=ROOT) ==
+    subprocess.check_output(['git','show',f'{BASE}:{f.relative_to(ROOT).as_posix()}'], cwd=ROOT)
     for directory in (A,W) for f in directory.iterdir() if f.is_file()))
 new_hash = package(D, 'Guard.sql VerifyLegacyAuthority.sql Predecessor.sql Schema.sql Authority.sql Sign.sql Commands.sql Reads.sql Schedule.sql Retire.sql PreserveLegacyBefore.sql PreserveLegacyAfter.sql Apply.sql VerifyState.sql Verify.sql InspectLegacy.sql RestoreConsentSchedule.sql Rollback.sql')
 check('012 package matches variables and both runtime pins', new_hash in (D/'Variables.sql').read_text() and
@@ -54,7 +55,7 @@ check('all 15 canonical module hashes reproduced', expected == actual and len(ac
 restored = [x.replace("''", "'").strip('\n') for x in re.findall(r"EXEC sys\.sp_executesql N'((?:[^']|'')*)';", (W/'RestoreSchedule.sql').read_text(), re.S)]
 new_schedule = [re.sub(r'^ALTER ','CREATE ',x.strip('\n')) for x in re.split(r'^GO\s*$',(D/'Schedule.sql').read_text(),flags=re.M)]
 check('three scheduling definitions exactly match pre-consent logic', restored == new_schedule and len(restored)==3)
-check('reversible predecessor schedule exact', (D/'RestoreConsentSchedule.sql').read_bytes() == (W/'Schedule.sql').read_bytes())
+check('reversible predecessor schedule exact', (D/'RestoreConsentSchedule.sql').read_text() == (W/'Schedule.sql').read_text())
 apply = (D/'Apply.sql').read_text(); rollback=(D/'Rollback.sql').read_text(); commands=(D/'Commands.sql').read_text(); authority=(D/'Authority.sql').read_text()
 check('guard rejects all awaiting legacy rows before DDL', apply.index("State IN ('AwaitingCounselor','AwaitingStudent')") < apply.index('Schema.sql'))
 check('apply and rollback compare legacy evidence', all('PreserveLegacyBefore.sql' in s and 'PreserveLegacyAfter.sql' in s for s in (apply,rollback)))

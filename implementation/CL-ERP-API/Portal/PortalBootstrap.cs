@@ -38,6 +38,7 @@ internal static class PortalBootstrap
         {
             version=1,user=new { kind=ticket.Student ? "student" : "employee",idNumber=id,displayName=name },
             guidance=new { mode,capabilities=context.GetProperty("capabilities").Clone(),assignments=context.GetProperty("assignments").Clone(),
+                managementDepartments=context.GetProperty("managementDepartments").Clone(),
                 rev11=context.GetProperty("rev11").Clone() },
             calendar=new { activeSchoolYear=schoolYear,schoolYearStart=new DateOnly(start,8,1) },
             session=new { absoluteExpiresAtUtc=DateTime.SpecifyKind(ticket.DeadlineUtc,DateTimeKind.Utc),epoch=PortalStore.BrowserEpoch(handle) },

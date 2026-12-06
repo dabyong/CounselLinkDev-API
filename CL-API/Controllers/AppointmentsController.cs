@@ -19,6 +19,23 @@ public class AppointmentsController : ControllerBase
         _logger = logger;
     }
 
+    [CounselingAccess(CounselingPolicy.StudentOrCounselor)]
+    [HttpPut("{id:int}/concern")]
+    public async Task<IActionResult> EditConcern(int id,[FromBody] EditAppointmentConcern dto)
+    {
+        if (id<=0 || dto.ConcernTypeID<=0 || string.IsNullOrWhiteSpace(dto.ConcernDescription) ||
+            dto.ConcernDescription.Length>1000)
+            return BadRequest(ClientError("invalid_input","Select a concern and enter its details."));
+        var actor=PolicyGate.Get(HttpContext).Actor;
+        try { return Ok(await _repository.EditConcernAsync(id,actor.Id,actor.Student,dto)); }
+        catch (SqlException ex) when (ex.Number==51950)
+        { return NotFound(ClientError("resource_not_found","Appointment not found.")); }
+        catch (SqlException ex) when (ex.Number==51954)
+        { return Conflict(ClientError("appointment_changed","Refresh the appointment before editing its concern.")); }
+        catch (SqlException ex) when (ex.Number==51953)
+        { return BadRequest(ClientError("invalid_input","Select a valid concern.")); }
+    }
+
     /// <summary>GET /api/appointments -> dbo.spAppointment_Select (with query filters)</summary>
     [CounselingAccess(CounselingPolicy.AppointmentRead)]
     [HttpGet]
@@ -224,13 +241,14 @@ public class AppointmentsController : ControllerBase
         catch (SqlException ex) { return BadRequest(new { error = ex.Message }); }
     }
 
-    /// <summary>GET /api/appointments/reschedule-history -> dbo.spGetCounselorRescheduleHistory</summary>
+    /// <summary>Legacy reschedule history restricted to the authorized schedule records.</summary>
     [CounselingAccess(CounselingPolicy.Historical)]
     [HttpGet("reschedule-history")]
     public async Task<IActionResult> RescheduleHistory([FromQuery] string? employeeId)
     {
-        try { return Ok(await _repository.GetRescheduleHistoryAsync(employeeId)); }
-        catch (SqlException ex) { return BadRequest(new { error = ex.Message }); }
+        var historyIds = HttpContext.Items[CounselingAccessFilter.HistoryIds] as int[];
+        if (historyIds is null) return StatusCode(503, new { code = "authorization_unavailable" });
+        return Ok(await _repository.GetRescheduleHistoryAsync(PolicyGate.Get(HttpContext).Actor.Id, historyIds));
     }
     private IActionResult BookingFailure(SqlException ex)
     {

@@ -65,16 +65,19 @@ internal static class PortalRoutes
         Route(false,"DELETE",$"api/appointment-drafts/{Key}","idNumber"),
         Route(false,"DELETE",$"api/appointments/{Key}"),
         Route(false,"PUT",$"api/appointments/{Key}(/(confirm|student-confirm|no-show|clinical-completion|accept-reschedule))?"),
+        Route(false,"PUT",$"api/appointments/{Key}/concern",protectedOnly:true),
         Route(false,"GET",$"api/appointments/{Key}/reschedule-v2/pending","actorRole actorId"),
         Route(false,"POST",$"api/appointments/{Key}/reschedule-v2/proposals"),
         Route(false,"PUT",$"api/appointments/{Key}/reschedule-v2/(accept|decline|withdraw)"),
         Route(false,"GET","api/appointments/reschedule-history/permanent","appointmentId employeeId idNumber"),
+        Route(false,"GET","api/appointments/reschedule-history","employeeId",protectedOnly:true),
         Route(false,"GET","api/notifications","searchNotificationID searchIDNumber searchStatus"),
         Route(false,"GET","api/follow-ups/(student|counselor|reschedule-requests/student|reschedule-requests/counselor)","employeeId idNumber originalAppointmentId view status followUpId"),
         Route(false,"POST",$"api/follow-ups(/{Key}/(reschedule-requests|complete|cancel)|/reschedule-requests/{Key}/(approve|decline))?"),
         Route(false,"PUT",$"api/follow-ups/{Key}/schedule"),
         Route(false,"GET",$"api/clinical/(sessions|assessments|monitoring|follow-up-needs|follow-ups(/details)?|counseling-form/{Key})",
             "searchAppointmentID searchSessionID searchAssessmentID searchIDNumber searchEmployeeID searchStatus"),
+        Route(false,"PUT",$"api/clinical/assessments/{Key}",protectedOnly:true),
         Route(false,"GET","api/reports/(summary|masterlist|monthly/(completed|concerns|modes|referrals))","startDate endDate employeeID schoolYearStart reportMonth")
     ];
 

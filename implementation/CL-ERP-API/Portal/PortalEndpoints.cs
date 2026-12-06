@@ -370,7 +370,8 @@ internal static class PortalEndpoints
             var session=await IssuerSession(http,data);
             if (session is null || session.SessionId!=ticket.IssuerSession || session.AccountId!=ticket.Account ||
                 session.EmployeeId!=ticket.Alias) return Results.Unauthorized();
-            if (command.Operation is "execute_confirmed_transfer")
+            if (command.Operation=="execute_confirmed_transfer" ||
+                ticket.Alias=="EMP0307" && PortalShells.Enabled(http.RequestServices.GetRequiredService<IConfiguration>()))
             {
                 if (ticket.Alias!="EMP0307" || selection.Password is not { Length:>0 and <=256 })
                     return Results.StatusCode(403);

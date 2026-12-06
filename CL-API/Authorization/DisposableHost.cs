@@ -124,9 +124,9 @@ internal static class DisposableHost
                       AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='011-r4b-confirmed-transfer-workflow'
                        AND ScriptSha256=0xDE39D6AECDD4252D9EA2C49776B94E57C5ACD36DD7906988957069B2271B20FE)
                       AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='012-rev11-direct-confirmed-transfer'
-                       AND ScriptSha256=0xF51A7B8BDDD784AF597199C597D03CC8A89A33A261E70B8B9CD9EDEF72C60DFB)))
+                       AND ScriptSha256=0x4AE642266FA46D1A2949CD55887D5E7082372F7818E1932EE9CCAA74C8C28531)))
               AND (@workflow=0 OR (EXISTS(SELECT 1 FROM clauth.SchemaMigration
-                WHERE VersionKey='012-rev11-direct-confirmed-transfer' AND ScriptSha256=0xF51A7B8BDDD784AF597199C597D03CC8A89A33A261E70B8B9CD9EDEF72C60DFB)
+                WHERE VersionKey='012-rev11-direct-confirmed-transfer' AND ScriptSha256=0x4AE642266FA46D1A2949CD55887D5E7082372F7818E1932EE9CCAA74C8C28531)
                 AND HAS_PERMS_BY_NAME('clauth.ExecuteDirectConfirmedTransfer','OBJECT','EXECUTE')=1
                 AND HAS_PERMS_BY_NAME('clauth.ReadDirectConfirmedTransfers','OBJECT','EXECUTE')=1
                 AND HAS_PERMS_BY_NAME('clauth.ReadDirectConfirmedTransferNotices','OBJECT','EXECUTE')=1

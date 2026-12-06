@@ -20,6 +20,7 @@ internal static class PortalContext
         var actor=request.Actor;
         var mode="student";
         string[] capabilities=["appointments.self","booking.self","notifications.self"];
+        string[] managementDepartments=[];
         PortalAssignment[] assignments=[];
         var directTransfers=ConfirmedTransfers.Enabled(http.RequestServices.GetRequiredService<IConfiguration>());
         string[] transferDepartments=[];
@@ -34,6 +35,7 @@ internal static class PortalContext
             if (management.Length>0)
             {
                 mode="director";
+                managementDepartments=ManagementStore.Departments.Intersect(management,StringComparer.Ordinal).ToArray();
                 var controls=new List<string>();
                 foreach (var (grant,label) in new[] { ("director_roster","roster.read"),("director_assignments","assignments.read"),("director_aggregate","reports.aggregate") })
                     if ((await scope.GrantedDepartments(actor.Account,grant,year,ct)).Intersect(management,StringComparer.Ordinal).Any())
@@ -67,7 +69,9 @@ internal static class PortalContext
                 if (assignments.Length>0)
                 {
                     controls.AddRange(["appointments.cases","schedule.self","reports.cases"]);
-                    foreach (var (grant,label) in new[] { ("clinical_read","clinical.read"),("clinical_completion","clinical.complete") })
+                    foreach (var (grant,label) in new[] { ("clinical_read","clinical.read"),("clinical_completion","clinical.complete"),
+                        ("clinical_followup","clinical.followup"),("clinical_handoff_authorize","clinical.handoff.authorize"),
+                        ("clinical_handoff_accept","clinical.handoff.accept"),("legacy_clinical_write","clinical.assessments.write") })
                         if ((await scope.GrantedDepartments(actor.Account,grant,year,ct))
                             .Intersect(assignments.Select(a=>a.DepartmentCode),StringComparer.Ordinal).Any()) controls.Add(label);
                 }
@@ -75,7 +79,7 @@ internal static class PortalContext
             }
         }
         await audit.Write(http,"portal-context","allowed",actor);
-        return Results.Ok(new { mode,capabilities,assignments,rev11=new {
+        return Results.Ok(new { mode,capabilities,assignments,managementDepartments,rev11=new {
             inboxAvailable=directTransfers && mode is ("student" or "counselor" or "unassignedCounselor"),
             directorYear=transferYear,directorDepartments=transferDepartments
         } });
