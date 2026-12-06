@@ -332,7 +332,7 @@ internal static class PortalEndpoints
             var session=await IssuerSession(http,data);
             if (session is null || session.SessionId!=ticket.IssuerSession || session.AccountId!=ticket.Account ||
                 session.EmployeeId!=ticket.Alias) return Results.Unauthorized();
-            if (command.Operation is "propose_confirmed_transfer" or "withdraw_confirmed_transfer")
+            if (command.Operation is "execute_confirmed_transfer")
             {
                 if (ticket.Alias!="EMP0307" || selection.Password is not { Length:>0 and <=256 })
                     return Results.StatusCode(403);
@@ -390,7 +390,10 @@ internal static class PortalEndpoints
         var isGet=HttpMethods.IsGet(http.Request.Method);
         if (!SameOrigin(http,upstream,!isGet) || !isGet && !await CheckCsrf(http,csrf,upstream)) return Results.StatusCode(403);
         if (http.Request.Path.Value is "/guidance/api/counseling/api/director/v1/work-items" or
-            "/guidance/api/counseling/api/director/v1/confirmed-work-items")
+            "/guidance/api/counseling/api/director/v1/confirmed-work-items" or
+            "/guidance/api/counseling/api/director/v1/confirmed-transfer-destinations" or
+            "/guidance/api/counseling/api/director/v1/confirmed-transfers" or
+            "/guidance/api/counseling/api/confirmed-transfers/v2/notifications")
             http.Response.Headers.CacheControl="no-store";
         if (PortalRoutes.Select(http.Request) is not { } forwarding) return Results.NotFound();
         var body=!forwarding.Erp && (forwarding.Path.StartsWith("api/director/v1/commands/",StringComparison.Ordinal) ||

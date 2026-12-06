@@ -34,13 +34,11 @@ internal static class CounselingModule
         builder.Services.AddScoped<CounselingScope>();
         builder.Services.TryAddSingleton(new DirectorCalendar(2030));
         builder.Services.AddScoped<DirectorManagement>();
-        if (builder.Configuration["PhaseR4B:ConfirmedTransfersEnabled"]=="true" && !ConfirmedTransfers.Enabled(builder.Configuration))
-            throw new InvalidOperationException("Confirmed transfer requires the restricted runtime and approved Director features.");
-        if (ConfirmedTransfers.Enabled(builder.Configuration))
-        {
-            builder.Services.AddScoped<ConfirmedTransfers>();
-            builder.Services.AddHostedService<ConfirmedTransferReconciler>();
-        }
+        if (builder.Configuration["PhaseR4B:ConfirmedTransfersEnabled"]=="true")
+            throw new InvalidOperationException("Consent-based confirmed transfer is retired.");
+        if (builder.Configuration[ConfirmedTransfers.DirectFlag]=="true" && !ConfirmedTransfers.Enabled(builder.Configuration))
+            throw new InvalidOperationException("Direct transfer requires the restricted runtime and approved Director features.");
+        if (ConfirmedTransfers.Enabled(builder.Configuration)) builder.Services.AddScoped<ConfirmedTransfers>();
         builder.Services.AddScoped<AppointmentProvenance>();
         builder.Services.AddScoped<CounselingAccessFilter>();
 

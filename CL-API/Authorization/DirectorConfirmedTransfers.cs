@@ -4,22 +4,17 @@ namespace CounselLink.API.Authorization;
 
 internal sealed partial class DirectorManagement
 {
-    private const string TransferConfirmed="propose_confirmed_transfer";
-    private const string WithdrawConfirmed="withdraw_confirmed_transfer";
-    private static readonly string[] ProposalReasons=["COUNSELOR_UNAVAILABLE","WORKLOAD_BALANCING","STAFF_REASSIGNMENT",
+    private const string TransferConfirmed="execute_confirmed_transfer";
+    private static readonly string[] TransferReasons=["COUNSELOR_UNAVAILABLE","WORKLOAD_BALANCING","STAFF_REASSIGNMENT",
         "COUNSELOR_DEPARTURE","COVERAGE_CHANGE","ADMINISTRATIVE_CORRECTION"];
-    private static bool ConfirmedOperation(DirectorCommand command) => command.Operation is TransferConfirmed or WithdrawConfirmed;
+    private static bool ConfirmedOperation(DirectorCommand command) => command.Operation==TransferConfirmed;
 
     private static bool ValidConfirmed(DirectorCommand command) => command.Id is >0 and <=int.MaxValue &&
-        command.Program is null && command.Grade is null && command.To is null &&
-        (command.Operation==TransferConfirmed
-            ? command.TransferProposalId is null && AuthorityClient.ValidId(command.EmployeeId) &&
-                AuthorityClient.ValidId(command.Destination) && command.EmployeeId!=command.Destination && command.From!=default &&
-                command.ExpectedVersion is { Length:64 } && command.ExpectedVersion.All(char.IsAsciiHexDigit) &&
-                ProposalReasons.Contains(command.Reason,StringComparer.Ordinal)
-            : command.TransferProposalId is { } id && id!=Guid.Empty && command.EmployeeId is null && command.Destination is null &&
-                command.From==default && ConfirmedTransfers.ValidVersion(command.ExpectedVersion) &&
-                command.Reason is "ADMINISTRATIVE_WITHDRAWAL" or "PROPOSAL_CORRECTION");
+        command.Program is null && command.Grade is null && command.To is null && command.TransferProposalId is null &&
+        AuthorityClient.ValidId(command.EmployeeId) && AuthorityClient.ValidId(command.Destination) &&
+        command.EmployeeId!=command.Destination && command.From!=default &&
+        command.ExpectedVersion is { Length:64 } && command.ExpectedVersion.All(char.IsAsciiHexDigit) &&
+        TransferReasons.Contains(command.Reason,StringComparer.Ordinal);
 
     private static void MapConfirmedTransfers(RouteGroupBuilder group)
     {
@@ -39,44 +34,38 @@ internal sealed partial class DirectorManagement
         }
     }
 
-    private async Task<long?> ChangeConfirmed(ManagementStore store,VerifiedRequest request,DirectorCommand command,bool apply)
+    private static async Task<DirectTransferReceipt?> ChangeConfirmed(ManagementStore store,VerifiedRequest request,
+        DirectorCommand command,bool apply)
     {
-        if (command.Operation==WithdrawConfirmed)
-        {
-            _=await store.One<ConfirmedTransferResult>("""
-                EXEC clauth.DecideConfirmedTransfer @Proposal,'director_withdraw',@Actor,@Identity,
-                    @Request,@Version,@Reason,@Apply,@Year,@Department,@RequestedAppointment;
-                """,new { Proposal=command.TransferProposalId,Actor=request.Actor.Account,Identity=request.Actor.Id,
-                    Request=command.RequestId,Version=Convert.FromHexString(command.ExpectedVersion!),command.Reason,
-                    Apply=apply,Year=ManagementStore.Day(new DateOnly(command.Year,8,1)),command.Department,
-                    RequestedAppointment=(int)command.Id!.Value });
-            return command.Id;
-        }
-
-        await store.Execute("""
-            EXEC clauth.CreateConfirmedTransfer @Appointment,@Actor,@Request,@Source,@Destination,
+        var result=await store.One<DirectTransferRow>("""
+            EXEC clauth.ExecuteConfirmedTransfer @Appointment,@Actor,@Request,@Source,@Destination,
                 @Expected,@Year,@Department,@Day,@Reason,@Apply;
             """,new { Appointment=(int)command.Id!.Value,Actor=request.Actor.Account,Request=command.RequestId,
                 Source=command.EmployeeId,command.Destination,Expected=command.ExpectedVersion!.ToUpperInvariant(),
-                Year=ManagementStore.Day(new DateOnly(command.Year,8,1)),command.Department,
-                Day=ManagementStore.Day(command.From),command.Reason,Apply=apply });
-        return command.Id;
+                Year=ManagementStore.Day(new DateOnly(command.Year,8,1)),command.Department,Day=ManagementStore.Day(command.From),
+                command.Reason,Apply=apply });
+        if (!apply) return null;
+        if (result is null || result.RequestId!=command.RequestId || result.AppointmentId!=command.Id)
+            throw new ManagementFailure(503,"transfer_outcome_unavailable");
+        return result.Receipt();
     }
 
     private Task<IResult> ReadConfirmedTransferWork(HttpContext http,int year,string department,int appointmentId,bool destinations)
     {
-        if (appointmentId<=0 || year is <2000 or >2197 || !ManagementStore.Departments.Contains(department))
+        http.Response.Headers.CacheControl="no-store";
+        if (appointmentId<=0 || year is <2000 or >2197 || !ManagementStore.Departments.Contains(department) ||
+            http.Request.Query.Count!=3 || http.Request.Query.Any(pair=>pair.Value.Count!=1))
             return Task.FromResult<IResult>(Results.BadRequest());
         return Within(http,destinations,async (store,request,ct) =>
         {
             await AuthorizeConfirmed(store,request,year,department,ct);
             if (!destinations)
             {
-                var rows=await store.Many<ConfirmedTransferView>("""
-                    EXEC clauth.ReadConfirmedTransfers @Actor,@Identity,'director',NULL,@Appointment,@Year,@Department;
-                    """,new { Actor=request.Actor.Account,Identity=request.Actor.Id,Appointment=appointmentId,
+                var rows=await store.Many<DirectTransferRow>("""
+                    EXEC clauth.ReadDirectConfirmedTransferHistory @Actor,@Appointment,@Year,@Department;
+                    """,new { Actor=request.Actor.Account,Appointment=appointmentId,
                         Year=ManagementStore.Day(new DateOnly(year,8,1)),Department=department });
-                return Results.Ok(new { items=rows });
+                return Results.Ok(new { items=rows.Take(100).Select(row=>new { receipt=row.Receipt(), row.ReasonCode }) });
             }
 
             var appointment=await store.Operational(appointmentId);
@@ -104,8 +93,7 @@ internal sealed partial class DirectorManagement
                 }
                 catch (SqlException error) when (ConfirmedTransfers.TransferError(error.Number)?.Status==409)
                 {
-                    // Every trial has a distinct savepoint so one conflict cannot leave a hold or notice behind.
-                    await store.Execute("ROLLBACK TRANSACTION review_transfer;");
+                    // Read-only trials leave no proposal, hold or lifecycle events.
                 }
             }
             return Results.Ok(new { appointmentId,appointment.Version,items=eligible });

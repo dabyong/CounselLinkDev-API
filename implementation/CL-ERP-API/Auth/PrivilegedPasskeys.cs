@@ -71,7 +71,7 @@ internal sealed class PrivilegedPasskeys(AuthorityData data, IPasskeyHandler<Pas
         internal bool Valid() => Operation is "appoint" or "activate" or "deactivate" or
             "assign" or "amend" or "transfer" or "end_assignment" or "replace" or "amend_coverage" or "end_coverage" or
             "allocate_intake" or "transfer_requested" or "transfer_case" or "approve_handoff" or "accept_handoff" or "revoke_handoff" or
-            "publish_schedule" or "withdraw_schedule" or "propose_confirmed_transfer" or "withdraw_confirmed_transfer"
+            "publish_schedule" or "withdraw_schedule" or "execute_confirmed_transfer"
             && Guid.TryParseExact(Target,"D",out var key) && key!=Guid.Empty
             && Digest is { Length:64 } && Digest.All(char.IsAsciiHexDigit);
     }
