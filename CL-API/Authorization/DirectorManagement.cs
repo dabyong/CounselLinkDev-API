@@ -27,7 +27,7 @@ internal sealed partial class DirectorManagement(IDbConnectionFactory connection
         ["publish_schedule"]=ScheduleWrite,["withdraw_schedule"]=ScheduleWrite
     };
 
-    internal static void Map(IEndpointRouteBuilder app, IConfiguration configuration)
+    internal static void Map(IEndpointRouteBuilder app, IConfiguration configuration, bool combinedCatalog)
     {
         var group=app.MapGroup("/api/director/v1").WithMetadata(new CounselingAccessAttribute(CounselingPolicy.Director));
         if (configuration["Phase72B:ManagementEnabled"]=="true")
@@ -66,6 +66,7 @@ internal sealed partial class DirectorManagement(IDbConnectionFactory connection
             service.ReadResponsibilities(http,year,department));
         if (configuration["Phase73A:OperationsEnabled"]=="true")
         {
+            if (combinedCatalog) MapDashboard(group);
             group.MapGet("/work-items",(HttpContext http,int year,string department,long? after,int? limit,DirectorManagement service) =>
                 service.ReadOperations(http,"work-items",year,department,after,limit));
             group.MapGet("/workload",(HttpContext http,int year,string department,DirectorManagement service) =>
@@ -78,7 +79,7 @@ internal sealed partial class DirectorManagement(IDbConnectionFactory connection
     }
 
     private async Task<IResult> Within(HttpContext http,bool exclusive,
-        Func<ManagementStore,VerifiedRequest,CancellationToken,Task<IResult>> action,bool clinical=false)
+        Func<ManagementStore,VerifiedRequest,CancellationToken,Task<IResult>> action,bool clinical=false,IsolationLevel isolation=IsolationLevel.ReadCommitted)
     {
         var request=PolicyGate.Get(http);
         if (request.Actor.Student || (clinical ? request.Actor.Id is not ("EMP0303" or "EMP0304" or "EMP0305" or "EMP0306") :
@@ -88,7 +89,7 @@ internal sealed partial class DirectorManagement(IDbConnectionFactory connection
         {
             await using var connection=(DbConnection)connections.CreateConnection();
             await connection.OpenAsync(ct);
-            await using var tx=await connection.BeginTransactionAsync(IsolationLevel.ReadCommitted,ct);
+            await using var tx=await connection.BeginTransactionAsync(isolation,ct);
             var store=new ManagementStore(connection,tx,ct,calendar);
             await store.Execute("""
                 SET ANSI_NULLS ON; SET ANSI_PADDING ON; SET ANSI_WARNINGS ON; SET ARITHABORT ON;

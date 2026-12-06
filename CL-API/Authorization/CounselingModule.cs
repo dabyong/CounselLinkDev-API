@@ -74,7 +74,7 @@ internal static class CounselingModule
             app.MapGet("/internal/counseling/portal-context",PortalContext.Read)
                 .WithMetadata(new EndpointRule(EndpointAccess.PortalContext),new CounselingAccessAttribute(CounselingPolicy.Reference));
         }
-        DirectorManagement.Map(app, configuration);
+        DirectorManagement.Map(app, configuration, combinedCatalog: !remoteWorkloads);
         if (configuration["Phase73A:OperationsEnabled"]=="true")
             app.MapPost("/api/appointments/intake",(HttpContext http,IntakeSubmission input,AppointmentProvenance service) =>
                 service.OpenIntake(http,input)).WithMetadata(new CounselingAccessAttribute(CounselingPolicy.Student));
