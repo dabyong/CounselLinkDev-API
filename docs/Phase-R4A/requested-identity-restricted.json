@@ -1,0 +1,15 @@
+{
+  "items": [
+    {
+      "appointmentId": 74,
+      "employeeId": "EMP0302",
+      "date": "2026-12-09T00:00:00",
+      "start": "07:00:00",
+      "end": "07:30:00",
+      "allocated": true,
+      "version": "DE68C10466605A7DD4938A69AC6537801990A8EB1B93D05613FCF8DC8F07F4D1"
+    }
+  ],
+  "next": 74,
+  "canReadStudentId": false
+}

@@ -27,6 +27,7 @@ internal static class DirectorEligibility
             request.Capability is not ("director_roster" or "director_eligibility_write" or "director_assignments" or
                 "director_assignment_write" or "director_coverage_write" or "director_coverage_read" or
                 "director_intake_allocate" or "director_appointment_transfer" or "director_work_review" or
+                "director_student_id_read" or "director_confirmed_work_read" or
                 "director_workload_read" or "director_aggregate" or "director_audit_read" or "director_case_transfer" or
                 "clinical_handoff_authorize" or "clinical_handoff_accept" or "director_schedule_read" or "director_schedule_write"))
             return Results.BadRequest();

@@ -379,6 +379,9 @@ internal static class PortalEndpoints
         if (handle is null) return Results.Unauthorized();
         var isGet=HttpMethods.IsGet(http.Request.Method);
         if (!SameOrigin(http,upstream,!isGet) || !isGet && !await CheckCsrf(http,csrf,upstream)) return Results.StatusCode(403);
+        if (http.Request.Path.Value is "/guidance/api/counseling/api/director/v1/work-items" or
+            "/guidance/api/counseling/api/director/v1/confirmed-work-items")
+            http.Response.Headers.CacheControl="no-store";
         if (PortalRoutes.Select(http.Request) is not { } forwarding) return Results.NotFound();
         var body=!forwarding.Erp && (forwarding.Path.StartsWith("api/director/v1/commands/",StringComparison.Ordinal) ||
                                    forwarding.Path.StartsWith("api/clinical/v1/commands/",StringComparison.Ordinal))
