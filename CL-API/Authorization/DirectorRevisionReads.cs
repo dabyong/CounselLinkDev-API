@@ -47,7 +47,7 @@ internal sealed partial class DirectorManagement
 
         return await Within(http,false,async (store,request,ct) =>
         {
-            await RequireDirectorService(request,ct);
+            await RequireDirectorService(store,request,ct);
             var report=await store.One<string>("""
                 EXEC clauth.ReadDirectorDashboardReport @account,@startDate,@endDate,@department,@employee,
                     @program,@gender,@reason,@type,@concern,@status,@attendance,@grade,@section;
@@ -66,19 +66,12 @@ internal sealed partial class DirectorManagement
             return Task.FromResult<IResult>(Results.BadRequest());
         return Within(http,false,async (store,request,ct) =>
         {
-            await RequireDirectorService(request,ct);
+            await RequireDirectorService(store,request,ct);
             var report=await store.One<string>("EXEC clauth.ReadDirectorReportOptions @account,@department;",
                 new { request.Actor.Account,department });
             if (report is null) throw new ManagementFailure(503,"report_unavailable");
             return Results.Content(report,"application/json");
-        });
-    }
-
-    private async Task RequireDirectorService(VerifiedRequest request,CancellationToken ct)
-    {
-        var service=await authority.Facts(request.Token,"employee_service",request.Actor.Id,ct);
-        if (service is null || !CounselingScope.Active(service))
-            throw new ManagementFailure(403,"operation_forbidden");
+        },isolation:IsolationLevel.Serializable);
     }
 
     private Task<IResult> ReadActiveCases(HttpContext http,string employee,int year,string department,int? after,int? limit)

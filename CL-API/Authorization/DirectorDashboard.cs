@@ -129,17 +129,23 @@ internal sealed partial class DirectorManagement
         Func<ManagementStore, DateTime, DashboardDepartment[], Task<IResult>> query) =>
         Within(http, false, async (store, request, ct) =>
         {
-            var service = await authority.Facts(request.Token, "employee_service", request.Actor.Id, ct);
-            if (service is null)
-                throw new ManagementFailure(503, "authorization_unavailable");
-            var today = ManagementStore.Day(service.AsOf);
-            if (!CounselingScope.Active(service) || !await store.DashboardDirector(request.Actor.Id, today))
-                throw new ManagementFailure(403, "operation_forbidden");
+            var today = await RequireDirectorService(store, request, ct);
             var grants = (await store.DashboardDepartments(request.Actor.Account, capability, year)).ToArray();
             if (grants.Length == 0)
                 throw new ManagementFailure(403, "operation_forbidden");
             return await query(store, today, grants);
         }, isolation: IsolationLevel.Serializable);
+
+    private async Task<DateTime> RequireDirectorService(ManagementStore store, VerifiedRequest request, CancellationToken ct)
+    {
+        var service = await authority.Facts(request.Token, "employee_service", request.Actor.Id, ct);
+        if (service is null)
+            throw new ManagementFailure(503, "authorization_unavailable");
+        var today = ManagementStore.Day(service.AsOf);
+        if (!CounselingScope.Active(service) || !await store.DashboardDirector(request.Actor.Id, today))
+            throw new ManagementFailure(403, "operation_forbidden");
+        return today;
+    }
 
     private static string[] Departments(IEnumerable<DashboardDepartment> grants, int year) =>
         grants.Where(grant => grant.Year == year).Select(grant => grant.Department).ToArray();
