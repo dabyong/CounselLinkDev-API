@@ -364,7 +364,9 @@ internal static class PortalEndpoints
             if (grant is null) return await Close(http,store,handle,ticket,data,401);
             // CL may call the issuer to check the live actor and ERP facts.
             // This request must precede the local issuer transaction.
-            var command=await upstream.DirectorPreview(grant.AccessToken,selection.PreviewId,http.RequestAborted);
+            var (command,conflict)=await upstream.DirectorPreview(grant.AccessToken,selection.PreviewId,
+                DirectorPhase26Conflicts.Enabled(http),http.RequestAborted);
+            if (conflict is not null) return Results.Json(new { code=conflict },statusCode:409);
             if (command is null || !command.Valid()) return Results.StatusCode(403);
             await using var tx=await data.Begin();
             var session=await IssuerSession(http,data);
@@ -430,6 +432,7 @@ internal static class PortalEndpoints
         if (!SameOrigin(http,upstream,!isGet) || !isGet && !await CheckCsrf(http,csrf,upstream)) return Results.StatusCode(403);
         if (http.Request.Path.Value is "/guidance/api/counseling/api/director/v1/work-items" or
             "/guidance/api/counseling/api/director/v1/confirmed-work-items" or
+            "/guidance/api/counseling/api/director/v1/active-cases" or
             "/guidance/api/counseling/api/director/v1/confirmed-transfer-destinations" or
             "/guidance/api/counseling/api/director/v1/confirmed-transfers" or
             "/guidance/api/counseling/api/confirmed-transfers/v2/notifications")
@@ -456,6 +459,11 @@ internal static class PortalEndpoints
                 var json=JsonDocument.Parse(await result.Content.ReadAsStringAsync(http.RequestAborted));
                 using (json) return Results.Json(json.RootElement.Clone(),statusCode:status);
             }
+            if (status==409 && !isGet && !forwarding.Erp &&
+                (forwarding.Path=="api/director/v1/previews" || forwarding.Path.StartsWith("api/director/v1/commands/",StringComparison.Ordinal)) &&
+                DirectorPhase26Conflicts.Enabled(http) &&
+                await DirectorPhase26Conflicts.Read(result.Content,http.RequestAborted) is { } conflict)
+                return Results.Json(new { code=conflict },statusCode:409);
             if (status is not (400 or 403 or 404 or 409 or 429 or 503)) status=503;
             return Results.Json(new { code=status==503 && !isGet ? "outcome_uncertain" : "request_refused" },statusCode:status);
         });
