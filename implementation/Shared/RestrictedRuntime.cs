@@ -12,6 +12,10 @@ internal static class RestrictedRuntime
 {
     internal const string Profile = "R4BRestricted";
     internal const string Database = "CounselLink_PhaseR4B_Verify";
+    internal const string DirectorDatabase = "CounselLink_DirectorPhase26_Final";
+    internal const string DirectorMarker = "DIRECTOR-PHASE2-012";
+    internal static bool DirectorRevision(IConfiguration configuration) =>
+        Enabled(configuration) && configuration["DirectorPhase2:VerificationEnabled"]=="true";
     internal const string Marker = "R4B-REV11-20261206";
 
     internal static bool Enabled(IConfiguration configuration) =>
@@ -41,8 +45,9 @@ internal static class RestrictedRuntime
         try { binding = new SqlConnectionStringBuilder(configured); }
         catch (ArgumentException) { throw new InvalidOperationException($"Invalid {name} runtime binding."); }
         var localServer = $@"lpc:{Environment.MachineName}\SQLEXPRESS";
+        var catalog=DirectorRevision(configuration) ? DirectorDatabase : Database;
         if (!string.Equals(binding.DataSource, localServer, StringComparison.OrdinalIgnoreCase) ||
-            binding.InitialCatalog != Database || !binding.IntegratedSecurity ||
+            binding.InitialCatalog != catalog || !binding.IntegratedSecurity ||
             binding.UserID.Length != 0 || binding.Password.Length != 0 || binding.AttachDBFilename.Length != 0 ||
             binding.FailoverPartner.Length != 0 || binding.MultipleActiveResultSets || binding.TrustServerCertificate ||
             binding.WorkstationID.Length != 0 || !string.IsNullOrEmpty(binding.HostNameInCertificate) ||
@@ -50,7 +55,7 @@ internal static class RestrictedRuntime
             throw new InvalidOperationException($"The {name} binding must use Windows shared memory and the disposable R4B catalog.");
         return new SqlConnectionStringBuilder
         {
-            DataSource = localServer, InitialCatalog = Database, IntegratedSecurity = true,
+            DataSource = localServer, InitialCatalog = catalog, IntegratedSecurity = true,
             Enlist = enlist, Encrypt = SqlConnectionEncryptOption.Optional, Pooling = false,
             ConnectTimeout = 5, ConnectRetryCount = 0, PersistSecurityInfo = false,
             ApplicationName = erp ? "CounselLink R4B ERP authority" : "CounselLink R4B counseling"
@@ -70,6 +75,8 @@ internal static class RestrictedRuntime
         var login = $@"{Environment.MachineName}\{user}";
         var role = erp ? "cl9a_erp_runtime" : "cl9a_counseling_runtime";
         var other = erp ? "cl9a_counseling_runtime" : "cl9a_erp_runtime";
+        var directorRevision=connection.Database==DirectorDatabase;
+        var catalog=directorRevision ? DirectorDatabase : Database;
         await connection.ExecuteAsync(new CommandDefinition("""
             IF DB_NAME()<>@database OR ISNULL(CONVERT(sysname,SERVERPROPERTY('InstanceName')),'')<>'SQLEXPRESS'
              OR ISNULL(CONVERT(varchar(32),SERVERPROPERTY('ProductVersion')),'')<>'15.0.2000.5'
@@ -83,6 +90,10 @@ internal static class RestrictedRuntime
                 AND CONVERT(varchar(64),value)=@marker)
              OR NOT EXISTS(SELECT 1 FROM sys.extended_properties WHERE class=0 AND name='CounselLink.CombinedSynthetic'
                 AND CONVERT(varchar(36),value)='e4475aa9-0ccc-42e4-b319-960cf3ee86fd')
+             OR (@directorRevision=1 AND NOT EXISTS(SELECT 1 FROM sys.extended_properties WHERE class=0
+                 AND name='CounselLink.DirectorPhase2Disposable' AND CONVERT(varchar(64),value)=@directorMarker))
+             OR (@directorRevision=1 AND NOT EXISTS(SELECT 1 FROM sys.extended_properties WHERE class=0
+                 AND name='CounselLink.DirectorPhase26Disposable' AND CONVERT(varchar(64),value)='DIRECTOR-PHASE26-014'))
              OR NOT EXISTS(SELECT 1 FROM sys.extended_properties WHERE class=0 AND name='CounselLink.RuntimeBoundary'
                 AND CONVERT(varchar(16),value)='9A.1B')
              THROW 56540,'R4B disposable connection guard refused.',1;
@@ -106,7 +117,7 @@ internal static class RestrictedRuntime
              OR (@erp=1 AND (ISNULL(HAS_PERMS_BY_NAME('dbo.Appointment','OBJECT','SELECT'),0)<>0
                OR ISNULL(HAS_PERMS_BY_NAME('clauth.PermissionGrant','OBJECT','SELECT'),0)<>0))
              THROW 56541,'R4B restricted runtime identity refused.',1;
-            """, new { database = Database, marker = Marker, login, user, role, other, erp },
+            """, new { database = catalog, marker = Marker, directorRevision, directorMarker = DirectorMarker, login, user, role, other, erp },
             commandTimeout: 5, cancellationToken: ct));
     }
 }

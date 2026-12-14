@@ -118,7 +118,14 @@ internal static class DisposableHost
                        AND ScriptSha256=0xB380865871DD4729088DD035182C09B8BBF3F45871F876FCA48EE267D3E4CAEF)
                       AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='011-r4b-confirmed-transfer-workflow'
                        AND ScriptSha256=0xDE39D6AECDD4252D9EA2C49776B94E57C5ACD36DD7906988957069B2271B20FE))
-                  OR (@restricted=1 AND (SELECT COUNT(*) FROM clauth.SchemaMigration)=12
+                  OR (@restricted=1 AND ((@directorRevision=0 AND (SELECT COUNT(*) FROM clauth.SchemaMigration)=12)
+                      OR (@directorRevision=1 AND (SELECT COUNT(*) FROM clauth.SchemaMigration)=15
+                          AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='015-director-phase26-reads'
+                            AND ScriptSha256=0xE3E2AE7DB3FDABF7A709B31814DE58F403DEE01C99F12B2E4B22D75CBC5CB08B)
+                          AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='014-director-phase2-erp-boundary'
+                            AND ScriptSha256=0xD919448E267A0017937CA5C3B10515360ADDE5626683A1F8D3012FF89B597C7C)
+                          AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='013-director-phase2'
+                            AND ScriptSha256=0x89F6B7C048B637860060D21ABF7C65FAEDFB08D60877E6C45296021FBF9B91D0)))
                       AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='010-r4b-confirmed-transfer-authority'
                        AND ScriptSha256=0xB380865871DD4729088DD035182C09B8BBF3F45871F876FCA48EE267D3E4CAEF)
                       AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='011-r4b-confirmed-transfer-workflow'
@@ -154,7 +161,7 @@ internal static class DisposableHost
                   AND ScriptSha256=0x6C64297522F41F564CABEDAD37A0B1AC781E77F2671B4E13FCA0AF95E438D30D)
               AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='009-r1b-historical-department-ownership'
                   AND ScriptSha256=0x5F3D5FC08F48753D02E0C065827D7AE54F8E130D372FE90092E179CFC951DFB5);
-            """, new { hosted, restricted, workflow = ConfirmedTransfers.Enabled(configuration) });
+            """, new { hosted, restricted, directorRevision = RestrictedRuntime.DirectorRevision(configuration), workflow = ConfirmedTransfers.Enabled(configuration) });
         if (valid != 1) throw new InvalidOperationException("Counseling startup fixture refused.");
         if (configuration["Phase73B:CaseTransfersEnabled"]!="true" &&
             await connection.ExecuteScalarAsync<bool>("""

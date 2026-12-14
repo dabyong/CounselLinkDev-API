@@ -139,16 +139,19 @@ internal sealed class PortalUpstreams : IDisposable
         return await counseling.SendAsync(request,ct);
     }
 
-    internal async Task<PrivilegedPasskeys.CommandBinding?> DirectorPreview(string token,Guid previewId,CancellationToken ct)
+    internal async Task<(PrivilegedPasskeys.CommandBinding? Binding,string? Conflict)> DirectorPreview(
+        string token,Guid previewId,bool describeAssignmentConflicts,CancellationToken ct)
     {
         using var request=new HttpRequestMessage(HttpMethod.Get,$"internal/counseling/director-preview/{previewId:D}");
         request.Headers.Authorization=new("Bearer",token);
         request.Headers.Add("X-CL-Portal-Workload",contextSecret);
         using var response=await counseling.SendAsync(request,ct);
-        if (response.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.NotFound or HttpStatusCode.Unauthorized or HttpStatusCode.Conflict)
-            return null;
+        if (response.StatusCode==HttpStatusCode.Conflict)
+            return (null,describeAssignmentConflicts ? await DirectorPhase26Conflicts.Read(response.Content,ct) : null);
+        if (response.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.NotFound or HttpStatusCode.Unauthorized)
+            return (null,null);
         response.EnsureSuccessStatusCode();
-        return await response.Content.ReadFromJsonAsync<PrivilegedPasskeys.CommandBinding>(ct);
+        return (await response.Content.ReadFromJsonAsync<PrivilegedPasskeys.CommandBinding>(ct),null);
     }
 
     public void Dispose() { erp.Dispose(); counseling.Dispose(); }

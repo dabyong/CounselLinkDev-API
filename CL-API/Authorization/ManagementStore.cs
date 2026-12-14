@@ -15,7 +15,9 @@ internal sealed record DirectorCommand(Guid RequestId,string Operation,string Em
     [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     ScheduleChange? Schedule=null,
     [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    Guid? TransferProposalId=null);
+    Guid? TransferProposalId=null,
+    [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    string? TargetDepartment=null);
 internal sealed record EligibilityRow(long Id,string EmployeeId,string State,DateTime EffectiveFrom,DateTime? EffectiveTo,
     byte[] Version,string Provenance);
 internal sealed record ResponsibilityRow(long Id,string EmployeeId,string Department,string? Program,int? Grade,

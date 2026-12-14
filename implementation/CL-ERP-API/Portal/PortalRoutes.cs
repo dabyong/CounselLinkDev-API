@@ -32,6 +32,7 @@ internal static class PortalRoutes
         Route(false,"GET","api/constants/(AppointmentType|AppointmentStatus|AttendanceStatus|ConcernType|SessionType|SpecialistReferral)"),
         Route(false,"GET","api/(counselors|counselor-assignments)"),
         Route(false,"GET","api/director/v1/eligibility-candidates","employeeId year department"),
+        Route(false,"GET","api/director/v1/employee-search","year department q",protectedOnly:true),
         Route(false,"GET",$"api/director/v1/counselors/{Id}/eligibility","year department"),
         Route(false,"GET",$"api/director/v1/counselors/{Id}/schedule","year department from to"),
         Route(false,"GET","api/director/v1/responsibilities","year department"),
@@ -44,6 +45,9 @@ internal static class PortalRoutes
         Route(false,"GET","api/director/v1/appointment-list-years","view",protectedOnly:true),
         Route(false,"GET","api/director/v1/academic-years","view",protectedOnly:true),
         Route(false,"GET","api/director/v1/dashboard","year department asOfDate",protectedOnly:true),
+        Route(false,"POST","api/director/v1/dashboard/report",protectedOnly:true),
+        Route(false,"GET","api/director/v1/dashboard/filter-options","department",protectedOnly:true),
+        Route(false,"GET","api/director/v1/active-cases","employeeId year department after limit",protectedOnly:true),
         Route(false,"GET","api/director/v1/reports/aggregate-scope","year department",protectedOnly:true),
         Route(false,"POST","api/director/v1/previews"),
         Route(false,"POST",$"api/director/v1/commands/{GuidKey}"),
@@ -94,7 +98,9 @@ internal static class PortalRoutes
         foreach (var (name,values) in request.Query)
         {
             if (!rule.Query.Contains(name,StringComparer.OrdinalIgnoreCase) || values.Count!=1 ||
-                values[0] is not { Length:>0 and <=50 } value || value.Any(c=>!char.IsAsciiLetterOrDigit(c) && c is not ('-' or ':' or ' ')))
+                values[0] is not { Length:>0 and <=50 } value || (unencoded=="api/director/v1/employee-search" && name=="q"
+                    ? value.Any(char.IsControl)
+                    : value.Any(c=>!char.IsAsciiLetterOrDigit(c) && c is not ('-' or ':' or ' '))))
                 return null;
             if (!query.TryAdd(name,value)) return null;
         }
