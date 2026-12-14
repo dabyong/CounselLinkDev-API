@@ -52,7 +52,7 @@ try
     await fixture.ExecuteAsync("CREATE SCHEMA directory;");
     await fixture.ExecuteAsync("CREATE SCHEMA clauth;");
     await fixture.ExecuteAsync("""
-        CREATE TABLE directory.Office (OfficeID int PRIMARY KEY, OfficeCode varchar(12), IsActive bit);
+        CREATE TABLE directory.Office (OfficeID int PRIMARY KEY, OfficeCode varchar(12) UNIQUE, IsActive bit);
         CREATE TABLE directory.EmployeeServicePeriod (
             EmployeeID varchar(7), OfficeID int, EmploymentStatus varchar(12),
             EffectiveFrom date, EffectiveTo date NULL);
@@ -100,15 +100,27 @@ try
         """, new { actor.Id, Day = day.ToDateTime(TimeOnly.MinValue) });
     await Check("one current active Guidance period", allow: true);
 
+    var grantExpiry = await ActiveGrantExpiry();
     await fixture.ExecuteAsync("""
-        UPDATE directory.EmployeeServicePeriod SET EffectiveTo=@Day;
+        UPDATE directory.EmployeeServicePeriod SET EffectiveTo=@Day WHERE EmployeeID=@Id AND OfficeID=1;
         INSERT directory.EmployeeServicePeriod VALUES (@Id, 2, 'ACTIVE', @Day, NULL);
         """, new { actor.Id, Day = day.ToDateTime(TimeOnly.MinValue) });
-    await Check("Guidance period ended, employee remains active", allow: false);
-    // Same authenticated actor, session and database grant as the successful requests above.
-    await Check("retained session and unexpired aggregate grant after leaving Guidance", allow: false);
+    await Check("Guidance period ended with active employment, retained session and unexpired grant", allow: false);
+    if (grantExpiry is null || await ActiveGrantExpiry() != grantExpiry)
+        throw new InvalidOperationException("The original aggregate grant must remain unexpired after leaving Guidance.");
+    Console.WriteLine("PASS the original aggregate grant remained unexpired after both departure requests");
 
-    await fixture.ExecuteAsync("DELETE directory.EmployeeServicePeriod;");
+    await fixture.ExecuteAsync("""
+        DELETE directory.EmployeeServicePeriod;
+        UPDATE directory.Office SET IsActive=0 WHERE OfficeID=1;
+        INSERT directory.EmployeeServicePeriod VALUES (@Id, 1, 'ACTIVE', DATEADD(day, -30, @Day), NULL);
+        """, new { actor.Id, Day = day.ToDateTime(TimeOnly.MinValue) });
+    await Check("one current active employment period in an inactive Guidance Office", allow: false);
+
+    await fixture.ExecuteAsync("""
+        DELETE directory.EmployeeServicePeriod;
+        UPDATE directory.Office SET IsActive=1 WHERE OfficeID=1;
+        """);
     await Check("no current service period", allow: false);
 
     await fixture.ExecuteAsync("""
@@ -121,6 +133,11 @@ try
     if (failed > 0)
         throw new InvalidOperationException($"{failed} dashboard authorization checks failed.");
     Console.WriteLine("PASS all 10 endpoint authorization checks");
+
+    Task<DateTime?> ActiveGrantExpiry() => fixture.QuerySingleOrDefaultAsync<DateTime?>("""
+        SELECT ExpiresUtc FROM clauth.AggregateGrant
+        WHERE AccountId=@Account AND ExpiresUtc>SYSUTCDATETIME();
+        """, new { actor.Account });
 
     async Task Check(string scenario, bool allow)
     {
@@ -147,6 +164,9 @@ try
             using var responseBody = new MemoryStream();
             context.Response.Body = responseBody;
             await pipeline(context);
+            // Confirm the policy gate accepted the same fictional actor and session for every request.
+            if (PolicyGate.Get(context).Actor != actor)
+                throw new InvalidOperationException("The request must use the original authenticated session.");
             var body = Encoding.UTF8.GetString(responseBody.ToArray());
             using var json = JsonDocument.Parse(body);
             var result = json.RootElement;
