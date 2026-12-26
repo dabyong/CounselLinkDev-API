@@ -1,0 +1,848 @@
+CHECK|academic.CK_AcademicPeriod_Dates|0|0|([EndDate]>[StartDate])
+CHECK|academic.CK_AcademicPeriod_Kind|0|0|(([ProgramLevelCode]='SHS' OR [ProgramLevelCode]='COLLEGE') AND ([PeriodKind]='SEM2' OR [PeriodKind]='SEM1') OR [ProgramLevelCode]='COLLEGE' AND [PeriodKind]='SUMMER' OR ([ProgramLevelCode]='SHS' OR [ProgramLevelCode]='JHS' OR [ProgramLevelCode]='ELEM') AND [PeriodKind]='ANNUAL')
+CHECK|academic.CK_ClassMeeting_Day|0|0|([WeekdayNumber]>=(1) AND [WeekdayNumber]<=(7))
+CHECK|academic.CK_ClassMeeting_Times|0|0|([EndTime]>[StartTime])
+CHECK|academic.CK_Enrollment_Status|0|0|([StatusCode]='INACTIVE' OR [StatusCode]='WITHDRAWN' OR [StatusCode]='COMPLETED' OR [StatusCode]='ENROLLED')
+CHECK|academic.CK_ProgramLevel_Code|0|0|([ProgramLevelCode]='SHS' OR [ProgramLevelCode]='JHS' OR [ProgramLevelCode]='ELEM' OR [ProgramLevelCode]='COLLEGE')
+CHECK|academic.CK_ProgramStage_Grade|0|0|([GradeOrYearLevel]>=(1) AND [GradeOrYearLevel]<=(12))
+CHECK|academic.CK_SchoolYear_Dates|0|0|([EndDate]>[StartDate] AND datepart(year,[StartDate])=[StartYear])
+CHECK|academic.CK_SubjectOffering_Units|0|0|([OfferedUnits]>=(0))
+CHECK|academic.CK_Subject_Units|0|0|([DefaultUnits]>=(0))
+CHECK|auth.CK_AuthAccount_Alias|0|0|(datalength([Alias])=(7) AND NOT [Alias] like '%[^A-Z0-9]%' AND ([StudentId] IS NOT NULL AND [EmployeeId] IS NULL AND [Alias]=[StudentId] OR [EmployeeId] IS NOT NULL AND [StudentId] IS NULL AND [Alias]=[EmployeeId]))
+CHECK|auth.CK_AuthAccount_State|0|0|(([State]='DISABLED' OR [State]='ACTIVE' OR [State]='PENDING') AND [Generation]>=(0))
+CHECK|auth.CK_AuthCredentialAction_Purpose|0|0|([Purpose]='RECOVER' OR [Purpose]='ACTIVATE')
+CHECK|auth.CK_AuthPasskeyCeremony_State|0|0|(([AttemptedUtc] IS NULL AND [ProtectedState] IS NOT NULL OR [AttemptedUtc] IS NOT NULL AND [ProtectedState] IS NULL) AND ([ProofExpiresUtc] IS NULL AND [CredentialHash] IS NULL AND [ConsumedUtc] IS NULL OR [ProofExpiresUtc] IS NOT NULL AND [CredentialHash] IS NOT NULL AND [AttemptedUtc] IS NOT NULL AND [ProofExpiresUtc]<=dateadd(minute,(2),[AttemptedUtc])))
+CHECK|auth.CK_AuthPasskey_Data|0|0|(isjson([CredentialData])=(1))
+CHECK|auth.CK_AuthPasskey_Id|0|0|(datalength([CredentialId])>(0) AND [CredentialHash]=hashbytes('SHA2_256',[CredentialId]))
+CHECK|auth.CK_AuthPasskey_Withdrawal|0|0|([WithdrawnUtc] IS NULL OR [WithdrawnUtc]>=[EnrolledUtc])
+CHECK|auth.CK_AuthSessionGrant_Audience|0|0|([Audience]='counsellink-api' AND [ClientId]='phase5b-counseling' OR [Audience]='counsellink-erp-api' AND [ClientId]='phase5b-erp')
+CHECK|auth.CK_AuthSession_Times|0|0|([LastActiveUtc]>=[AuthenticatedUtc] AND [DeadlineUtc]>[AuthenticatedUtc] AND [DeadlineUtc]<=dateadd(day,(7),[AuthenticatedUtc]))
+CHECK|directory.CK_EducationHistory_Entry|0|0|([EntryNumber]>(0))
+CHECK|directory.CK_EducationHistory_Year|0|0|([CompletionYear]>=(1900) AND [CompletionYear]<=(2199))
+CHECK|directory.CK_EmployeeServicePeriod_Dates|0|0|([EffectiveTo]>[EffectiveFrom])
+CHECK|directory.CK_EmployeeServicePeriod_Status|0|0|([EmploymentStatus]='SEPARATED' OR [EmploymentStatus]='LEAVE' OR [EmploymentStatus]='ACTIVE')
+CHECK|directory.CK_Employee_ID|0|0|(datalength([EmployeeID])>=(1) AND datalength([EmployeeID])<=(7) AND NOT [EmployeeID] like '%[^A-Z0-9]%')
+CHECK|directory.CK_FamilyContact_Relationship|0|0|([RelationshipCode]='OTHER' OR [RelationshipCode]='SIBLING' OR [RelationshipCode]='GUARDIAN' OR [RelationshipCode]='PARENT')
+CHECK|directory.CK_FamilyPerson_ID|0|0|(datalength([FamilyPersonID])>(0) AND NOT [FamilyPersonID] like '%[^A-Z0-9]%')
+CHECK|directory.CK_FamilyPerson_Name|0|0|(len(Trim([FullName]))>(0))
+CHECK|directory.CK_Person_Name|0|0|(len(Trim([FirstName]))>(0) AND len(Trim([LastName]))>(0))
+CHECK|directory.CK_Student_ID|0|0|(datalength([IDNumber])>=(1) AND datalength([IDNumber])<=(7) AND NOT [IDNumber] like '%[^A-Z0-9]%')
+CHECK|identity.CK_DirectoryRole_Code|0|0|([RoleCode]='EMPLOYEE' OR [RoleCode]='STUDENT')
+CHECK|identity.CK_UserAccount_Status|0|0|([AccountStatus]='DISABLED' OR [AccountStatus]='UNPROVISIONED')
+CHECK|ops.CK_SeedManifest_Version|0|0|([ManifestVersion]>(0))
+COLUMN|academic.AcademicPeriod|1|PeriodID|int|4|10|0|0|-|1|1|1
+COLUMN|academic.AcademicPeriod|2|SchoolYearID|int|4|10|0|0|-|0|-|-
+COLUMN|academic.AcademicPeriod|3|ProgramLevelCode|varchar|12|0|0|0|Latin1_General_100_CI_AS|0|-|-
+COLUMN|academic.AcademicPeriod|4|PeriodKind|varchar|12|0|0|0|Latin1_General_100_CI_AS|0|-|-
+COLUMN|academic.AcademicPeriod|5|StartDate|date|3|10|0|0|-|0|-|-
+COLUMN|academic.AcademicPeriod|6|EndDate|date|3|10|0|0|-|0|-|-
+COLUMN|academic.CalendarAlias|1|ContractKey|varchar|40|0|0|0|Latin1_General_100_CI_AS|0|-|-
+COLUMN|academic.CalendarAlias|2|ProgramLevelCode|varchar|12|0|0|0|Latin1_General_100_CI_AS|0|-|-
+COLUMN|academic.CalendarAlias|3|ExternalCode|varchar|24|0|0|0|Latin1_General_100_CI_AS|0|-|-
+COLUMN|academic.CalendarAlias|4|SchoolYearID|int|4|10|0|0|-|0|-|-
+COLUMN|academic.CalendarAlias|5|PeriodID|int|4|10|0|1|-|0|-|-
+COLUMN|academic.CalendarAlias|6|IsPreferred|bit|1|1|0|0|-|0|-|-
+COLUMN|academic.ClassMeeting|1|OfferingID|int|4|10|0|0|-|0|-|-
+COLUMN|academic.ClassMeeting|2|WeekdayNumber|tinyint|1|3|0|0|-|0|-|-
+COLUMN|academic.ClassMeeting|3|StartTime|time|3|8|0|0|-|0|-|-
+COLUMN|academic.ClassMeeting|4|EndTime|time|3|8|0|0|-|0|-|-
+COLUMN|academic.ClassMeeting|5|RoomCode|nvarchar|80|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|academic.ClassSection|1|SectionID|int|4|10|0|0|-|1|1|1
+COLUMN|academic.ClassSection|2|PeriodID|int|4|10|0|0|-|0|-|-
+COLUMN|academic.ClassSection|3|ProgramID|int|4|10|0|0|-|0|-|-
+COLUMN|academic.ClassSection|4|GradeOrYearLevel|tinyint|1|3|0|0|-|0|-|-
+COLUMN|academic.ClassSection|5|SectionCode|varchar|24|0|0|0|Latin1_General_100_CI_AS|0|-|-
+COLUMN|academic.ClassSection|6|SectionName|nvarchar|160|0|0|0|Latin1_General_100_CI_AS|0|-|-
+COLUMN|academic.Department|1|DepartmentID|int|4|10|0|0|-|1|1|1
+COLUMN|academic.Department|2|DepartmentCode|varchar|10|0|0|0|Latin1_General_100_CI_AS|0|-|-
+COLUMN|academic.Department|3|DepartmentName|nvarchar|240|0|0|0|Latin1_General_100_CI_AS|0|-|-
+COLUMN|academic.EnrolledSubject|1|EnrollmentID|int|4|10|0|0|-|0|-|-
+COLUMN|academic.EnrolledSubject|2|OfferingID|int|4|10|0|0|-|0|-|-
+COLUMN|academic.Enrollment|1|EnrollmentID|int|4|10|0|0|-|1|1|1
+COLUMN|academic.Enrollment|2|IDNumber|varchar|7|0|0|0|Latin1_General_100_BIN2|0|-|-
+COLUMN|academic.Enrollment|3|PeriodID|int|4|10|0|0|-|0|-|-
+COLUMN|academic.Enrollment|4|ProgramID|int|4|10|0|0|-|0|-|-
+COLUMN|academic.Enrollment|5|GradeOrYearLevel|tinyint|1|3|0|0|-|0|-|-
+COLUMN|academic.Enrollment|6|SectionID|int|4|10|0|1|-|0|-|-
+COLUMN|academic.Enrollment|7|StatusCode|varchar|16|0|0|0|Latin1_General_100_CI_AS|0|-|-
+COLUMN|academic.Enrollment|8|EnrollmentTypeCode|varchar|16|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|academic.Enrollment|9|RecordedOn|date|3|10|0|0|-|0|-|-
+COLUMN|academic.ProgramLevel|1|ProgramLevelCode|varchar|12|0|0|0|Latin1_General_100_CI_AS|0|-|-
+COLUMN|academic.ProgramLevel|2|LevelName|nvarchar|120|0|0|0|Latin1_General_100_CI_AS|0|-|-
+COLUMN|academic.ProgramStage|1|ProgramID|int|4|10|0|0|-|0|-|-
+COLUMN|academic.ProgramStage|2|GradeOrYearLevel|tinyint|1|3|0|0|-|0|-|-
+COLUMN|academic.Program|1|ProgramID|int|4|10|0|0|-|1|1|1
+COLUMN|academic.Program|2|DepartmentID|int|4|10|0|0|-|0|-|-
+COLUMN|academic.Program|3|ProgramLevelCode|varchar|12|0|0|0|Latin1_General_100_CI_AS|0|-|-
+COLUMN|academic.Program|4|ProgramCode|varchar|10|0|0|0|Latin1_General_100_CI_AS|0|-|-
+COLUMN|academic.Program|5|ProgramName|nvarchar|240|0|0|0|Latin1_General_100_CI_AS|0|-|-
+COLUMN|academic.SchoolYear|1|SchoolYearID|int|4|10|0|0|-|1|1|1
+COLUMN|academic.SchoolYear|2|StartYear|smallint|2|5|0|0|-|0|-|-
+COLUMN|academic.SchoolYear|3|StartDate|date|3|10|0|0|-|0|-|-
+COLUMN|academic.SchoolYear|4|EndDate|date|3|10|0|0|-|0|-|-
+COLUMN|academic.SubjectOffering|1|OfferingID|int|4|10|0|0|-|1|1|1
+COLUMN|academic.SubjectOffering|2|PeriodID|int|4|10|0|0|-|0|-|-
+COLUMN|academic.SubjectOffering|3|SubjectID|int|4|10|0|0|-|0|-|-
+COLUMN|academic.SubjectOffering|4|SectionID|int|4|10|0|1|-|0|-|-
+COLUMN|academic.SubjectOffering|5|ClassCode|varchar|24|0|0|0|Latin1_General_100_CI_AS|0|-|-
+COLUMN|academic.SubjectOffering|6|OfferedUnits|decimal|5|4|2|1|-|0|-|-
+COLUMN|academic.Subject|1|SubjectID|int|4|10|0|0|-|1|1|1
+COLUMN|academic.Subject|2|SubjectCode|varchar|24|0|0|0|Latin1_General_100_CI_AS|0|-|-
+COLUMN|academic.Subject|3|Title|nvarchar|300|0|0|0|Latin1_General_100_CI_AS|0|-|-
+COLUMN|academic.Subject|4|DefaultUnits|decimal|5|4|2|1|-|0|-|-
+COLUMN|auth.Account|1|AccountId|uniqueidentifier|16|0|0|0|-|0|-|-
+COLUMN|auth.Account|2|Alias|varchar|7|0|0|0|Latin1_General_100_BIN2|0|-|-
+COLUMN|auth.Account|3|StudentId|varchar|7|0|0|1|Latin1_General_100_BIN2|0|-|-
+COLUMN|auth.Account|4|EmployeeId|varchar|7|0|0|1|Latin1_General_100_BIN2|0|-|-
+COLUMN|auth.Account|5|State|varchar|12|0|0|0|Latin1_General_100_CI_AS|0|-|-
+COLUMN|auth.Account|6|Generation|int|4|10|0|0|-|0|-|-
+COLUMN|auth.CredentialAction|1|ActionId|uniqueidentifier|16|0|0|0|-|0|-|-
+COLUMN|auth.CredentialAction|2|AccountId|uniqueidentifier|16|0|0|0|-|0|-|-
+COLUMN|auth.CredentialAction|3|Purpose|varchar|10|0|0|0|Latin1_General_100_CI_AS|0|-|-
+COLUMN|auth.CredentialAction|4|Digest|binary|32|0|0|0|-|0|-|-
+COLUMN|auth.CredentialAction|5|ExpiresUtc|datetime2|7|23|3|0|-|0|-|-
+COLUMN|auth.CredentialAction|6|EndedUtc|datetime2|7|23|3|1|-|0|-|-
+COLUMN|auth.Credential|1|AccountId|uniqueidentifier|16|0|0|0|-|0|-|-
+COLUMN|auth.Credential|2|PasswordHash|nvarchar|1024|0|0|0|Latin1_General_100_CI_AS|0|-|-
+COLUMN|auth.Credential|3|ChangedUtc|datetime2|7|23|3|0|-|0|-|-
+COLUMN|auth.OpenIddictApplications|10|JsonWebKeySet|nvarchar|-1|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|auth.OpenIddictApplications|11|Permissions|nvarchar|-1|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|auth.OpenIddictApplications|12|PostLogoutRedirectUris|nvarchar|-1|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|auth.OpenIddictApplications|13|Properties|nvarchar|-1|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|auth.OpenIddictApplications|14|RedirectUris|nvarchar|-1|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|auth.OpenIddictApplications|15|Requirements|nvarchar|-1|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|auth.OpenIddictApplications|16|Settings|nvarchar|-1|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|auth.OpenIddictApplications|1|Id|nvarchar|900|0|0|0|Latin1_General_100_CI_AS|0|-|-
+COLUMN|auth.OpenIddictApplications|2|ApplicationType|nvarchar|100|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|auth.OpenIddictApplications|3|ClientId|nvarchar|200|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|auth.OpenIddictApplications|4|ClientSecret|nvarchar|-1|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|auth.OpenIddictApplications|5|ClientType|nvarchar|100|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|auth.OpenIddictApplications|6|ConcurrencyToken|nvarchar|100|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|auth.OpenIddictApplications|7|ConsentType|nvarchar|100|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|auth.OpenIddictApplications|8|DisplayName|nvarchar|-1|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|auth.OpenIddictApplications|9|DisplayNames|nvarchar|-1|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|auth.OpenIddictAuthorizations|1|Id|nvarchar|900|0|0|0|Latin1_General_100_CI_AS|0|-|-
+COLUMN|auth.OpenIddictAuthorizations|2|ApplicationId|nvarchar|900|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|auth.OpenIddictAuthorizations|3|ConcurrencyToken|nvarchar|100|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|auth.OpenIddictAuthorizations|4|CreationDate|datetime2|8|27|7|1|-|0|-|-
+COLUMN|auth.OpenIddictAuthorizations|5|Properties|nvarchar|-1|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|auth.OpenIddictAuthorizations|6|Scopes|nvarchar|-1|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|auth.OpenIddictAuthorizations|7|Status|nvarchar|100|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|auth.OpenIddictAuthorizations|8|Subject|nvarchar|800|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|auth.OpenIddictAuthorizations|9|Type|nvarchar|100|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|auth.OpenIddictScopes|1|Id|nvarchar|900|0|0|0|Latin1_General_100_CI_AS|0|-|-
+COLUMN|auth.OpenIddictScopes|2|ConcurrencyToken|nvarchar|100|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|auth.OpenIddictScopes|3|Description|nvarchar|-1|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|auth.OpenIddictScopes|4|Descriptions|nvarchar|-1|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|auth.OpenIddictScopes|5|DisplayName|nvarchar|-1|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|auth.OpenIddictScopes|6|DisplayNames|nvarchar|-1|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|auth.OpenIddictScopes|7|Name|nvarchar|400|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|auth.OpenIddictScopes|8|Properties|nvarchar|-1|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|auth.OpenIddictScopes|9|Resources|nvarchar|-1|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|auth.OpenIddictTokens|10|ReferenceId|nvarchar|200|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|auth.OpenIddictTokens|11|Status|nvarchar|100|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|auth.OpenIddictTokens|12|Subject|nvarchar|800|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|auth.OpenIddictTokens|13|Type|nvarchar|300|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|auth.OpenIddictTokens|1|Id|nvarchar|900|0|0|0|Latin1_General_100_CI_AS|0|-|-
+COLUMN|auth.OpenIddictTokens|2|ApplicationId|nvarchar|900|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|auth.OpenIddictTokens|3|AuthorizationId|nvarchar|900|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|auth.OpenIddictTokens|4|ConcurrencyToken|nvarchar|100|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|auth.OpenIddictTokens|5|CreationDate|datetime2|8|27|7|1|-|0|-|-
+COLUMN|auth.OpenIddictTokens|6|ExpirationDate|datetime2|8|27|7|1|-|0|-|-
+COLUMN|auth.OpenIddictTokens|7|Payload|nvarchar|-1|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|auth.OpenIddictTokens|8|Properties|nvarchar|-1|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|auth.OpenIddictTokens|9|RedemptionDate|datetime2|8|27|7|1|-|0|-|-
+COLUMN|auth.PasskeyCeremony|10|AttemptedUtc|datetime2|7|23|3|1|-|0|-|-
+COLUMN|auth.PasskeyCeremony|11|CredentialHash|binary|32|0|0|1|-|0|-|-
+COLUMN|auth.PasskeyCeremony|12|ProofExpiresUtc|datetime2|7|23|3|1|-|0|-|-
+COLUMN|auth.PasskeyCeremony|13|ConsumedUtc|datetime2|7|23|3|1|-|0|-|-
+COLUMN|auth.PasskeyCeremony|1|CeremonyId|uniqueidentifier|16|0|0|0|-|0|-|-
+COLUMN|auth.PasskeyCeremony|2|AccountId|uniqueidentifier|16|0|0|0|-|0|-|-
+COLUMN|auth.PasskeyCeremony|3|SessionId|uniqueidentifier|16|0|0|0|-|0|-|-
+COLUMN|auth.PasskeyCeremony|4|Generation|int|4|10|0|0|-|0|-|-
+COLUMN|auth.PasskeyCeremony|5|Operation|varchar|48|0|0|0|Latin1_General_100_BIN2|0|-|-
+COLUMN|auth.PasskeyCeremony|6|Target|varchar|96|0|0|0|Latin1_General_100_BIN2|0|-|-
+COLUMN|auth.PasskeyCeremony|7|CommandDigest|binary|32|0|0|0|-|0|-|-
+COLUMN|auth.PasskeyCeremony|8|ExpiresUtc|datetime2|7|23|3|0|-|0|-|-
+COLUMN|auth.PasskeyCeremony|9|ProtectedState|nvarchar|-1|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|auth.PasskeyEnrollment|1|SessionId|uniqueidentifier|16|0|0|0|-|0|-|-
+COLUMN|auth.PasskeyEnrollment|2|ExpiresUtc|datetime2|7|23|3|0|-|0|-|-
+COLUMN|auth.PasskeyEnrollment|3|ClosedUtc|datetime2|7|23|3|1|-|0|-|-
+COLUMN|auth.Passkey|1|CredentialHash|binary|32|0|0|0|-|0|-|-
+COLUMN|auth.Passkey|2|AccountId|uniqueidentifier|16|0|0|0|-|0|-|-
+COLUMN|auth.Passkey|3|CredentialId|varbinary|1024|0|0|0|-|0|-|-
+COLUMN|auth.Passkey|4|CredentialData|nvarchar|-1|0|0|0|Latin1_General_100_CI_AS|0|-|-
+COLUMN|auth.Passkey|5|EnrolledUtc|datetime2|7|23|3|0|-|0|-|-
+COLUMN|auth.Passkey|6|WithdrawnUtc|datetime2|7|23|3|1|-|0|-|-
+COLUMN|auth.SecurityAudit|1|EventId|bigint|8|19|0|0|-|1|1|1
+COLUMN|auth.SecurityAudit|2|OccurredUtc|datetime2|7|23|3|0|-|0|-|-
+COLUMN|auth.SecurityAudit|3|EventCode|varchar|32|0|0|0|Latin1_General_100_CI_AS|0|-|-
+COLUMN|auth.SecurityAudit|4|AccountId|uniqueidentifier|16|0|0|1|-|0|-|-
+COLUMN|auth.SecurityAudit|5|SessionId|uniqueidentifier|16|0|0|1|-|0|-|-
+COLUMN|auth.SecurityAudit|6|CorrelationId|uniqueidentifier|16|0|0|0|-|0|-|-
+COLUMN|auth.SessionGrant|1|SessionId|uniqueidentifier|16|0|0|0|-|0|-|-
+COLUMN|auth.SessionGrant|2|Audience|varchar|32|0|0|0|Latin1_General_100_BIN2|0|-|-
+COLUMN|auth.SessionGrant|3|ClientId|varchar|32|0|0|0|Latin1_General_100_BIN2|0|-|-
+COLUMN|auth.SessionGrant|4|AuthorizationId|nvarchar|900|0|0|0|Latin1_General_100_CI_AS|0|-|-
+COLUMN|auth.SessionGrant|5|Issued|bit|1|1|0|0|-|0|-|-
+COLUMN|auth.Session|1|SessionId|uniqueidentifier|16|0|0|0|-|0|-|-
+COLUMN|auth.Session|2|AccountId|uniqueidentifier|16|0|0|0|-|0|-|-
+COLUMN|auth.Session|3|Generation|int|4|10|0|0|-|0|-|-
+COLUMN|auth.Session|4|AuthenticatedUtc|datetime2|7|23|3|0|-|0|-|-
+COLUMN|auth.Session|5|LastActiveUtc|datetime2|7|23|3|0|-|0|-|-
+COLUMN|auth.Session|6|DeadlineUtc|datetime2|7|23|3|0|-|0|-|-
+COLUMN|auth.Session|7|RevokedUtc|datetime2|7|23|3|1|-|0|-|-
+COLUMN|directory.EducationHistory|1|IDNumber|varchar|7|0|0|0|Latin1_General_100_BIN2|0|-|-
+COLUMN|directory.EducationHistory|2|EntryNumber|smallint|2|5|0|0|-|0|-|-
+COLUMN|directory.EducationHistory|3|SchoolName|nvarchar|300|0|0|0|Latin1_General_100_CI_AS|0|-|-
+COLUMN|directory.EducationHistory|4|LevelDescription|nvarchar|160|0|0|0|Latin1_General_100_CI_AS|0|-|-
+COLUMN|directory.EducationHistory|5|CompletionYear|smallint|2|5|0|1|-|0|-|-
+COLUMN|directory.EmployeeServicePeriod|1|EmployeeID|varchar|7|0|0|0|Latin1_General_100_BIN2|0|-|-
+COLUMN|directory.EmployeeServicePeriod|2|EffectiveFrom|date|3|10|0|0|-|0|-|-
+COLUMN|directory.EmployeeServicePeriod|3|EffectiveTo|date|3|10|0|1|-|0|-|-
+COLUMN|directory.EmployeeServicePeriod|4|OfficeID|int|4|10|0|0|-|0|-|-
+COLUMN|directory.EmployeeServicePeriod|5|PositionTitle|nvarchar|200|0|0|0|Latin1_General_100_CI_AS|0|-|-
+COLUMN|directory.EmployeeServicePeriod|6|EmploymentStatus|varchar|12|0|0|0|Latin1_General_100_CI_AS|0|-|-
+COLUMN|directory.Employee|1|EmployeeID|varchar|7|0|0|0|Latin1_General_100_BIN2|0|-|-
+COLUMN|directory.Employee|2|PersonID|int|4|10|0|0|-|0|-|-
+COLUMN|directory.FamilyContact|1|IDNumber|varchar|7|0|0|0|Latin1_General_100_BIN2|0|-|-
+COLUMN|directory.FamilyContact|2|FamilyPersonID|varchar|12|0|0|0|Latin1_General_100_BIN2|0|-|-
+COLUMN|directory.FamilyContact|3|RelationshipCode|varchar|20|0|0|0|Latin1_General_100_CI_AS|0|-|-
+COLUMN|directory.FamilyContact|4|IsPrimaryGuardian|bit|1|1|0|0|-|0|-|-
+COLUMN|directory.FamilyPerson|1|FamilyPersonID|varchar|12|0|0|0|Latin1_General_100_BIN2|0|-|-
+COLUMN|directory.FamilyPerson|2|FullName|nvarchar|300|0|0|0|Latin1_General_100_CI_AS|0|-|-
+COLUMN|directory.FamilyPerson|3|Occupation|nvarchar|200|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|directory.FamilyPerson|4|LandlineNo|varchar|30|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|directory.FamilyPerson|5|MobileNo|varchar|30|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|directory.FamilyPerson|6|Email|nvarchar|508|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|directory.Office|1|OfficeID|int|4|10|0|0|-|1|1|1
+COLUMN|directory.Office|2|OfficeCode|varchar|10|0|0|0|Latin1_General_100_CI_AS|0|-|-
+COLUMN|directory.Office|3|OfficeName|nvarchar|200|0|0|0|Latin1_General_100_CI_AS|0|-|-
+COLUMN|directory.Office|4|IsActive|bit|1|1|0|0|-|0|-|-
+COLUMN|directory.Person|10|Religion|nvarchar|160|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|directory.Person|11|Email|nvarchar|508|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|directory.Person|12|MobileNo|varchar|30|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|directory.Person|13|TelNo|varchar|30|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|directory.Person|14|HomeAddress|nvarchar|480|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|directory.Person|15|CurrentAddress|nvarchar|480|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|directory.Person|1|PersonID|int|4|10|0|0|-|1|1|1
+COLUMN|directory.Person|2|FirstName|nvarchar|100|0|0|0|Latin1_General_100_CI_AS|0|-|-
+COLUMN|directory.Person|3|MiddleName|nvarchar|100|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|directory.Person|4|LastName|nvarchar|100|0|0|0|Latin1_General_100_CI_AS|0|-|-
+COLUMN|directory.Person|5|SuffixName|nvarchar|40|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|directory.Person|6|BirthDate|date|3|10|0|1|-|0|-|-
+COLUMN|directory.Person|7|BirthPlace|nvarchar|240|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|directory.Person|8|GenderCode|varchar|20|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|directory.Person|9|Nationality|nvarchar|160|0|0|1|Latin1_General_100_CI_AS|0|-|-
+COLUMN|directory.Student|1|IDNumber|varchar|7|0|0|0|Latin1_General_100_BIN2|0|-|-
+COLUMN|directory.Student|2|PersonID|int|4|10|0|0|-|0|-|-
+COLUMN|identity.AccountRole|1|AccountID|uniqueidentifier|16|0|0|0|-|0|-|-
+COLUMN|identity.AccountRole|2|RoleCode|varchar|24|0|0|0|Latin1_General_100_CI_AS|0|-|-
+COLUMN|identity.AccountViewDomain|1|AccountID|uniqueidentifier|16|0|0|0|-|0|-|-
+COLUMN|identity.AccountViewDomain|2|DomainCode|varchar|12|0|0|0|Latin1_General_100_CI_AS|0|-|-
+COLUMN|identity.DirectoryRole|1|RoleCode|varchar|24|0|0|0|Latin1_General_100_CI_AS|0|-|-
+COLUMN|identity.DirectoryRole|2|DisplayName|nvarchar|80|0|0|0|Latin1_General_100_CI_AS|0|-|-
+COLUMN|identity.UserAccount|1|AccountID|uniqueidentifier|16|0|0|0|-|0|-|-
+COLUMN|identity.UserAccount|2|PersonID|int|4|10|0|0|-|0|-|-
+COLUMN|identity.UserAccount|3|AccountStatus|varchar|16|0|0|0|Latin1_General_100_CI_AS|0|-|-
+COLUMN|identity.UserAccount|4|CreatedAtUtc|datetime2|6|19|0|0|-|0|-|-
+COLUMN|identity.ViewDomain|1|DomainCode|varchar|12|0|0|0|Latin1_General_100_CI_AS|0|-|-
+COLUMN|identity.ViewDomain|2|ProgramLevelCode|varchar|12|0|0|0|Latin1_General_100_CI_AS|0|-|-
+COLUMN|identity.ViewDomain|3|DisplayName|nvarchar|120|0|0|0|Latin1_General_100_CI_AS|0|-|-
+COLUMN|ops.SchemaMigration|1|VersionKey|varchar|40|0|0|0|Latin1_General_100_CI_AS|0|-|-
+COLUMN|ops.SchemaMigration|2|ScriptSha256|binary|32|0|0|0|-|0|-|-
+COLUMN|ops.SchemaMigration|3|AppliedAtUtc|datetime2|6|19|0|0|-|0|-|-
+COLUMN|ops.SeedManifest|1|ManifestKey|varchar|40|0|0|0|Latin1_General_100_CI_AS|0|-|-
+COLUMN|ops.SeedManifest|2|ManifestVersion|int|4|10|0|0|-|0|-|-
+COLUMN|ops.SeedManifest|3|ManifestSha256|binary|32|0|0|0|-|0|-|-
+COLUMN|ops.SeedManifest|4|DataSha256|binary|32|0|0|0|-|0|-|-
+COLUMN|ops.SeedManifest|5|AppliedAtUtc|datetime2|6|19|0|0|-|0|-|-
+DEFAULT|auth.DF_AuthAccount_Generation|Generation|((0))
+DEFAULT|auth.DF_AuthAccount_State|State|('PENDING')
+DEFAULT|auth.DF_AuthSessionGrant_Issued|Issued|((0))
+DEFAULT|identity.DF_UserAccount_Status|AccountStatus|('UNPROVISIONED')
+DEPENDENCY|academic.CK_AcademicPeriod_Dates|-|-|academic|AcademicPeriod|0
+DEPENDENCY|academic.CK_AcademicPeriod_Kind|-|-|academic|AcademicPeriod|0
+DEPENDENCY|academic.CK_ClassMeeting_Day|-|-|academic|ClassMeeting|0
+DEPENDENCY|academic.CK_ClassMeeting_Times|-|-|academic|ClassMeeting|0
+DEPENDENCY|academic.CK_Enrollment_Status|-|-|academic|Enrollment|0
+DEPENDENCY|academic.CK_ProgramLevel_Code|-|-|academic|ProgramLevel|0
+DEPENDENCY|academic.CK_ProgramStage_Grade|-|-|academic|ProgramStage|0
+DEPENDENCY|academic.CK_SchoolYear_Dates|-|-|academic|SchoolYear|0
+DEPENDENCY|academic.CK_SubjectOffering_Units|-|-|academic|SubjectOffering|0
+DEPENDENCY|academic.CK_Subject_Units|-|-|academic|Subject|0
+DEPENDENCY|academic.CalendarAlias|-|-|academic|CalendarAlias|0
+DEPENDENCY|academic.Enrollment|-|-|academic|Enrollment|0
+DEPENDENCY|academic.TR_AcademicPeriod_Integrity|-|-|ops|ValidateIntegrity|0
+DEPENDENCY|academic.TR_ClassMeeting_Integrity|-|-|ops|ValidateIntegrity|0
+DEPENDENCY|academic.TR_ClassSection_Integrity|-|-|ops|ValidateIntegrity|0
+DEPENDENCY|academic.TR_EnrolledSubject_Integrity|-|-|ops|ValidateIntegrity|0
+DEPENDENCY|academic.TR_Enrollment_Integrity|-|-|ops|ValidateIntegrity|0
+DEPENDENCY|academic.TR_ProgramStage_Integrity|-|-|ops|ValidateIntegrity|0
+DEPENDENCY|academic.TR_Program_Integrity|-|-|ops|ValidateIntegrity|0
+DEPENDENCY|academic.TR_SchoolYear_Integrity|-|-|ops|ValidateIntegrity|0
+DEPENDENCY|academic.TR_SubjectOffering_Integrity|-|-|ops|ValidateIntegrity|0
+DEPENDENCY|auth.CK_AuthAccount_Alias|-|-|auth|Account|0
+DEPENDENCY|auth.CK_AuthAccount_State|-|-|auth|Account|0
+DEPENDENCY|auth.CK_AuthCredentialAction_Purpose|-|-|auth|CredentialAction|0
+DEPENDENCY|auth.CK_AuthPasskeyCeremony_State|-|-|auth|PasskeyCeremony|0
+DEPENDENCY|auth.CK_AuthPasskey_Data|-|-|auth|Passkey|0
+DEPENDENCY|auth.CK_AuthPasskey_Id|-|-|auth|Passkey|0
+DEPENDENCY|auth.CK_AuthPasskey_Withdrawal|-|-|auth|Passkey|0
+DEPENDENCY|auth.CK_AuthSessionGrant_Audience|-|-|auth|SessionGrant|0
+DEPENDENCY|auth.CK_AuthSession_Times|-|-|auth|Session|0
+DEPENDENCY|auth.CredentialAction|-|-|auth|CredentialAction|0
+DEPENDENCY|auth.OpenIddictApplications|-|-|auth|OpenIddictApplications|0
+DEPENDENCY|auth.OpenIddictScopes|-|-|auth|OpenIddictScopes|0
+DEPENDENCY|auth.OpenIddictTokens|-|-|auth|OpenIddictTokens|0
+DEPENDENCY|auth.TR_AccountBinding|-|-|-|deleted|0
+DEPENDENCY|auth.TR_AccountBinding|-|-|-|inserted|0
+DEPENDENCY|auth.TR_AccountBinding|-|-|directory|Employee|0
+DEPENDENCY|auth.TR_AccountBinding|-|-|directory|Student|0
+DEPENDENCY|auth.TR_AccountBinding|-|-|identity|AccountRole|0
+DEPENDENCY|auth.TR_AccountBinding|-|-|identity|UserAccount|0
+DEPENDENCY|directory.CK_EducationHistory_Entry|-|-|directory|EducationHistory|0
+DEPENDENCY|directory.CK_EducationHistory_Year|-|-|directory|EducationHistory|0
+DEPENDENCY|directory.CK_EmployeeServicePeriod_Dates|-|-|directory|EmployeeServicePeriod|0
+DEPENDENCY|directory.CK_EmployeeServicePeriod_Status|-|-|directory|EmployeeServicePeriod|0
+DEPENDENCY|directory.CK_Employee_ID|-|-|directory|Employee|0
+DEPENDENCY|directory.CK_FamilyContact_Relationship|-|-|directory|FamilyContact|0
+DEPENDENCY|directory.CK_FamilyPerson_ID|-|-|directory|FamilyPerson|0
+DEPENDENCY|directory.CK_FamilyPerson_Name|-|-|directory|FamilyPerson|0
+DEPENDENCY|directory.CK_Person_Name|-|-|directory|Person|0
+DEPENDENCY|directory.CK_Student_ID|-|-|directory|Student|0
+DEPENDENCY|directory.EmployeeServicePeriod|-|-|directory|EmployeeServicePeriod|0
+DEPENDENCY|directory.FamilyContact|-|-|directory|FamilyContact|0
+DEPENDENCY|directory.TR_EmployeeServicePeriod_Integrity|-|-|ops|ValidateIntegrity|0
+DEPENDENCY|directory.TR_Employee_Integrity|-|-|-|deleted|0
+DEPENDENCY|directory.TR_Employee_Integrity|-|-|ops|ValidateIntegrity|0
+DEPENDENCY|directory.TR_FamilyPerson_Integrity|-|-|-|deleted|0
+DEPENDENCY|directory.TR_FamilyPerson_Integrity|-|-|ops|ValidateIntegrity|0
+DEPENDENCY|directory.TR_Student_Integrity|-|-|-|deleted|0
+DEPENDENCY|directory.TR_Student_Integrity|-|-|ops|ValidateIntegrity|0
+DEPENDENCY|identity.CK_DirectoryRole_Code|-|-|identity|DirectoryRole|0
+DEPENDENCY|identity.CK_UserAccount_Status|-|-|identity|UserAccount|0
+DEPENDENCY|identity.TR_AccountRole_Integrity|-|-|ops|ValidateIntegrity|0
+DEPENDENCY|identity.TR_UserAccount_Integrity|-|-|-|deleted|0
+DEPENDENCY|identity.TR_UserAccount_Integrity|-|-|ops|ValidateIntegrity|0
+DEPENDENCY|ops.CK_SeedManifest_Version|-|-|ops|SeedManifest|0
+DEPENDENCY|ops.ValidateIntegrity|-|-|academic|AcademicPeriod|0
+DEPENDENCY|ops.ValidateIntegrity|-|-|academic|ClassMeeting|0
+DEPENDENCY|ops.ValidateIntegrity|-|-|academic|ClassSection|0
+DEPENDENCY|ops.ValidateIntegrity|-|-|academic|EnrolledSubject|0
+DEPENDENCY|ops.ValidateIntegrity|-|-|academic|Enrollment|0
+DEPENDENCY|ops.ValidateIntegrity|-|-|academic|ProgramStage|0
+DEPENDENCY|ops.ValidateIntegrity|-|-|academic|Program|0
+DEPENDENCY|ops.ValidateIntegrity|-|-|academic|SchoolYear|0
+DEPENDENCY|ops.ValidateIntegrity|-|-|academic|SubjectOffering|0
+DEPENDENCY|ops.ValidateIntegrity|-|-|directory|EmployeeServicePeriod|0
+DEPENDENCY|ops.ValidateIntegrity|-|-|directory|Employee|0
+DEPENDENCY|ops.ValidateIntegrity|-|-|directory|Student|0
+DEPENDENCY|ops.ValidateIntegrity|-|-|identity|AccountRole|0
+DEPENDENCY|ops.ValidateIntegrity|-|-|identity|UserAccount|0
+FOREIGN|academic.FK_AcademicPeriod_Level|1|ProgramLevelCode|academic.ProgramLevel|ProgramLevelCode|0|0|0|0
+FOREIGN|academic.FK_AcademicPeriod_Year|1|SchoolYearID|academic.SchoolYear|SchoolYearID|0|0|0|0
+FOREIGN|academic.FK_CalendarAlias_Level|1|ProgramLevelCode|academic.ProgramLevel|ProgramLevelCode|0|0|0|0
+FOREIGN|academic.FK_CalendarAlias_Period|1|PeriodID|academic.AcademicPeriod|PeriodID|0|0|0|0
+FOREIGN|academic.FK_CalendarAlias_Period|2|SchoolYearID|academic.AcademicPeriod|SchoolYearID|0|0|0|0
+FOREIGN|academic.FK_CalendarAlias_Period|3|ProgramLevelCode|academic.AcademicPeriod|ProgramLevelCode|0|0|0|0
+FOREIGN|academic.FK_CalendarAlias_Year|1|SchoolYearID|academic.SchoolYear|SchoolYearID|0|0|0|0
+FOREIGN|academic.FK_ClassMeeting_Offering|1|OfferingID|academic.SubjectOffering|OfferingID|0|0|0|0
+FOREIGN|academic.FK_ClassSection_Period|1|PeriodID|academic.AcademicPeriod|PeriodID|0|0|0|0
+FOREIGN|academic.FK_ClassSection_Stage|1|ProgramID|academic.ProgramStage|ProgramID|0|0|0|0
+FOREIGN|academic.FK_ClassSection_Stage|2|GradeOrYearLevel|academic.ProgramStage|GradeOrYearLevel|0|0|0|0
+FOREIGN|academic.FK_EnrolledSubject_Enrollment|1|EnrollmentID|academic.Enrollment|EnrollmentID|0|0|0|0
+FOREIGN|academic.FK_EnrolledSubject_Offering|1|OfferingID|academic.SubjectOffering|OfferingID|0|0|0|0
+FOREIGN|academic.FK_Enrollment_Period|1|PeriodID|academic.AcademicPeriod|PeriodID|0|0|0|0
+FOREIGN|academic.FK_Enrollment_Section|1|SectionID|academic.ClassSection|SectionID|0|0|0|0
+FOREIGN|academic.FK_Enrollment_Stage|1|ProgramID|academic.ProgramStage|ProgramID|0|0|0|0
+FOREIGN|academic.FK_Enrollment_Stage|2|GradeOrYearLevel|academic.ProgramStage|GradeOrYearLevel|0|0|0|0
+FOREIGN|academic.FK_Enrollment_Student|1|IDNumber|directory.Student|IDNumber|0|0|0|0
+FOREIGN|academic.FK_ProgramStage_Program|1|ProgramID|academic.Program|ProgramID|0|0|0|0
+FOREIGN|academic.FK_Program_Department|1|DepartmentID|academic.Department|DepartmentID|0|0|0|0
+FOREIGN|academic.FK_Program_Level|1|ProgramLevelCode|academic.ProgramLevel|ProgramLevelCode|0|0|0|0
+FOREIGN|academic.FK_SubjectOffering_Period|1|PeriodID|academic.AcademicPeriod|PeriodID|0|0|0|0
+FOREIGN|academic.FK_SubjectOffering_Section|1|SectionID|academic.ClassSection|SectionID|0|0|0|0
+FOREIGN|academic.FK_SubjectOffering_Subject|1|SubjectID|academic.Subject|SubjectID|0|0|0|0
+FOREIGN|auth.FK_AuthAccount_Employee|1|EmployeeId|directory.Employee|EmployeeID|0|0|0|0
+FOREIGN|auth.FK_AuthAccount_Erp|1|AccountId|identity.UserAccount|AccountID|0|0|0|0
+FOREIGN|auth.FK_AuthAccount_Student|1|StudentId|directory.Student|IDNumber|0|0|0|0
+FOREIGN|auth.FK_AuthCredentialAction_Account|1|AccountId|auth.Account|AccountId|0|0|0|0
+FOREIGN|auth.FK_AuthCredential_Account|1|AccountId|auth.Account|AccountId|0|0|0|0
+FOREIGN|auth.FK_AuthPasskeyCeremony_Account|1|AccountId|auth.Account|AccountId|0|0|0|0
+FOREIGN|auth.FK_AuthPasskeyCeremony_Credential|1|CredentialHash|auth.Passkey|CredentialHash|0|0|0|0
+FOREIGN|auth.FK_AuthPasskeyCeremony_Session|1|SessionId|auth.Session|SessionId|0|0|0|0
+FOREIGN|auth.FK_AuthPasskeyEnrollment_Session|1|SessionId|auth.Session|SessionId|0|0|0|0
+FOREIGN|auth.FK_AuthPasskey_Account|1|AccountId|auth.Account|AccountId|0|0|0|0
+FOREIGN|auth.FK_AuthSessionGrant_Authorization|1|AuthorizationId|auth.OpenIddictAuthorizations|Id|0|0|0|0
+FOREIGN|auth.FK_AuthSessionGrant_Session|1|SessionId|auth.Session|SessionId|0|0|0|0
+FOREIGN|auth.FK_AuthSession_Account|1|AccountId|auth.Account|AccountId|0|0|0|0
+FOREIGN|auth.FK_OpenIddictAuthorizations_OpenIddictApplications_ApplicationId|1|ApplicationId|auth.OpenIddictApplications|Id|0|0|0|0
+FOREIGN|auth.FK_OpenIddictTokens_OpenIddictApplications_ApplicationId|1|ApplicationId|auth.OpenIddictApplications|Id|0|0|0|0
+FOREIGN|auth.FK_OpenIddictTokens_OpenIddictAuthorizations_AuthorizationId|1|AuthorizationId|auth.OpenIddictAuthorizations|Id|0|0|0|0
+FOREIGN|directory.FK_EducationHistory_Student|1|IDNumber|directory.Student|IDNumber|0|0|0|0
+FOREIGN|directory.FK_EmployeeServicePeriod_Employee|1|EmployeeID|directory.Employee|EmployeeID|0|0|0|0
+FOREIGN|directory.FK_EmployeeServicePeriod_Office|1|OfficeID|directory.Office|OfficeID|0|0|0|0
+FOREIGN|directory.FK_Employee_Person|1|PersonID|directory.Person|PersonID|0|0|0|0
+FOREIGN|directory.FK_FamilyContact_FamilyPerson|1|FamilyPersonID|directory.FamilyPerson|FamilyPersonID|0|0|0|0
+FOREIGN|directory.FK_FamilyContact_Student|1|IDNumber|directory.Student|IDNumber|0|0|0|0
+FOREIGN|directory.FK_Student_Person|1|PersonID|directory.Person|PersonID|0|0|0|0
+FOREIGN|identity.FK_AccountRole_Account|1|AccountID|identity.UserAccount|AccountID|0|0|0|0
+FOREIGN|identity.FK_AccountRole_Role|1|RoleCode|identity.DirectoryRole|RoleCode|0|0|0|0
+FOREIGN|identity.FK_AccountViewDomain_Account|1|AccountID|identity.UserAccount|AccountID|0|0|0|0
+FOREIGN|identity.FK_AccountViewDomain_Domain|1|DomainCode|identity.ViewDomain|DomainCode|0|0|0|0
+FOREIGN|identity.FK_UserAccount_Person|1|PersonID|directory.Person|PersonID|0|0|0|0
+FOREIGN|identity.FK_ViewDomain_Level|1|ProgramLevelCode|academic.ProgramLevel|ProgramLevelCode|0|0|0|0
+INDEXCOLUMN|academic.AcademicPeriod|IX_AcademicPeriod_Active|1|1|ProgramLevelCode|0|0
+INDEXCOLUMN|academic.AcademicPeriod|IX_AcademicPeriod_Active|2|2|StartDate|0|0
+INDEXCOLUMN|academic.AcademicPeriod|IX_AcademicPeriod_Active|3|3|EndDate|0|0
+INDEXCOLUMN|academic.AcademicPeriod|PK_AcademicPeriod|1|1|PeriodID|0|0
+INDEXCOLUMN|academic.AcademicPeriod|UQ_AcademicPeriod_Alias|1|1|PeriodID|0|0
+INDEXCOLUMN|academic.AcademicPeriod|UQ_AcademicPeriod_Alias|2|2|SchoolYearID|0|0
+INDEXCOLUMN|academic.AcademicPeriod|UQ_AcademicPeriod_Alias|3|3|ProgramLevelCode|0|0
+INDEXCOLUMN|academic.AcademicPeriod|UQ_AcademicPeriod_Kind|1|1|SchoolYearID|0|0
+INDEXCOLUMN|academic.AcademicPeriod|UQ_AcademicPeriod_Kind|2|2|ProgramLevelCode|0|0
+INDEXCOLUMN|academic.AcademicPeriod|UQ_AcademicPeriod_Kind|3|3|PeriodKind|0|0
+INDEXCOLUMN|academic.CalendarAlias|PK_CalendarAlias|1|1|ContractKey|0|0
+INDEXCOLUMN|academic.CalendarAlias|PK_CalendarAlias|2|2|ProgramLevelCode|0|0
+INDEXCOLUMN|academic.CalendarAlias|PK_CalendarAlias|3|3|ExternalCode|0|0
+INDEXCOLUMN|academic.CalendarAlias|UX_CalendarAlias_Period|1|1|ContractKey|0|0
+INDEXCOLUMN|academic.CalendarAlias|UX_CalendarAlias_Period|2|2|ProgramLevelCode|0|0
+INDEXCOLUMN|academic.CalendarAlias|UX_CalendarAlias_Period|3|3|PeriodID|0|0
+INDEXCOLUMN|academic.CalendarAlias|UX_CalendarAlias_Year|1|1|ContractKey|0|0
+INDEXCOLUMN|academic.CalendarAlias|UX_CalendarAlias_Year|2|2|ProgramLevelCode|0|0
+INDEXCOLUMN|academic.CalendarAlias|UX_CalendarAlias_Year|3|3|SchoolYearID|0|0
+INDEXCOLUMN|academic.ClassMeeting|PK_ClassMeeting|1|1|OfferingID|0|0
+INDEXCOLUMN|academic.ClassMeeting|PK_ClassMeeting|2|2|WeekdayNumber|0|0
+INDEXCOLUMN|academic.ClassMeeting|PK_ClassMeeting|3|3|StartTime|0|0
+INDEXCOLUMN|academic.ClassSection|IX_ClassSection_Code|1|1|PeriodID|0|0
+INDEXCOLUMN|academic.ClassSection|IX_ClassSection_Code|2|2|SectionCode|0|0
+INDEXCOLUMN|academic.ClassSection|PK_ClassSection|1|1|SectionID|0|0
+INDEXCOLUMN|academic.ClassSection|UQ_ClassSection_Context|1|1|PeriodID|0|0
+INDEXCOLUMN|academic.ClassSection|UQ_ClassSection_Context|2|2|ProgramID|0|0
+INDEXCOLUMN|academic.ClassSection|UQ_ClassSection_Context|3|3|GradeOrYearLevel|0|0
+INDEXCOLUMN|academic.ClassSection|UQ_ClassSection_Context|4|4|SectionCode|0|0
+INDEXCOLUMN|academic.Department|PK_Department|1|1|DepartmentID|0|0
+INDEXCOLUMN|academic.Department|UQ_Department_Code|1|1|DepartmentCode|0|0
+INDEXCOLUMN|academic.EnrolledSubject|IX_EnrolledSubject_Offering|1|1|OfferingID|0|0
+INDEXCOLUMN|academic.EnrolledSubject|IX_EnrolledSubject_Offering|2|2|EnrollmentID|0|0
+INDEXCOLUMN|academic.EnrolledSubject|PK_EnrolledSubject|1|1|EnrollmentID|0|0
+INDEXCOLUMN|academic.EnrolledSubject|PK_EnrolledSubject|2|2|OfferingID|0|0
+INDEXCOLUMN|academic.Enrollment|IX_Enrollment_Context|1|1|PeriodID|0|0
+INDEXCOLUMN|academic.Enrollment|IX_Enrollment_Context|2|2|ProgramID|0|0
+INDEXCOLUMN|academic.Enrollment|IX_Enrollment_Context|3|3|GradeOrYearLevel|0|0
+INDEXCOLUMN|academic.Enrollment|IX_Enrollment_Context|4|4|IDNumber|0|0
+INDEXCOLUMN|academic.Enrollment|IX_Enrollment_Section|1|1|SectionID|0|0
+INDEXCOLUMN|academic.Enrollment|PK_Enrollment|1|1|EnrollmentID|0|0
+INDEXCOLUMN|academic.Enrollment|UQ_Enrollment_StudentPeriod|1|1|IDNumber|0|0
+INDEXCOLUMN|academic.Enrollment|UQ_Enrollment_StudentPeriod|2|2|PeriodID|0|0
+INDEXCOLUMN|academic.ProgramLevel|PK_ProgramLevel|1|1|ProgramLevelCode|0|0
+INDEXCOLUMN|academic.ProgramStage|PK_ProgramStage|1|1|ProgramID|0|0
+INDEXCOLUMN|academic.ProgramStage|PK_ProgramStage|2|2|GradeOrYearLevel|0|0
+INDEXCOLUMN|academic.Program|IX_Program_Department|1|1|DepartmentID|0|0
+INDEXCOLUMN|academic.Program|IX_Program_Department|2|2|ProgramLevelCode|0|0
+INDEXCOLUMN|academic.Program|IX_Program_Level|1|1|ProgramLevelCode|0|0
+INDEXCOLUMN|academic.Program|IX_Program_Level|2|2|ProgramCode|0|0
+INDEXCOLUMN|academic.Program|PK_Program|1|1|ProgramID|0|0
+INDEXCOLUMN|academic.Program|UQ_Program_Code|1|1|ProgramCode|0|0
+INDEXCOLUMN|academic.SchoolYear|PK_SchoolYear|1|1|SchoolYearID|0|0
+INDEXCOLUMN|academic.SchoolYear|UQ_SchoolYear_Start|1|1|StartYear|0|0
+INDEXCOLUMN|academic.SubjectOffering|IX_SubjectOffering_Section|1|1|SectionID|0|0
+INDEXCOLUMN|academic.SubjectOffering|IX_SubjectOffering_Section|2|2|PeriodID|0|0
+INDEXCOLUMN|academic.SubjectOffering|IX_SubjectOffering_Subject|1|1|SubjectID|0|0
+INDEXCOLUMN|academic.SubjectOffering|IX_SubjectOffering_Subject|2|2|PeriodID|0|0
+INDEXCOLUMN|academic.SubjectOffering|PK_SubjectOffering|1|1|OfferingID|0|0
+INDEXCOLUMN|academic.SubjectOffering|UQ_SubjectOffering_Code|1|1|PeriodID|0|0
+INDEXCOLUMN|academic.SubjectOffering|UQ_SubjectOffering_Code|2|2|ClassCode|0|0
+INDEXCOLUMN|academic.Subject|PK_Subject|1|1|SubjectID|0|0
+INDEXCOLUMN|academic.Subject|UQ_Subject_Code|1|1|SubjectCode|0|0
+INDEXCOLUMN|auth.Account|PK_AuthAccount|1|1|AccountId|0|0
+INDEXCOLUMN|auth.Account|UQ_AuthAccount_Alias|1|1|Alias|0|0
+INDEXCOLUMN|auth.CredentialAction|PK_AuthCredentialAction|1|1|ActionId|0|0
+INDEXCOLUMN|auth.CredentialAction|UQ_AuthCredentialAction_Digest|1|1|Digest|0|0
+INDEXCOLUMN|auth.CredentialAction|UX_AuthCredentialAction_Open|1|1|AccountId|0|0
+INDEXCOLUMN|auth.Credential|PK_AuthCredential|1|1|AccountId|0|0
+INDEXCOLUMN|auth.OpenIddictApplications|IX_OpenIddictApplications_ClientId|1|1|ClientId|0|0
+INDEXCOLUMN|auth.OpenIddictApplications|PK_OpenIddictApplications|1|1|Id|0|0
+INDEXCOLUMN|auth.OpenIddictAuthorizations|IX_OpenIddictAuthorizations_ApplicationId_Status_Subject_Type|1|1|ApplicationId|0|0
+INDEXCOLUMN|auth.OpenIddictAuthorizations|IX_OpenIddictAuthorizations_ApplicationId_Status_Subject_Type|2|2|Status|0|0
+INDEXCOLUMN|auth.OpenIddictAuthorizations|IX_OpenIddictAuthorizations_ApplicationId_Status_Subject_Type|3|3|Subject|0|0
+INDEXCOLUMN|auth.OpenIddictAuthorizations|IX_OpenIddictAuthorizations_ApplicationId_Status_Subject_Type|4|4|Type|0|0
+INDEXCOLUMN|auth.OpenIddictAuthorizations|PK_OpenIddictAuthorizations|1|1|Id|0|0
+INDEXCOLUMN|auth.OpenIddictScopes|IX_OpenIddictScopes_Name|1|1|Name|0|0
+INDEXCOLUMN|auth.OpenIddictScopes|PK_OpenIddictScopes|1|1|Id|0|0
+INDEXCOLUMN|auth.OpenIddictTokens|IX_OpenIddictTokens_ApplicationId_Status_Subject_Type|1|1|ApplicationId|0|0
+INDEXCOLUMN|auth.OpenIddictTokens|IX_OpenIddictTokens_ApplicationId_Status_Subject_Type|2|2|Status|0|0
+INDEXCOLUMN|auth.OpenIddictTokens|IX_OpenIddictTokens_ApplicationId_Status_Subject_Type|3|3|Subject|0|0
+INDEXCOLUMN|auth.OpenIddictTokens|IX_OpenIddictTokens_ApplicationId_Status_Subject_Type|4|4|Type|0|0
+INDEXCOLUMN|auth.OpenIddictTokens|IX_OpenIddictTokens_AuthorizationId|1|1|AuthorizationId|0|0
+INDEXCOLUMN|auth.OpenIddictTokens|IX_OpenIddictTokens_ReferenceId|1|1|ReferenceId|0|0
+INDEXCOLUMN|auth.OpenIddictTokens|PK_OpenIddictTokens|1|1|Id|0|0
+INDEXCOLUMN|auth.PasskeyCeremony|IX_AuthPasskeyCeremony_Session|1|1|SessionId|0|0
+INDEXCOLUMN|auth.PasskeyCeremony|IX_AuthPasskeyCeremony_Session|2|2|Operation|0|0
+INDEXCOLUMN|auth.PasskeyCeremony|IX_AuthPasskeyCeremony_Session|3|3|Target|0|0
+INDEXCOLUMN|auth.PasskeyCeremony|PK_AuthPasskeyCeremony|1|1|CeremonyId|0|0
+INDEXCOLUMN|auth.PasskeyEnrollment|PK_AuthPasskeyEnrollment|1|1|SessionId|0|0
+INDEXCOLUMN|auth.Passkey|IX_AuthPasskey_Account|1|1|AccountId|0|0
+INDEXCOLUMN|auth.Passkey|IX_AuthPasskey_Account|2|2|WithdrawnUtc|0|0
+INDEXCOLUMN|auth.Passkey|PK_AuthPasskey|1|1|CredentialHash|0|0
+INDEXCOLUMN|auth.SecurityAudit|PK_AuthSecurityAudit|1|1|EventId|0|0
+INDEXCOLUMN|auth.SessionGrant|PK_AuthSessionGrant|1|1|SessionId|0|0
+INDEXCOLUMN|auth.SessionGrant|PK_AuthSessionGrant|2|2|Audience|0|0
+INDEXCOLUMN|auth.SessionGrant|UQ_AuthSessionGrant_Authorization|1|1|AuthorizationId|0|0
+INDEXCOLUMN|auth.Session|IX_AuthSession_Account|1|1|AccountId|0|0
+INDEXCOLUMN|auth.Session|IX_AuthSession_Account|2|2|RevokedUtc|0|0
+INDEXCOLUMN|auth.Session|PK_AuthSession|1|1|SessionId|0|0
+INDEXCOLUMN|directory.EducationHistory|PK_EducationHistory|1|1|IDNumber|0|0
+INDEXCOLUMN|directory.EducationHistory|PK_EducationHistory|2|2|EntryNumber|0|0
+INDEXCOLUMN|directory.EmployeeServicePeriod|IX_EmployeeServicePeriod_Office|1|1|OfficeID|0|0
+INDEXCOLUMN|directory.EmployeeServicePeriod|IX_EmployeeServicePeriod_Office|2|2|EffectiveFrom|0|0
+INDEXCOLUMN|directory.EmployeeServicePeriod|PK_EmployeeServicePeriod|1|1|EmployeeID|0|0
+INDEXCOLUMN|directory.EmployeeServicePeriod|PK_EmployeeServicePeriod|2|2|EffectiveFrom|0|0
+INDEXCOLUMN|directory.EmployeeServicePeriod|UX_EmployeeServicePeriod_Open|1|1|EmployeeID|0|0
+INDEXCOLUMN|directory.Employee|PK_Employee|1|1|EmployeeID|0|0
+INDEXCOLUMN|directory.Employee|UQ_Employee_Person|1|1|PersonID|0|0
+INDEXCOLUMN|directory.FamilyContact|IX_FamilyContact_Person|1|1|FamilyPersonID|0|0
+INDEXCOLUMN|directory.FamilyContact|IX_FamilyContact_Person|2|2|IDNumber|0|0
+INDEXCOLUMN|directory.FamilyContact|PK_FamilyContact|1|1|IDNumber|0|0
+INDEXCOLUMN|directory.FamilyContact|PK_FamilyContact|2|2|FamilyPersonID|0|0
+INDEXCOLUMN|directory.FamilyContact|UX_FamilyContact_Primary|1|1|IDNumber|0|0
+INDEXCOLUMN|directory.FamilyPerson|PK_FamilyPerson|1|1|FamilyPersonID|0|0
+INDEXCOLUMN|directory.Office|PK_Office|1|1|OfficeID|0|0
+INDEXCOLUMN|directory.Office|UQ_Office_Code|1|1|OfficeCode|0|0
+INDEXCOLUMN|directory.Person|IX_Person_Name|1|1|LastName|0|0
+INDEXCOLUMN|directory.Person|IX_Person_Name|2|2|FirstName|0|0
+INDEXCOLUMN|directory.Person|IX_Person_Name|3|3|PersonID|0|0
+INDEXCOLUMN|directory.Person|PK_Person|1|1|PersonID|0|0
+INDEXCOLUMN|directory.Student|PK_Student|1|1|IDNumber|0|0
+INDEXCOLUMN|directory.Student|UQ_Student_Person|1|1|PersonID|0|0
+INDEXCOLUMN|identity.AccountRole|IX_AccountRole_Role|1|1|RoleCode|0|0
+INDEXCOLUMN|identity.AccountRole|IX_AccountRole_Role|2|2|AccountID|0|0
+INDEXCOLUMN|identity.AccountRole|PK_AccountRole|1|1|AccountID|0|0
+INDEXCOLUMN|identity.AccountRole|PK_AccountRole|2|2|RoleCode|0|0
+INDEXCOLUMN|identity.AccountViewDomain|IX_AccountViewDomain_Domain|1|1|DomainCode|0|0
+INDEXCOLUMN|identity.AccountViewDomain|IX_AccountViewDomain_Domain|2|2|AccountID|0|0
+INDEXCOLUMN|identity.AccountViewDomain|PK_AccountViewDomain|1|1|AccountID|0|0
+INDEXCOLUMN|identity.AccountViewDomain|PK_AccountViewDomain|2|2|DomainCode|0|0
+INDEXCOLUMN|identity.DirectoryRole|PK_DirectoryRole|1|1|RoleCode|0|0
+INDEXCOLUMN|identity.DirectoryRole|UQ_DirectoryRole_Name|1|1|DisplayName|0|0
+INDEXCOLUMN|identity.UserAccount|PK_UserAccount|1|1|AccountID|0|0
+INDEXCOLUMN|identity.UserAccount|UQ_UserAccount_Person|1|1|PersonID|0|0
+INDEXCOLUMN|identity.ViewDomain|IX_ViewDomain_Level|1|1|ProgramLevelCode|0|0
+INDEXCOLUMN|identity.ViewDomain|IX_ViewDomain_Level|2|2|DomainCode|0|0
+INDEXCOLUMN|identity.ViewDomain|PK_ViewDomain|1|1|DomainCode|0|0
+INDEXCOLUMN|ops.SchemaMigration|PK_SchemaMigration|1|1|VersionKey|0|0
+INDEXCOLUMN|ops.SeedManifest|PK_SeedManifest|1|1|ManifestKey|0|0
+INDEXCOLUMN|ops.SeedManifest|PK_SeedManifest|2|2|ManifestVersion|0|0
+INDEX|academic.AcademicPeriod|IX_AcademicPeriod_Active|2|0|0|0|0|-
+INDEX|academic.AcademicPeriod|PK_AcademicPeriod|1|1|1|0|0|-
+INDEX|academic.AcademicPeriod|UQ_AcademicPeriod_Alias|2|1|0|1|0|-
+INDEX|academic.AcademicPeriod|UQ_AcademicPeriod_Kind|2|1|0|1|0|-
+INDEX|academic.CalendarAlias|PK_CalendarAlias|1|1|1|0|0|-
+INDEX|academic.CalendarAlias|UX_CalendarAlias_Period|2|1|0|0|0|([PeriodID] IS NOT NULL AND [IsPreferred]=(1))
+INDEX|academic.CalendarAlias|UX_CalendarAlias_Year|2|1|0|0|0|([PeriodID] IS NULL AND [IsPreferred]=(1))
+INDEX|academic.ClassMeeting|PK_ClassMeeting|1|1|1|0|0|-
+INDEX|academic.ClassSection|IX_ClassSection_Code|2|0|0|0|0|-
+INDEX|academic.ClassSection|PK_ClassSection|1|1|1|0|0|-
+INDEX|academic.ClassSection|UQ_ClassSection_Context|2|1|0|1|0|-
+INDEX|academic.Department|PK_Department|1|1|1|0|0|-
+INDEX|academic.Department|UQ_Department_Code|2|1|0|1|0|-
+INDEX|academic.EnrolledSubject|IX_EnrolledSubject_Offering|2|0|0|0|0|-
+INDEX|academic.EnrolledSubject|PK_EnrolledSubject|1|1|1|0|0|-
+INDEX|academic.Enrollment|IX_Enrollment_Context|2|0|0|0|0|-
+INDEX|academic.Enrollment|IX_Enrollment_Section|2|0|0|0|0|([SectionID] IS NOT NULL)
+INDEX|academic.Enrollment|PK_Enrollment|1|1|1|0|0|-
+INDEX|academic.Enrollment|UQ_Enrollment_StudentPeriod|2|1|0|1|0|-
+INDEX|academic.ProgramLevel|PK_ProgramLevel|1|1|1|0|0|-
+INDEX|academic.ProgramStage|PK_ProgramStage|1|1|1|0|0|-
+INDEX|academic.Program|IX_Program_Department|2|0|0|0|0|-
+INDEX|academic.Program|IX_Program_Level|2|0|0|0|0|-
+INDEX|academic.Program|PK_Program|1|1|1|0|0|-
+INDEX|academic.Program|UQ_Program_Code|2|1|0|1|0|-
+INDEX|academic.SchoolYear|PK_SchoolYear|1|1|1|0|0|-
+INDEX|academic.SchoolYear|UQ_SchoolYear_Start|2|1|0|1|0|-
+INDEX|academic.SubjectOffering|IX_SubjectOffering_Section|2|0|0|0|0|-
+INDEX|academic.SubjectOffering|IX_SubjectOffering_Subject|2|0|0|0|0|-
+INDEX|academic.SubjectOffering|PK_SubjectOffering|1|1|1|0|0|-
+INDEX|academic.SubjectOffering|UQ_SubjectOffering_Code|2|1|0|1|0|-
+INDEX|academic.Subject|PK_Subject|1|1|1|0|0|-
+INDEX|academic.Subject|UQ_Subject_Code|2|1|0|1|0|-
+INDEX|auth.Account|PK_AuthAccount|1|1|1|0|0|-
+INDEX|auth.Account|UQ_AuthAccount_Alias|2|1|0|1|0|-
+INDEX|auth.CredentialAction|PK_AuthCredentialAction|1|1|1|0|0|-
+INDEX|auth.CredentialAction|UQ_AuthCredentialAction_Digest|2|1|0|1|0|-
+INDEX|auth.CredentialAction|UX_AuthCredentialAction_Open|2|1|0|0|0|([EndedUtc] IS NULL)
+INDEX|auth.Credential|PK_AuthCredential|1|1|1|0|0|-
+INDEX|auth.OpenIddictApplications|IX_OpenIddictApplications_ClientId|2|1|0|0|0|([ClientId] IS NOT NULL)
+INDEX|auth.OpenIddictApplications|PK_OpenIddictApplications|1|1|1|0|0|-
+INDEX|auth.OpenIddictAuthorizations|IX_OpenIddictAuthorizations_ApplicationId_Status_Subject_Type|2|0|0|0|0|-
+INDEX|auth.OpenIddictAuthorizations|PK_OpenIddictAuthorizations|1|1|1|0|0|-
+INDEX|auth.OpenIddictScopes|IX_OpenIddictScopes_Name|2|1|0|0|0|([Name] IS NOT NULL)
+INDEX|auth.OpenIddictScopes|PK_OpenIddictScopes|1|1|1|0|0|-
+INDEX|auth.OpenIddictTokens|IX_OpenIddictTokens_ApplicationId_Status_Subject_Type|2|0|0|0|0|-
+INDEX|auth.OpenIddictTokens|IX_OpenIddictTokens_AuthorizationId|2|0|0|0|0|-
+INDEX|auth.OpenIddictTokens|IX_OpenIddictTokens_ReferenceId|2|1|0|0|0|([ReferenceId] IS NOT NULL)
+INDEX|auth.OpenIddictTokens|PK_OpenIddictTokens|1|1|1|0|0|-
+INDEX|auth.PasskeyCeremony|IX_AuthPasskeyCeremony_Session|2|0|0|0|0|-
+INDEX|auth.PasskeyCeremony|PK_AuthPasskeyCeremony|1|1|1|0|0|-
+INDEX|auth.PasskeyEnrollment|PK_AuthPasskeyEnrollment|1|1|1|0|0|-
+INDEX|auth.Passkey|IX_AuthPasskey_Account|2|0|0|0|0|-
+INDEX|auth.Passkey|PK_AuthPasskey|1|1|1|0|0|-
+INDEX|auth.SecurityAudit|PK_AuthSecurityAudit|1|1|1|0|0|-
+INDEX|auth.SessionGrant|PK_AuthSessionGrant|1|1|1|0|0|-
+INDEX|auth.SessionGrant|UQ_AuthSessionGrant_Authorization|2|1|0|1|0|-
+INDEX|auth.Session|IX_AuthSession_Account|2|0|0|0|0|-
+INDEX|auth.Session|PK_AuthSession|1|1|1|0|0|-
+INDEX|directory.EducationHistory|PK_EducationHistory|1|1|1|0|0|-
+INDEX|directory.EmployeeServicePeriod|IX_EmployeeServicePeriod_Office|2|0|0|0|0|-
+INDEX|directory.EmployeeServicePeriod|PK_EmployeeServicePeriod|1|1|1|0|0|-
+INDEX|directory.EmployeeServicePeriod|UX_EmployeeServicePeriod_Open|2|1|0|0|0|([EffectiveTo] IS NULL)
+INDEX|directory.Employee|PK_Employee|1|1|1|0|0|-
+INDEX|directory.Employee|UQ_Employee_Person|2|1|0|1|0|-
+INDEX|directory.FamilyContact|IX_FamilyContact_Person|2|0|0|0|0|-
+INDEX|directory.FamilyContact|PK_FamilyContact|1|1|1|0|0|-
+INDEX|directory.FamilyContact|UX_FamilyContact_Primary|2|1|0|0|0|([IsPrimaryGuardian]=(1))
+INDEX|directory.FamilyPerson|PK_FamilyPerson|1|1|1|0|0|-
+INDEX|directory.Office|PK_Office|1|1|1|0|0|-
+INDEX|directory.Office|UQ_Office_Code|2|1|0|1|0|-
+INDEX|directory.Person|IX_Person_Name|2|0|0|0|0|-
+INDEX|directory.Person|PK_Person|1|1|1|0|0|-
+INDEX|directory.Student|PK_Student|1|1|1|0|0|-
+INDEX|directory.Student|UQ_Student_Person|2|1|0|1|0|-
+INDEX|identity.AccountRole|IX_AccountRole_Role|2|0|0|0|0|-
+INDEX|identity.AccountRole|PK_AccountRole|1|1|1|0|0|-
+INDEX|identity.AccountViewDomain|IX_AccountViewDomain_Domain|2|0|0|0|0|-
+INDEX|identity.AccountViewDomain|PK_AccountViewDomain|1|1|1|0|0|-
+INDEX|identity.DirectoryRole|PK_DirectoryRole|1|1|1|0|0|-
+INDEX|identity.DirectoryRole|UQ_DirectoryRole_Name|2|1|0|1|0|-
+INDEX|identity.UserAccount|PK_UserAccount|1|1|1|0|0|-
+INDEX|identity.UserAccount|UQ_UserAccount_Person|2|1|0|1|0|-
+INDEX|identity.ViewDomain|IX_ViewDomain_Level|2|0|0|0|0|-
+INDEX|identity.ViewDomain|PK_ViewDomain|1|1|1|0|0|-
+INDEX|ops.SchemaMigration|PK_SchemaMigration|1|1|1|0|0|-
+INDEX|ops.SeedManifest|PK_SeedManifest|1|1|1|0|0|-
+MODULE|academic.TR_AcademicPeriod_Integrity|64DF332D742826D2C2FB11161BF5D8A3A36146163CB329E6E8F824C58F281D82|1|1|0
+MODULE|academic.TR_ClassMeeting_Integrity|2CAE468D33CE09840BC6AC108683BBA119C5639385717581F740C14F9FF10EBB|1|1|0
+MODULE|academic.TR_ClassSection_Integrity|484D5BE9A93A7919532E5ACE072A609047FE52C077A0D437BC8E7C790F48CB9F|1|1|0
+MODULE|academic.TR_EnrolledSubject_Integrity|F400886C703BC613A438AA63939D895C30D4BB9E3E3A1A084C50140D22886FD8|1|1|0
+MODULE|academic.TR_Enrollment_Integrity|C2D4AAD240F3FA4403CFBC8304F477882896368E747523081E1EC7043A866E36|1|1|0
+MODULE|academic.TR_ProgramStage_Integrity|619FD8DAF69825F82CC27A310C28F304DE914C11E03BF9A9670EFE05419A1A53|1|1|0
+MODULE|academic.TR_Program_Integrity|A5ACC54D0CD23947D6E2592F619ECEF22E43D56F60CDDF4104ED2A2DE8CB3C7F|1|1|0
+MODULE|academic.TR_SchoolYear_Integrity|FB24F7E82BD6EAF0D766F4E233EC245F0F5368CC98F82AABCE1E5B2BDA125627|1|1|0
+MODULE|academic.TR_SubjectOffering_Integrity|7D80910049A6FA9321CB295CFB372A85096225753042C1A65E7A67F0D0868715|1|1|0
+MODULE|auth.TR_AccountBinding|2F899716000B67BE3B58031468D9C81E868D39BCDB0707C3AD489A87CC23E34A|1|1|0
+MODULE|directory.TR_EmployeeServicePeriod_Integrity|27F407712BDBDA097D56697EBBE69979682F561C75DA17B32C362CD08C6248E8|1|1|0
+MODULE|directory.TR_Employee_Integrity|B4A33890BD5EC9849D60DB6CD031D41C84E697B1B8F8664D0E685BC7F21FB94F|1|1|0
+MODULE|directory.TR_FamilyPerson_Integrity|0D69E5D1DABABB0F17AB6CC77122306DD14520A8ED841CBA1B237B0495C61433|1|1|0
+MODULE|directory.TR_Student_Integrity|8B8DC90F0E2C086C1F9E34067703CA54E637E39FA1BBFEDDE2B368F72516C782|1|1|0
+MODULE|identity.TR_AccountRole_Integrity|6D5FA8EC00700905D61BD1A4625D4271164521EB8D99953805FF297432CE9263|1|1|0
+MODULE|identity.TR_UserAccount_Integrity|0CC7AE090EF70B9C04EA0C9D867FE7E4B7A42320DCFF7ADEEA46688A4B470865|1|1|0
+MODULE|ops.GetFixtureDigest|98E08AE39431D8CB7B2213EB776CEAA72E4DEF8896DDE50A1F29714CA23CB8D2|1|1|-
+MODULE|ops.ValidateIntegrity|745A248CF1CB63E4952949B4AF2B6456D1147E916D6DFB95E9869405B6CC4CDB|1|1|-
+OBJECT|academic.AcademicPeriod|U |-
+OBJECT|academic.CK_AcademicPeriod_Dates|C |academic.AcademicPeriod
+OBJECT|academic.CK_AcademicPeriod_Kind|C |academic.AcademicPeriod
+OBJECT|academic.CK_ClassMeeting_Day|C |academic.ClassMeeting
+OBJECT|academic.CK_ClassMeeting_Times|C |academic.ClassMeeting
+OBJECT|academic.CK_Enrollment_Status|C |academic.Enrollment
+OBJECT|academic.CK_ProgramLevel_Code|C |academic.ProgramLevel
+OBJECT|academic.CK_ProgramStage_Grade|C |academic.ProgramStage
+OBJECT|academic.CK_SchoolYear_Dates|C |academic.SchoolYear
+OBJECT|academic.CK_SubjectOffering_Units|C |academic.SubjectOffering
+OBJECT|academic.CK_Subject_Units|C |academic.Subject
+OBJECT|academic.CalendarAlias|U |-
+OBJECT|academic.ClassMeeting|U |-
+OBJECT|academic.ClassSection|U |-
+OBJECT|academic.Department|U |-
+OBJECT|academic.EnrolledSubject|U |-
+OBJECT|academic.Enrollment|U |-
+OBJECT|academic.FK_AcademicPeriod_Level|F |academic.AcademicPeriod
+OBJECT|academic.FK_AcademicPeriod_Year|F |academic.AcademicPeriod
+OBJECT|academic.FK_CalendarAlias_Level|F |academic.CalendarAlias
+OBJECT|academic.FK_CalendarAlias_Period|F |academic.CalendarAlias
+OBJECT|academic.FK_CalendarAlias_Year|F |academic.CalendarAlias
+OBJECT|academic.FK_ClassMeeting_Offering|F |academic.ClassMeeting
+OBJECT|academic.FK_ClassSection_Period|F |academic.ClassSection
+OBJECT|academic.FK_ClassSection_Stage|F |academic.ClassSection
+OBJECT|academic.FK_EnrolledSubject_Enrollment|F |academic.EnrolledSubject
+OBJECT|academic.FK_EnrolledSubject_Offering|F |academic.EnrolledSubject
+OBJECT|academic.FK_Enrollment_Period|F |academic.Enrollment
+OBJECT|academic.FK_Enrollment_Section|F |academic.Enrollment
+OBJECT|academic.FK_Enrollment_Stage|F |academic.Enrollment
+OBJECT|academic.FK_Enrollment_Student|F |academic.Enrollment
+OBJECT|academic.FK_ProgramStage_Program|F |academic.ProgramStage
+OBJECT|academic.FK_Program_Department|F |academic.Program
+OBJECT|academic.FK_Program_Level|F |academic.Program
+OBJECT|academic.FK_SubjectOffering_Period|F |academic.SubjectOffering
+OBJECT|academic.FK_SubjectOffering_Section|F |academic.SubjectOffering
+OBJECT|academic.FK_SubjectOffering_Subject|F |academic.SubjectOffering
+OBJECT|academic.PK_AcademicPeriod|PK|academic.AcademicPeriod
+OBJECT|academic.PK_CalendarAlias|PK|academic.CalendarAlias
+OBJECT|academic.PK_ClassMeeting|PK|academic.ClassMeeting
+OBJECT|academic.PK_ClassSection|PK|academic.ClassSection
+OBJECT|academic.PK_Department|PK|academic.Department
+OBJECT|academic.PK_EnrolledSubject|PK|academic.EnrolledSubject
+OBJECT|academic.PK_Enrollment|PK|academic.Enrollment
+OBJECT|academic.PK_ProgramLevel|PK|academic.ProgramLevel
+OBJECT|academic.PK_ProgramStage|PK|academic.ProgramStage
+OBJECT|academic.PK_Program|PK|academic.Program
+OBJECT|academic.PK_SchoolYear|PK|academic.SchoolYear
+OBJECT|academic.PK_SubjectOffering|PK|academic.SubjectOffering
+OBJECT|academic.PK_Subject|PK|academic.Subject
+OBJECT|academic.ProgramLevel|U |-
+OBJECT|academic.ProgramStage|U |-
+OBJECT|academic.Program|U |-
+OBJECT|academic.SchoolYear|U |-
+OBJECT|academic.SubjectOffering|U |-
+OBJECT|academic.Subject|U |-
+OBJECT|academic.TR_AcademicPeriod_Integrity|TR|academic.AcademicPeriod
+OBJECT|academic.TR_ClassMeeting_Integrity|TR|academic.ClassMeeting
+OBJECT|academic.TR_ClassSection_Integrity|TR|academic.ClassSection
+OBJECT|academic.TR_EnrolledSubject_Integrity|TR|academic.EnrolledSubject
+OBJECT|academic.TR_Enrollment_Integrity|TR|academic.Enrollment
+OBJECT|academic.TR_ProgramStage_Integrity|TR|academic.ProgramStage
+OBJECT|academic.TR_Program_Integrity|TR|academic.Program
+OBJECT|academic.TR_SchoolYear_Integrity|TR|academic.SchoolYear
+OBJECT|academic.TR_SubjectOffering_Integrity|TR|academic.SubjectOffering
+OBJECT|academic.UQ_AcademicPeriod_Alias|UQ|academic.AcademicPeriod
+OBJECT|academic.UQ_AcademicPeriod_Kind|UQ|academic.AcademicPeriod
+OBJECT|academic.UQ_ClassSection_Context|UQ|academic.ClassSection
+OBJECT|academic.UQ_Department_Code|UQ|academic.Department
+OBJECT|academic.UQ_Enrollment_StudentPeriod|UQ|academic.Enrollment
+OBJECT|academic.UQ_Program_Code|UQ|academic.Program
+OBJECT|academic.UQ_SchoolYear_Start|UQ|academic.SchoolYear
+OBJECT|academic.UQ_SubjectOffering_Code|UQ|academic.SubjectOffering
+OBJECT|academic.UQ_Subject_Code|UQ|academic.Subject
+OBJECT|auth.Account|U |-
+OBJECT|auth.CK_AuthAccount_Alias|C |auth.Account
+OBJECT|auth.CK_AuthAccount_State|C |auth.Account
+OBJECT|auth.CK_AuthCredentialAction_Purpose|C |auth.CredentialAction
+OBJECT|auth.CK_AuthPasskeyCeremony_State|C |auth.PasskeyCeremony
+OBJECT|auth.CK_AuthPasskey_Data|C |auth.Passkey
+OBJECT|auth.CK_AuthPasskey_Id|C |auth.Passkey
+OBJECT|auth.CK_AuthPasskey_Withdrawal|C |auth.Passkey
+OBJECT|auth.CK_AuthSessionGrant_Audience|C |auth.SessionGrant
+OBJECT|auth.CK_AuthSession_Times|C |auth.Session
+OBJECT|auth.CredentialAction|U |-
+OBJECT|auth.Credential|U |-
+OBJECT|auth.DF_AuthAccount_Generation|D |auth.Account
+OBJECT|auth.DF_AuthAccount_State|D |auth.Account
+OBJECT|auth.DF_AuthSessionGrant_Issued|D |auth.SessionGrant
+OBJECT|auth.FK_AuthAccount_Employee|F |auth.Account
+OBJECT|auth.FK_AuthAccount_Erp|F |auth.Account
+OBJECT|auth.FK_AuthAccount_Student|F |auth.Account
+OBJECT|auth.FK_AuthCredentialAction_Account|F |auth.CredentialAction
+OBJECT|auth.FK_AuthCredential_Account|F |auth.Credential
+OBJECT|auth.FK_AuthPasskeyCeremony_Account|F |auth.PasskeyCeremony
+OBJECT|auth.FK_AuthPasskeyCeremony_Credential|F |auth.PasskeyCeremony
+OBJECT|auth.FK_AuthPasskeyCeremony_Session|F |auth.PasskeyCeremony
+OBJECT|auth.FK_AuthPasskeyEnrollment_Session|F |auth.PasskeyEnrollment
+OBJECT|auth.FK_AuthPasskey_Account|F |auth.Passkey
+OBJECT|auth.FK_AuthSessionGrant_Authorization|F |auth.SessionGrant
+OBJECT|auth.FK_AuthSessionGrant_Session|F |auth.SessionGrant
+OBJECT|auth.FK_AuthSession_Account|F |auth.Session
+OBJECT|auth.FK_OpenIddictAuthorizations_OpenIddictApplications_ApplicationId|F |auth.OpenIddictAuthorizations
+OBJECT|auth.FK_OpenIddictTokens_OpenIddictApplications_ApplicationId|F |auth.OpenIddictTokens
+OBJECT|auth.FK_OpenIddictTokens_OpenIddictAuthorizations_AuthorizationId|F |auth.OpenIddictTokens
+OBJECT|auth.OpenIddictApplications|U |-
+OBJECT|auth.OpenIddictAuthorizations|U |-
+OBJECT|auth.OpenIddictScopes|U |-
+OBJECT|auth.OpenIddictTokens|U |-
+OBJECT|auth.PK_AuthAccount|PK|auth.Account
+OBJECT|auth.PK_AuthCredentialAction|PK|auth.CredentialAction
+OBJECT|auth.PK_AuthCredential|PK|auth.Credential
+OBJECT|auth.PK_AuthPasskeyCeremony|PK|auth.PasskeyCeremony
+OBJECT|auth.PK_AuthPasskeyEnrollment|PK|auth.PasskeyEnrollment
+OBJECT|auth.PK_AuthPasskey|PK|auth.Passkey
+OBJECT|auth.PK_AuthSecurityAudit|PK|auth.SecurityAudit
+OBJECT|auth.PK_AuthSessionGrant|PK|auth.SessionGrant
+OBJECT|auth.PK_AuthSession|PK|auth.Session
+OBJECT|auth.PK_OpenIddictApplications|PK|auth.OpenIddictApplications
+OBJECT|auth.PK_OpenIddictAuthorizations|PK|auth.OpenIddictAuthorizations
+OBJECT|auth.PK_OpenIddictScopes|PK|auth.OpenIddictScopes
+OBJECT|auth.PK_OpenIddictTokens|PK|auth.OpenIddictTokens
+OBJECT|auth.PasskeyCeremony|U |-
+OBJECT|auth.PasskeyEnrollment|U |-
+OBJECT|auth.Passkey|U |-
+OBJECT|auth.SecurityAudit|U |-
+OBJECT|auth.SessionGrant|U |-
+OBJECT|auth.Session|U |-
+OBJECT|auth.TR_AccountBinding|TR|auth.Account
+OBJECT|auth.UQ_AuthAccount_Alias|UQ|auth.Account
+OBJECT|auth.UQ_AuthCredentialAction_Digest|UQ|auth.CredentialAction
+OBJECT|auth.UQ_AuthSessionGrant_Authorization|UQ|auth.SessionGrant
+OBJECT|directory.CK_EducationHistory_Entry|C |directory.EducationHistory
+OBJECT|directory.CK_EducationHistory_Year|C |directory.EducationHistory
+OBJECT|directory.CK_EmployeeServicePeriod_Dates|C |directory.EmployeeServicePeriod
+OBJECT|directory.CK_EmployeeServicePeriod_Status|C |directory.EmployeeServicePeriod
+OBJECT|directory.CK_Employee_ID|C |directory.Employee
+OBJECT|directory.CK_FamilyContact_Relationship|C |directory.FamilyContact
+OBJECT|directory.CK_FamilyPerson_ID|C |directory.FamilyPerson
+OBJECT|directory.CK_FamilyPerson_Name|C |directory.FamilyPerson
+OBJECT|directory.CK_Person_Name|C |directory.Person
+OBJECT|directory.CK_Student_ID|C |directory.Student
+OBJECT|directory.EducationHistory|U |-
+OBJECT|directory.EmployeeServicePeriod|U |-
+OBJECT|directory.Employee|U |-
+OBJECT|directory.FK_EducationHistory_Student|F |directory.EducationHistory
+OBJECT|directory.FK_EmployeeServicePeriod_Employee|F |directory.EmployeeServicePeriod
+OBJECT|directory.FK_EmployeeServicePeriod_Office|F |directory.EmployeeServicePeriod
+OBJECT|directory.FK_Employee_Person|F |directory.Employee
+OBJECT|directory.FK_FamilyContact_FamilyPerson|F |directory.FamilyContact
+OBJECT|directory.FK_FamilyContact_Student|F |directory.FamilyContact
+OBJECT|directory.FK_Student_Person|F |directory.Student
+OBJECT|directory.FamilyContact|U |-
+OBJECT|directory.FamilyPerson|U |-
+OBJECT|directory.Office|U |-
+OBJECT|directory.PK_EducationHistory|PK|directory.EducationHistory
+OBJECT|directory.PK_EmployeeServicePeriod|PK|directory.EmployeeServicePeriod
+OBJECT|directory.PK_Employee|PK|directory.Employee
+OBJECT|directory.PK_FamilyContact|PK|directory.FamilyContact
+OBJECT|directory.PK_FamilyPerson|PK|directory.FamilyPerson
+OBJECT|directory.PK_Office|PK|directory.Office
+OBJECT|directory.PK_Person|PK|directory.Person
+OBJECT|directory.PK_Student|PK|directory.Student
+OBJECT|directory.Person|U |-
+OBJECT|directory.Student|U |-
+OBJECT|directory.TR_EmployeeServicePeriod_Integrity|TR|directory.EmployeeServicePeriod
+OBJECT|directory.TR_Employee_Integrity|TR|directory.Employee
+OBJECT|directory.TR_FamilyPerson_Integrity|TR|directory.FamilyPerson
+OBJECT|directory.TR_Student_Integrity|TR|directory.Student
+OBJECT|directory.UQ_Employee_Person|UQ|directory.Employee
+OBJECT|directory.UQ_Office_Code|UQ|directory.Office
+OBJECT|directory.UQ_Student_Person|UQ|directory.Student
+OBJECT|identity.AccountRole|U |-
+OBJECT|identity.AccountViewDomain|U |-
+OBJECT|identity.CK_DirectoryRole_Code|C |identity.DirectoryRole
+OBJECT|identity.CK_UserAccount_Status|C |identity.UserAccount
+OBJECT|identity.DF_UserAccount_Status|D |identity.UserAccount
+OBJECT|identity.DirectoryRole|U |-
+OBJECT|identity.FK_AccountRole_Account|F |identity.AccountRole
+OBJECT|identity.FK_AccountRole_Role|F |identity.AccountRole
+OBJECT|identity.FK_AccountViewDomain_Account|F |identity.AccountViewDomain
+OBJECT|identity.FK_AccountViewDomain_Domain|F |identity.AccountViewDomain
+OBJECT|identity.FK_UserAccount_Person|F |identity.UserAccount
+OBJECT|identity.FK_ViewDomain_Level|F |identity.ViewDomain
+OBJECT|identity.PK_AccountRole|PK|identity.AccountRole
+OBJECT|identity.PK_AccountViewDomain|PK|identity.AccountViewDomain
+OBJECT|identity.PK_DirectoryRole|PK|identity.DirectoryRole
+OBJECT|identity.PK_UserAccount|PK|identity.UserAccount
+OBJECT|identity.PK_ViewDomain|PK|identity.ViewDomain
+OBJECT|identity.TR_AccountRole_Integrity|TR|identity.AccountRole
+OBJECT|identity.TR_UserAccount_Integrity|TR|identity.UserAccount
+OBJECT|identity.UQ_DirectoryRole_Name|UQ|identity.DirectoryRole
+OBJECT|identity.UQ_UserAccount_Person|UQ|identity.UserAccount
+OBJECT|identity.UserAccount|U |-
+OBJECT|identity.ViewDomain|U |-
+OBJECT|ops.CK_SeedManifest_Version|C |ops.SeedManifest
+OBJECT|ops.GetFixtureDigest|P |-
+OBJECT|ops.PK_SchemaMigration|PK|ops.SchemaMigration
+OBJECT|ops.PK_SeedManifest|PK|ops.SeedManifest
+OBJECT|ops.SchemaMigration|U |-
+OBJECT|ops.SeedManifest|U |-
+OBJECT|ops.ValidateIntegrity|P |-
+SCHEMA|academic|dbo
+SCHEMA|auth|dbo
+SCHEMA|directory|dbo
+SCHEMA|identity|dbo
+SCHEMA|ops|dbo

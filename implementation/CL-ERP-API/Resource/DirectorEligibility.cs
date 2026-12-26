@@ -13,7 +13,7 @@ internal static class DirectorEligibility
         string Office,string Status,DateTime EffectiveFrom,DateTime? EffectiveTo,bool OfficeActive);
 
     internal static async Task<IResult> Read(Request request, ResourceIdentity identity, ErpDatabase database,
-        SyntheticFixture fixture, CancellationToken ct)
+        SyntheticFixture fixture, CancellationToken ct, bool useBridgeCalendar = false)
     {
         var actor=await identity.Authenticate(request.ActorAccessToken,AuthorityHost.CounselingAudience);
         if (actor is null) return Results.Unauthorized();
@@ -21,7 +21,7 @@ internal static class DirectorEligibility
         if (actor.Student || (clinical ? !Roster.Contains(actor.Id,StringComparer.Ordinal) : actor.Id!="EMP0307"))
             return Results.StatusCode(403);
         if (request.CorrelationId==Guid.Empty || request.Department is null || !Departments.Contains(request.Department,StringComparer.Ordinal) ||
-            request.Year!=fixture.PilotYear || request.Program is { Length:>10 or 0 } ||
+            request.Year!=(useBridgeCalendar ? (fixture.AsOf.Month >= 8 ? fixture.AsOf.Year : fixture.AsOf.Year - 1) : fixture.PilotYear) || request.Program is { Length:>10 or 0 } ||
             request.EmployeeId is not null && !ResourceGate.ValidId(request.EmployeeId) ||
             request.Grade is <1 or >12 ||
             request.Capability is not ("director_roster" or "director_eligibility_write" or "director_assignments" or

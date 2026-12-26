@@ -13,7 +13,7 @@ namespace CounselLink.Erp.Portal;
 
 internal sealed class PortalRoute;
 
-internal static class PortalEndpoints
+internal static partial class PortalEndpoints
 {
     internal const string Scheme="phase5e-portal";
     private const string PendingCookie="__Host-CLPortalPending";

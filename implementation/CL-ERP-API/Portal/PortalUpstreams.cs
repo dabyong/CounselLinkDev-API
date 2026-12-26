@@ -75,6 +75,9 @@ internal sealed class PortalUpstreams : IDisposable
         }
     }) { BaseAddress=origin,Timeout=TimeSpan.FromSeconds(6),MaxResponseContentBufferSize=1024*1024 };
 
+    internal Task<HttpResponseMessage> SendConfirmation(HttpRequestMessage request, CancellationToken ct) =>
+        erp.SendAsync(request, ct);
+
     internal const string CallbackPath = "guidance/auth/callback";
     internal static string ClientId(bool erp) => erp ? AuthorityHost.ErpClient : AuthorityHost.CounselingClient;
     internal string RedirectUri => new Uri(settings.Issuer,CallbackPath).AbsoluteUri;

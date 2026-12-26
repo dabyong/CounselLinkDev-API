@@ -26,6 +26,7 @@ internal sealed partial class DirectorManagement
 
     private async Task AuthorizeConfirmed(ManagementStore store,VerifiedRequest request,int year,string department,CancellationToken ct)
     {
+        store.Schoolwide=store.IsDirectorRevision;
         foreach (var capability in new[] { ConfirmedWorkRead,ConfirmedTransfers.Capability })
         {
             await store.Grants(request.Actor.Account,capability,year,[department]);

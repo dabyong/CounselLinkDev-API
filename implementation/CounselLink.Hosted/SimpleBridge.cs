@@ -34,14 +34,18 @@ internal sealed class SimpleBridge(IServiceScopeFactory scopes) : ILocalAuthorit
     }
 
     public async Task<DirectorFact?> DirectorFacts(string token, string? employee, string department, int year,
-        string? program, int? grade, string capability, CancellationToken ct)
+        string? program, int? grade, string capability, CancellationToken ct) =>
+        await DirectorFactsForCalendar(token, employee, department, year, program, grade, capability, ct);
+
+    internal async Task<DirectorFact?> DirectorFactsForCalendar(string token, string? employee, string department, int year,
+        string? program, int? grade, string capability, CancellationToken ct, bool useBridgeCalendar = false)
     {
         var correlation = Guid.NewGuid();
         await using var scope = scopes.CreateAsyncScope();
         var services = scope.ServiceProvider;
         var result = await DirectorEligibility.Read(new(token, employee, department, year, program, grade, capability, correlation),
             services.GetRequiredService<ResourceIdentity>(), services.GetRequiredService<ErpDatabase>(),
-            services.GetRequiredService<SyntheticFixture>(), ct);
+            services.GetRequiredService<SyntheticFixture>(), ct, useBridgeCalendar);
         var value = Unwrap<DirectorFact>(result);
         return value is not null && value.CorrelationId == correlation && value.EmployeeId == employee ? value : null;
     }

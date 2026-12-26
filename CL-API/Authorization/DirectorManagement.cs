@@ -99,7 +99,9 @@ internal sealed partial class DirectorManagement(IDbConnectionFactory connection
             await using var connection=(DbConnection)connections.CreateConnection();
             await connection.OpenAsync(ct);
             await using var tx=await connection.BeginTransactionAsync(isolation,ct);
-            var store=new ManagementStore(connection,tx,ct,calendar);
+            var store=new ManagementStore(connection,tx,ct,calendar) {
+                IsDirectorRevision=RestrictedRuntime.DirectorRevision(http.RequestServices.GetRequiredService<IConfiguration>())
+            };
             await store.Execute("""
                 SET ANSI_NULLS ON; SET ANSI_PADDING ON; SET ANSI_WARNINGS ON; SET ARITHABORT ON;
                 SET CONCAT_NULL_YIELDS_NULL ON; SET QUOTED_IDENTIFIER ON; SET NUMERIC_ROUNDABORT OFF;
@@ -277,6 +279,7 @@ internal sealed partial class DirectorManagement(IDbConnectionFactory connection
         if (!ManagementStore.Departments.Contains(department)) return Results.BadRequest();
         return await Within(http,false,async (store,request,ct) =>
         {
+            store.Schoolwide=store.IsDirectorRevision;
             const string capability="director_assignments";
             await store.Grants(request.Actor.Account,capability,year,[department]);
             if (await authority.DirectorFacts(request.Token,null,department,year,null,null,capability,ct) is null)

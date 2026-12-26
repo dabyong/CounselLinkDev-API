@@ -31,22 +31,26 @@ internal static class PortalContext
             if (service is null) return Results.StatusCode(503);
             if (!CounselingScope.Active(service)) return Results.StatusCode(403);
             var year=CounselingScope.AcademicYear(service.AsOf);
-            var management=await scope.GrantedDepartments(actor.Account,"portal_director",year,ct);
+            Task<string[]> DepartmentsForPortal(string capability,int schoolYear,CancellationToken token) =>
+                CounselLink.Hosting.RestrictedRuntime.DirectorRevision(http.RequestServices.GetRequiredService<IConfiguration>())
+                    ? scope.DirectorDepartments(actor.Account,capability,schoolYear,token)
+                    : scope.GrantedDepartments(actor.Account,capability,schoolYear,token);
+            var management=await DepartmentsForPortal("portal_director",year,ct);
             if (management.Length>0)
             {
                 mode="director";
                 managementDepartments=ManagementStore.Departments.Intersect(management,StringComparer.Ordinal).ToArray();
                 var controls=new List<string>();
                 foreach (var (grant,label) in new[] { ("director_roster","roster.read"),("director_assignments","assignments.read"),("director_aggregate","reports.aggregate") })
-                    if ((await scope.GrantedDepartments(actor.Account,grant,year,ct)).Intersect(management,StringComparer.Ordinal).Any())
+                    if ((await DepartmentsForPortal(grant,year,ct)).Intersect(management,StringComparer.Ordinal).Any())
                         controls.Add(label);
                 capabilities=controls.ToArray();
                 // Advisory projection only. The direct command still performs its own live, locked authorization.
                 // Preserve the current fictional Director restriction; never derive permission from the UI.
                 if (directTransfers && actor.Id=="EMP0307")
                 {
-                    var read=await scope.GrantedDepartments(actor.Account,"director_confirmed_work_read",year,ct);
-                    var write=await scope.GrantedDepartments(actor.Account,ConfirmedTransfers.Capability,year,ct);
+                    var read=await DepartmentsForPortal("director_confirmed_work_read",year,ct);
+                    var write=await DepartmentsForPortal(ConfirmedTransfers.Capability,year,ct);
                     var eligible=new List<string>();
                     foreach (var department in ManagementStore.Departments.Intersect(management,StringComparer.Ordinal)
                         .Intersect(read,StringComparer.Ordinal).Intersect(write,StringComparer.Ordinal))

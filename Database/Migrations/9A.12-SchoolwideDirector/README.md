@@ -1,0 +1,7 @@
+# Schoolwide Director authorization in the isolated SQL Express candidate
+
+This local migration follows receipt 016. The signed scope function binds the existing fictional Director account to its employee, requires a current designation and exactly one active Guidance service period, and projects the nine approved capabilities in the current academic year for BES, SABH, SACE, SECAP and SHAS. The legacy permission tables remain untouched. Explicit revocation is recorded by DirectorDesignation.RevokedUtc. Runtime users have no designation write access.
+
+Only the Phase29G disposable catalog is supported. The Apply.sql body is pinned by SHA-256 over UTF-8 bytes before the receipt insert. Preserve line endings. Run.ps1 requires the disposable marker, verifies the predecessor, checks seven exact before-images, and owns the transaction. Do not execute Apply.sql directly. Use Invoke-LocalScope Rollback on a pristine predecessor to exercise negative.sql in the same transaction. Invoke-LocalScope Commit performs a copy-only backup and RESTORE VERIFYONLY before cutover. Never replay against an installed catalog.
+
+Keep source, application and database versions paired. For rollback, stop the candidate, preserve the post-change catalog and history, and verify the pre-017 backup in separate staging. Reconcile any newer records before a separately authorized catalog switch with the matching pre-017 binary. Never overwrite a catalog to undo a test. No production deployment is supported.

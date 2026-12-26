@@ -82,6 +82,7 @@ internal sealed partial class DirectorManagement
         var enabled=ConfirmedTransfers.Enabled(http.RequestServices.GetRequiredService<IConfiguration>());
         return Within(http,false,async (store,request,ct) =>
         {
+            store.Schoolwide=true;
             await store.Grants(request.Actor.Account,ConfirmedWorkRead,year,[department]);
             if (await authority.DirectorFacts(request.Token,null,department,year,null,null,ConfirmedWorkRead,ct) is null)
                 return Results.NotFound();

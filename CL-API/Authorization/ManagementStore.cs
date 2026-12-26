@@ -70,7 +70,14 @@ internal sealed partial class ManagementStore(IDbConnection db,IDbTransaction tx
     internal async Task<bool> HasGrant(Guid account,string capability,int year,string department) =>
         (await GrantDepartments(account,capability,year)).Contains(department,StringComparer.Ordinal);
 
+    // Opt in only on approved Director endpoints. Legacy commands retain their own checks.
+    internal bool IsDirectorRevision { get; init; }
+    internal bool Schoolwide { get; set; }
     private Task<IEnumerable<string>> GrantDepartments(Guid account,string capability,int year) =>
+        Schoolwide ? Many<string>("""
+            SELECT DepartmentCode FROM clauth.DirectorScope(@account)
+            WHERE Capability=@capability AND SchoolYearStart=@year;
+            """,new { account,capability,year }) :
         Many<string>("""
             SELECT g.DepartmentCode FROM clauth.PermissionGrant g WITH(HOLDLOCK)
               JOIN clauth.DirectorGrantExpiry e WITH(HOLDLOCK) ON e.GrantId=g.GrantId

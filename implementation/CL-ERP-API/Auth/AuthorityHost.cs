@@ -95,6 +95,8 @@ internal static class AuthorityHost
         if (portal) app.Use(PortalEndpoints.Boundary);
         app.MapControllers();
         Map(app, portal);
+        if (portal && app.Configuration["DirectorIntegration:Enabled"] == "true")
+            new DirectorBridgeReceiver(app.Configuration).Map(app);
         Console.WriteLine("Phase 5C issuer and ERP resource guard passed with Microsoft.NETCore.App and Microsoft.AspNetCore.App 10.0.15.");
         await app.RunAsync();
     }

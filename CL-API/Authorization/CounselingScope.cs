@@ -59,6 +59,15 @@ internal sealed class CounselingScope(IDbConnectionFactory connections)
             """, new { Account = account, Capability = capability, Year = year, Department = department }, cancellationToken: ct)) == 1;
     }
 
+    internal async Task<string[]> DirectorDepartments(Guid account,string capability,int year,CancellationToken ct)
+    {
+        using var db=connections.CreateConnection();
+        return (await db.QueryAsync<string>(new CommandDefinition("""
+            SELECT DepartmentCode FROM clauth.DirectorScope(@account)
+            WHERE Capability=@capability AND SchoolYearStart=@year;
+            """,new { account,capability,year },cancellationToken:ct))).ToArray();
+    }
+
     internal async Task<string[]> GrantedDepartments(Guid account, string capability, int year, CancellationToken ct)
     {
         using var db = connections.CreateConnection();

@@ -138,11 +138,17 @@ internal sealed partial class DirectorManagement
 
     private async Task<DateTime> RequireDirectorService(ManagementStore store, VerifiedRequest request, CancellationToken ct)
     {
-        var service = await authority.Facts(request.Token, "employee_service", request.Actor.Id, ct);
+        var localDay = (await store.DashboardTime()).Date;
+        var employee = request.Actor.Id;
+        if (!await store.DashboardDirector(employee, localDay))
+            throw new ManagementFailure(403, "operation_forbidden");
+
+        var service = await authority.Facts(request.Token, "employee_service", employee, ct);
         if (service is null)
             throw new ManagementFailure(503, "authorization_unavailable");
         var today = ManagementStore.Day(service.AsOf);
-        if (!CounselingScope.Active(service) || !await store.DashboardDirector(request.Actor.Id, today))
+        if (!CounselingScope.Active(service) ||
+            (today != localDay && !await store.DashboardDirector(employee, today)))
             throw new ManagementFailure(403, "operation_forbidden");
         return today;
     }
@@ -167,12 +173,8 @@ internal sealed partial class ManagementStore
     internal Task<DateTimeOffset> DashboardTime() =>
         One<DateTimeOffset>("SELECT SWITCHOFFSET(SYSDATETIMEOFFSET(), '+08:00');");
 
-    internal Task<bool> DashboardDirector(string employee, DateTime day) => One<bool>("""
-        SELECT CONVERT(bit,CASE WHEN COUNT(*) = 1 AND MAX(o.OfficeCode) = 'GUIDANCE'
-            AND MAX(CONVERT(int,o.IsActive)) = 1 AND MAX(s.EmploymentStatus) = 'ACTIVE' THEN 1 ELSE 0 END)
-        FROM directory.EmployeeServicePeriod s JOIN directory.Office o ON o.OfficeId=s.OfficeId
-        WHERE s.EmployeeId=@employee AND s.EffectiveFrom<=@day AND (s.EffectiveTo IS NULL OR s.EffectiveTo>@day);
-        """, new { employee, day });
+    internal Task<bool> DashboardDirector(string employee, DateTime day) =>
+        One<bool>("EXEC clauth.CheckDirectorDashboardService @employee,@day;", new { employee, day });
 
     internal Task<IEnumerable<DashboardDepartment>> DashboardDepartments(Guid account, string capability, int? year) =>
         Many<DashboardDepartment>("""

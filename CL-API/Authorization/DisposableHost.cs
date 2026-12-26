@@ -119,7 +119,14 @@ internal static class DisposableHost
                       AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='011-r4b-confirmed-transfer-workflow'
                        AND ScriptSha256=0xDE39D6AECDD4252D9EA2C49776B94E57C5ACD36DD7906988957069B2271B20FE))
                   OR (@restricted=1 AND ((@directorRevision=0 AND (SELECT COUNT(*) FROM clauth.SchemaMigration)=12)
-                      OR (@directorRevision=1 AND (SELECT COUNT(*) FROM clauth.SchemaMigration)=15
+                      OR (@directorRevision=1 AND (SELECT COUNT(*) FROM clauth.SchemaMigration)=17
+                          AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='017-schoolwide-director'
+                            AND ScriptSha256=0xDB2B599D26282E2CD313184681EF3E570D9AB7D81CB373572D6353B6CA611735)
+                          AND HAS_PERMS_BY_NAME('clauth.DirectorScope','OBJECT','SELECT')=1
+                          AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='016-director-dashboard-service-boundary'
+                            AND ScriptSha256=0x1B9EEE9D9D8C237A67561193E6CAA347194ADF8123E38E756CF7A6B4AAC80DC9)
+                          AND HAS_PERMS_BY_NAME('clauth.CheckDirectorDashboardService','OBJECT','EXECUTE')=1
+                          AND ISNULL(HAS_PERMS_BY_NAME('directory.Office','OBJECT','SELECT'),0)=0
                           AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='015-director-phase26-reads'
                             AND ScriptSha256=0xE3E2AE7DB3FDABF7A709B31814DE58F403DEE01C99F12B2E4B22D75CBC5CB08B)
                           AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='014-director-phase2-erp-boundary'

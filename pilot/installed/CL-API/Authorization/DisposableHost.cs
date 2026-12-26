@@ -1,0 +1,144 @@
+using System.Net;
+using System.Reflection;
+using System.Security.Cryptography.X509Certificates;
+using Dapper;
+using CounselLink.Hosting;
+using Microsoft.Data.SqlClient;
+
+namespace CounselLink.API.Authorization;
+
+internal static class DisposableHost
+{
+    internal const string Database = "CounselLinkDev";
+
+    internal static void Configure(WebApplicationBuilder builder)
+    {
+        if (!builder.Environment.IsEnvironment("Synthetic") || builder.Configuration["Phase5D:Enabled"] != "true" ||
+            !Framework(typeof(object), "Microsoft.NETCore.App") ||
+            !Framework(typeof(WebApplication), "Microsoft.AspNetCore.App") ||
+            !Uri.TryCreate(builder.Configuration["Phase5D:Endpoint"], UriKind.Absolute, out var address) ||
+            address.Scheme != "https" || address.Host != "localhost" || address.Port <= 1024 ||
+            address.AbsolutePath != "/" || address.UserInfo.Length + address.Query.Length + address.Fragment.Length != 0)
+            throw new InvalidOperationException("The guarded Phase 5D HTTPS runtime is required.");
+
+        var connection = new SqlConnectionStringBuilder(builder.Configuration.GetConnectionString("DefaultConnection"));
+        if (connection.InitialCatalog != Database || connection.DataSource != @"lpc:.\CLSTAGING" ||
+            !connection.IntegratedSecurity || connection.AttachDBFilename.Length != 0 ||
+            connection.UserID.Length + connection.Password.Length != 0 || connection.FailoverPartner.Length != 0 ||
+            connection.ConnectRetryCount != 0 || connection.MultipleActiveResultSets || !connection.Enlist || connection.TrustServerCertificate)
+            throw new InvalidOperationException("Counseling database connection refused.");
+
+        var tls = X509CertificateLoader.LoadPkcs12FromFile(
+            builder.Configuration["Phase5D:TlsCertificate"] ?? throw new InvalidOperationException("HTTPS certificate required."),
+            builder.Configuration["Phase5D:TlsPassword"], X509KeyStorageFlags.UserKeySet);
+        builder.WebHost.PreferHostingUrls(false);
+        builder.WebHost.ConfigureKestrel(options =>
+        {
+            options.Configure(new ConfigurationBuilder().Build(), reloadOnChange: false);
+            options.AddServerHeader = false;
+            options.Limits.MaxRequestBodySize = 1024 * 1024;
+            options.Listen(IPAddress.Loopback, address.Port, listen => listen.UseHttps(tls));
+        });
+        builder.Logging.SetMinimumLevel(LogLevel.Warning);
+        builder.Logging.AddFilter("Microsoft.AspNetCore", LogLevel.None);
+        builder.Logging.AddFilter("CounselLink.API.Controllers", LogLevel.None);
+    }
+
+    private static bool Framework(Type type, string framework)
+    {
+        var directory = Path.GetDirectoryName(type.Assembly.Location);
+        var root = Environment.GetEnvironmentVariable("DOTNET_ROOT_X64");
+        return !string.IsNullOrWhiteSpace(root) && string.Equals(directory,
+            Path.GetFullPath(Path.Combine(root, "shared", framework, "10.0.15")), StringComparison.OrdinalIgnoreCase) &&
+            type.Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
+                .StartsWith("10.0.15", StringComparison.Ordinal) == true;
+    }
+
+    internal static async Task CheckSql(IConfiguration configuration)
+    {
+        var hosted = HostedStage.Enabled(configuration);
+        await using var connection = new SqlConnection(hosted
+            ? HostedStage.Connection(configuration, enlist: true)
+            : configuration.GetConnectionString("DefaultConnection"));
+        if (hosted)
+        {
+            await connection.OpenAsync();
+            await HostedStage.VerifySql(connection, configuration);
+        }
+        var valid = await connection.ExecuteScalarAsync<int>("""
+            SELECT COUNT(*) FROM sys.extended_properties
+            WHERE class=0 AND name='CounselLink.SyntheticStaging'
+              AND CONVERT(varchar(36),value)='058bc56c-9362-4bb0-8881-80063647dc7a'
+              AND EXISTS(SELECT 1 FROM sys.extended_properties WHERE class=0 AND name='CounselLink.CombinedSynthetic' AND CONVERT(varchar(36),value)='e4475aa9-0ccc-42e4-b319-960cf3ee86fd')
+              AND (@hosted=1 OR (DB_NAME()='CounselLinkDev'
+              AND CONVERT(sysname,SERVERPROPERTY('InstanceName'))='CLSTAGING'
+              AND CONVERT(varchar(32),SERVERPROPERTY('ProductVersion'))='15.0.4510.2'
+              AND CONVERT(int,SERVERPROPERTY('ProductMajorVersion'))=15
+              AND CONVERT(int,SERVERPROPERTY('EngineEdition'))=4
+              AND CONNECTIONPROPERTY('net_transport')='Shared memory'
+              AND CONNECTIONPROPERTY('auth_scheme') IN ('NTLM','KERBEROS','NEGOTIATE')
+              AND ISNULL(IS_MEMBER('cl9a_counseling_runtime'),0)=1
+              AND ISNULL(IS_MEMBER('cl9a_security_operator'),0)=0
+              AND ISNULL(IS_MEMBER('cl9a_migration'),0)=0 AND ISNULL(IS_MEMBER('cl9a_maintenance'),0)=0
+              AND ISNULL(IS_MEMBER('cl9a_erp_runtime'),0)=0
+              AND ISNULL(IS_MEMBER('cl9a_erp_security_operator'),0)=0
+              AND ISNULL(IS_MEMBER('cl9a_erp_migration'),0)=0
+              AND ISNULL(IS_MEMBER('db_accessadmin'),0)=0 AND ISNULL(IS_MEMBER('db_securityadmin'),0)=0
+              AND ISNULL(IS_MEMBER('db_ddladmin'),0)=0 AND ISNULL(IS_MEMBER('db_datareader'),0)=0
+              AND ISNULL(IS_MEMBER('db_datawriter'),0)=0
+              AND ISNULL(HAS_PERMS_BY_NAME('auth.Account','OBJECT','SELECT'),0)=0
+              AND ISNULL(HAS_PERMS_BY_NAME('auth.CreateAuthoritySession','OBJECT','EXECUTE'),0)=0
+              AND ISNULL(IS_MEMBER('db_owner'),0)=0 AND ISNULL(IS_SRVROLEMEMBER('sysadmin'),0)=0
+              AND ISNULL(HAS_PERMS_BY_NAME(DB_NAME(),'DATABASE','ALTER ANY USER'),1)=0
+              AND ISNULL(HAS_PERMS_BY_NAME(DB_NAME(),'DATABASE','CREATE PROCEDURE'),1)=0
+              AND ISNULL(HAS_PERMS_BY_NAME('dbo.Appointment','OBJECT','INSERT'),1)=0
+              AND ISNULL(HAS_PERMS_BY_NAME('dbo.Appointment','OBJECT','UPDATE'),1)=0
+              AND ISNULL(HAS_PERMS_BY_NAME('dbo.Appointment','OBJECT','DELETE'),1)=0))
+              AND HAS_PERMS_BY_NAME('clauth.RecordAssignedAppointmentScope','OBJECT','EXECUTE')=1
+              AND HAS_PERMS_BY_NAME('clauth.OpenStudentIntake','OBJECT','EXECUTE')=1
+              AND HAS_PERMS_BY_NAME('clauth.SetRequestedAppointmentOwner','OBJECT','EXECUTE')=1
+              AND HAS_PERMS_BY_NAME('clauth.WritePersonalCalendarRange','OBJECT','EXECUTE')=1
+              AND EXISTS(SELECT 1 FROM sys.extended_properties WHERE class=0 AND name='CounselLink.RuntimeBoundary'
+                         AND CONVERT(varchar(16),value)='9A.1B')
+              AND EXISTS(SELECT 1 FROM sys.databases WHERE database_id=DB_ID() AND compatibility_level=150
+                         AND is_trustworthy_on=0 AND is_db_chaining_on=0)
+              AND (SELECT COUNT(*) FROM clauth.SchemaMigration)=9
+              AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='001-counseling-authorization'
+                AND ScriptSha256=0xC0EE6407BFAFC725182F29981CB72E48A106083DDA03C595289DA0581E6D31DF)
+              AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='002-clinical-authorization'
+                AND ScriptSha256=0xD98DCE453C3338247C9C8725C8CB3AE9DF6C07B1709BD46420910ECC63E92A9A)
+              AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='003-director-management'
+                AND ScriptSha256=0xE65AF1639F5A77F2C5104A36128851EE98FB71A69C50C25D4692F243A3EB40FD)
+              AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='004-effective-scope-clinical'
+                AND ScriptSha256=0xA693E1C9C7C746F10EA1CC1113EDB0FD7B29CB29864A0263D35A90AFEFC29A8B)
+              AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='005-operational-appointments'
+                  AND ScriptSha256=0x05EE3DD8B86F309DDDDB7E5D91F0845EDF238C2387F0E89D2FDD8F04AFFF60A1)
+              AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='006-clinical-case-responsibility'
+                  AND ScriptSha256=0x544F3192A5C0426F59D23317A8A272F20566491F5AE30D0C8E3ECB84818713B4)
+              AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='007-configurable-scheduling'
+                  AND ScriptSha256=0xAF0F83A0D6E71B9D48D99A55CD104D6805027A9DA46E7695FE83DCC3069F127A)
+              AND EXISTS(SELECT 1 FROM clauth.SchemaMigration clinical
+                JOIN clauth.SchemaMigration legacy ON legacy.AppliedUtc>=clinical.AppliedUtc
+                WHERE clinical.VersionKey='008-r1a-clinical-completion-integrity'
+                  AND clinical.ScriptSha256=0x6C64297522F41F564CABEDAD37A0B1AC781E77F2671B4E13FCA0AF95E438D30D
+                  AND legacy.VersionKey='013-smartasp-legacy-completion-guard'
+                  AND legacy.ScriptSha256=0x3A822289116BC61202ED079E8EFA88AC9B167768B084D972C5BC18F97A59C94A)
+              AND NOT EXISTS(
+                SELECT 1 FROM clauth.SchemaMigration a
+                JOIN clauth.SchemaMigration b ON b.VersionKey>a.VersionKey AND b.AppliedUtc<a.AppliedUtc);
+            """, new { hosted });
+        if (valid != 1) throw new InvalidOperationException("Counseling startup fixture refused.");
+        if (configuration["Phase73B:CaseTransfersEnabled"]!="true" &&
+            await connection.ExecuteScalarAsync<bool>("""
+                SELECT CONVERT(bit,CASE WHEN EXISTS(SELECT 1 FROM clauth.CaseTransferEvent) THEN 1 ELSE 0 END);
+                """))
+            throw new InvalidOperationException("Transferred care requires the matching authorization runtime.");
+    }
+
+    internal static bool TrustedRequest(HttpContext context, IConfiguration configuration) => HostedStage.Enabled(configuration)
+        ? HostedStage.Trusted(context) : context.Request.IsHttps &&
+        IPAddress.Loopback.Equals(context.Connection.RemoteIpAddress) &&
+        string.Equals(context.Request.Host.Value, new Uri(configuration["Phase5D:Endpoint"]!).Authority, StringComparison.Ordinal) &&
+        !context.Request.Headers.Keys.Any(name => name.StartsWith("X-Forwarded-", StringComparison.OrdinalIgnoreCase) ||
+            name.Equals("Forwarded", StringComparison.OrdinalIgnoreCase));
+}

@@ -1,0 +1,256 @@
+{
+  "engine": [
+    "15.0.2000.5",
+    150,
+    "SQL_Latin1_General_CP1_CI_AS",
+    false,
+    false
+  ],
+  "receipts": {
+    "001-counseling-authorization": "C0EE6407BFAFC725182F29981CB72E48A106083DDA03C595289DA0581E6D31DF",
+    "002-clinical-authorization": "D98DCE453C3338247C9C8725C8CB3AE9DF6C07B1709BD46420910ECC63E92A9A",
+    "003-director-management": "E65AF1639F5A77F2C5104A36128851EE98FB71A69C50C25D4692F243A3EB40FD",
+    "004-effective-scope-clinical": "A693E1C9C7C746F10EA1CC1113EDB0FD7B29CB29864A0263D35A90AFEFC29A8B",
+    "005-operational-appointments": "05EE3DD8B86F309DDDDB7E5D91F0845EDF238C2387F0E89D2FDD8F04AFFF60A1",
+    "006-clinical-case-responsibility": "544F3192A5C0426F59D23317A8A272F20566491F5AE30D0C8E3ECB84818713B4",
+    "007-configurable-scheduling": "AF0F83A0D6E71B9D48D99A55CD104D6805027A9DA46E7695FE83DCC3069F127A",
+    "008-r1a-clinical-completion-integrity": "6C64297522F41F564CABEDAD37A0B1AC781E77F2671B4E13FCA0AF95E438D30D",
+    "009-r1b-historical-department-ownership": "5F3D5FC08F48753D02E0C065827D7AE54F8E130D372FE90092E179CFC951DFB5",
+    "010-r4b-confirmed-transfer-authority": "B380865871DD4729088DD035182C09B8BBF3F45871F876FCA48EE267D3E4CAEF",
+    "011-r4b-confirmed-transfer-workflow": "DE39D6AECDD4252D9EA2C49776B94E57C5ACD36DD7906988957069B2271B20FE",
+    "012-rev11-direct-confirmed-transfer": "4AE642266FA46D1A2949CD55887D5E7082372F7818E1932EE9CCAA74C8C28531",
+    "013-director-phase2": "89F6B7C048B637860060D21ABF7C65FAEDFB08D60877E6C45296021FBF9B91D0",
+    "014-director-phase2-erp-boundary": "D919448E267A0017937CA5C3B10515360ADDE5626683A1F8D3012FF89B597C7C",
+    "015-director-phase26-reads": "E3E2AE7DB3FDABF7A709B31814DE58F403DEE01C99F12B2E4B22D75CBC5CB08B",
+    "016-director-dashboard-service-boundary": "1B9EEE9D9D8C237A67561193E6CAA347194ADF8123E38E756CF7A6B4AAC80DC9",
+    "017-schoolwide-director": "DB2B599D26282E2CD313184681EF3E570D9AB7D81CB373572D6353B6CA611735",
+    "018-director-dashboard-scope": "8C79075CC20443DDCDDBA71C915403EB7425A33556C785CE16A7A18E890FB627",
+    "019-director-assignment-scope": "05108E7FE4492C3807703FE60BC83173BB0A871BC99CF7519E8F155C76EB1110",
+    "020-director-school-model": "7BF3BA8194820CA19CD0548E2B3EFC74577298FC3E0001E0407555D20BC781EB",
+    "021-director-cross-department": "9B225BAE4968086DE1427AAC808A712262FA6997F44ED7EE4AFAC4EA5605562E"
+  },
+  "module_sha256": {
+    "auth.AppendAuthorityAudit": "380519AA5BFDDADB8FA1F727F75274C7F0093B793E67F68D62A7A46CBB6C91F6",
+    "auth.BeginPasskeyCeremony": "D3E40C0460A5B9E1236AE949D66508DED033D5EB87FC8B712B864E82038FBE8C",
+    "auth.ClaimPasskeyCeremony": "E9EE965473D91CC64D0BE5096CA63AA0649E962AED223C2F04611834FF04D816",
+    "auth.CompleteCredentialAction": "0D7C24EACA4B4A44D2C880C0595429321A1D725118F191732CB756E3EF88FC24",
+    "auth.ConsumePasskeyProof": "2D543634C99EB994B9B1AD13F5B877D679C63A7740C14552FFB72462E19545C9",
+    "auth.CreateAuthoritySession": "198ACF8984679034CE6016E728A66B8C2E055FFAB7188351E34FA85E65DCBAB5",
+    "auth.CreateSessionGrant": "7F9097B15CF6E8D9C8C01BC311957FAC7369436D690C8BA078C456650D3F2424",
+    "auth.EnrollAuthorityPasskey": "59F2F54CB81093BB5DD7A075AB3DA1D62BF479288F82D9410B5CF38F66F6F31E",
+    "auth.IssuePasskeyProof": "D1EC3364BAFAD86459BC5970E9A35DE49A2DA9E6BE977F5D0365DD72B4247CBC",
+    "auth.MarkAuthorityGrantIssued": "1B4D9916A4AA104041C5BFD695726C185BD72827F709C9F64DD02A846DAD03CF",
+    "auth.RehashCredential": "3EF4CCDF956B1D2391AB47B6A23B6DF2120B7949973ECAC650C2D784F9D5FFC3",
+    "auth.RevokeAuthorityAccountSessions": "0E3731D118A3986FEE507B04CF52CED30CEED2F4633307243423BCA22C38119B",
+    "auth.RevokeAuthoritySession": "23C7D93EE01E743BE7E15C4D4F617F28C25B3D4AA21DCB1A700C5389CCD81934",
+    "auth.TouchAuthoritySession": "BCE3ABEC09AA379E2715AAB3957D40D49DE9419C87FA8305FBAF97A75AE2F660",
+    "auth.TR_AccountBinding": "5CD5B85ABE44C4C9B18869D8BD755ADEF7DD147AF6F494AD88CB73F872F7B525",
+    "auth.UpdateVerifiedPasskey": "312FF9FAF3B57B75B688FAB10F5EF436E95D0017ED6E31CDCB01E560E8B35D31",
+    "clauth.AcceptClinicalHandoff": "7CBC67FD7FF83A6962CD6B0D4C7686A61592838CE330CD68A12D264746719810",
+    "clauth.AddClinicalHandoffItem": "CDF6FBA479B54E832987C19609E3D35DB83883043DF9B3999529ECB39DEFFDFE",
+    "clauth.AppendConfirmedTransferEvent": "826FC7A420F92B8C05DBC3805AB898B31BCCA6F0D6FDC8176CA530CEFE3B2E79",
+    "clauth.AppendCounselingRequestAudit": "03DCB867EA6E78CB620FC3068F895AB45F934D70790AB1537C4DA1B7FC823550",
+    "clauth.CancelStudentAppointment": "BB5A0D0CF212C4742E9DB0E020B2E8F5DF7DFC1A08F121AADE93FB850671D240",
+    "clauth.ChangeSchedule": "49FB931D2DF4B7FD355061C5B7687BA9C54792557DB6E950FE58A2DDD337F967",
+    "clauth.CheckConfirmedTransferAuthority": "8C08C64600D15EC1571699DB8D9E92F35310DC97A94FC6806560479F3D91B966",
+    "clauth.CheckDirectConfirmedTransferAuthority": "645BD33014875C7BAA5A180DF373309A69BFFF124F3957B6CDAF073515BB88D8",
+    "clauth.CheckDirectorDashboardService": "59713E7F01F1B987EC87C69B78843C9121B80E064800583A1D0E7EA778E4E68E",
+    "clauth.CompleteClinicalAppointment": "0D3C97EE81D95B4F9442EF002C5874242282C8D4761D6657BAD32614E1B990CF",
+    "clauth.CompleteClinicalAppointmentForEffectiveScope": "6C64297522F41F564CABEDAD37A0B1AC781E77F2671B4E13FCA0AF95E438D30D",
+    "clauth.ConfirmedTransferHasConflict": "F2FA18A5B2E38BA7F233E7C06C03BD5F19B688204BBF6365F9909C1150D6FD20",
+    "clauth.CreateClinicalHandoff": "A08B21BF250D7930AA9D144327A6595910252D52BECE6192A8E818B7FDE2D67F",
+    "clauth.CreateConfirmedTransfer": "D6C560498AB3E7A27DCFAC891AC24AF3C12EA570A57ABFA09D2F95A15D51960F",
+    "clauth.CurrentTransferredAppointment": "CC9C4E088315D6BDD2DDCC3884DF7F35252E625064D975CF53AD338F15E8CA1E",
+    "clauth.DecideConfirmedTransfer": "A582C13F5E9162F8DAE0E999A62E8718CA3E4BE221EF3A5F0B5858459A919BA3",
+    "clauth.DirectorScope": "0974AABCB5A7F08A46EB21912727F919348A8043D7000835B41982E49FA52DA2",
+    "clauth.EffectiveCounselorScope": "8129F06A0FF75344716E5541C70F39176590B4B7822151F041AE4F9008D37E50",
+    "clauth.EndDirectorCoverage": "3F5A4373109768F597C30BA543DDF9BCF502280416D661FB28FE9490AC347D36",
+    "clauth.EndDirectorResponsibility": "E898F41300C976E106C128AC2A1985CC23A405C8984F86D984A832FF3B0EDAE4",
+    "clauth.EstablishClinicalResponsibility": "95542FF3894CDC0EC71332476DCB4408AAC12C081336322545CEDEA4D4CE63F6",
+    "clauth.ExecuteDirectConfirmedTransfer": "AA0A72F0907451628966985E82676B0A0CF724A145A240D821E81CC6566552A4",
+    "clauth.HistoricalResponsibilityAtEstablishment": "596141894C5D710B5C63DA0A2B721433EFAA65CB7118118E8928E6C577796B1E",
+    "clauth.LockConfirmedTransfer": "871979DFB19EEE74988ED97F94DC23AF644B76CF9AA87AEF132EEB8F79DFB2CD",
+    "clauth.OpenStudentIntake": "4A9E699359314C6FC645E1CD6BD9DA8FEAD129A966A0BB867A434CE8320C121E",
+    "clauth.ReadConfirmedTransferNotices": "E6540519A79CA251413B41A378F4F4914C70C7525523279948C0684155EB3510",
+    "clauth.ReadConfirmedTransferReconcile": "5D4AF4236ADEC5326625FA7135547059EBF1E2583F7330E2B0CFBBA4B1F72BD8",
+    "clauth.ReadConfirmedTransfers": "249E81FB661B5D92D53E46E6F5EAFC3DBF8153C6FE5A8505405239869913B3A9",
+    "clauth.ReadDirectConfirmedTransferNotices": "2D61D428A31667FC4530A5BEB664D18179FE067EAA3C1F30B4C813823073F656",
+    "clauth.ReadDirectConfirmedTransfers": "72AEBABD488CDD586D6CBD31E58913B38B59A7D3B80A4B7413F8A5F5DEF0E58D",
+    "clauth.ReadDirectorActiveCases": "51DA83E2CC0D0730BEEAA3550BBAA62F033F8A1FAA6AD98D2D6DFEF5221129C4",
+    "clauth.ReadDirectorDashboardReport": "EB5F1A78170A4566B3441929A412B042C64A6B5EB5D7C311A16FEF6AE6181D73",
+    "clauth.ReadDirectorReportOptions": "5BBA8E6BD86195EF1B82040A9E3F79AED8B3505C74E3D3A62ECDF44F2942C28C",
+    "clauth.RecordAssignedAppointmentScope": "005DE8178AE65C1C0529232B09FEC5EA7E9C0E56C913B0412B977F1F16BFD0BD",
+    "clauth.RevokeClinicalHandoff": "950F9E0EEF277AC378FE28398B825985108445318B0C689B3945C08B3488FEA6",
+    "clauth.SaveClinicalDirectorReceipt": "929CF39410998BF2B6E5A31A161AE0C6CF67107CDB0CB51C117E4ED98921833A",
+    "clauth.SaveDirectorPreview": "2613C2180D7EC3E8849337C03FB8E0BAF589B8BA8656D3CF75A2D645C42B46B6",
+    "clauth.SaveDirectorReceipt": "D0164C8995241EEFFE5DB397676E9CB84B279C2C09D140FA6264D51F6F1A209B",
+    "clauth.ScheduleCoverage": "4EF863D453F2DF2587B72D98E1220FCCBC2E282A5723ECBF0A410D02EEC8B8A1",
+    "clauth.ScheduleOfficeAllows": "D2914874CBBE3189FA061DE5EACC6EE84B63674D64718B1D873D9B1446A16BA4",
+    "clauth.SchedulePublicationAt": "1562C8D55270E1B7987BA64AD3B5DF6A09254231785DDDB1C721E2E1367EC125",
+    "clauth.SchedulePublishedRanges": "D0E85C4983AD97ADA005BFD73BEB0576B311D1C09F2BC5C4B4C59CA28CFDD843",
+    "clauth.ScheduleReservations": "FFF997831B4EA859A48E89C895EB3467E74A587AC9C090E0D31C25C11B686D4F",
+    "clauth.SearchDirectorEmployees": "7729B8C2D148CBF657725F302C57A822D15D93BB1AD1B76E1DB4EFBEC3351A94",
+    "clauth.SetDirectorCoverage": "730E040A8E84127830B6CEA2767756C2C6A2897D4AB1F1EC2EB40B51E5EC2970",
+    "clauth.SetDirectorEligibility": "167B9098334917F45BE7B781C806EC7F1A0C73612C9CD42C4E2FBCF307C312F5",
+    "clauth.SetDirectorPersonnel": "49630589C197933BAFC607EB18493BBAA92B2BBE778FACC7E0F27FA8304B5B29",
+    "clauth.SetDirectorResponsibility": "6F485DE969A82A12DC13ABC516F24ECBBBA143A562EFF522594F671E3DCFC592",
+    "clauth.SetRequestedAppointmentOwner": "827FC36C6A68677503FC9D89A1EC0320D29A8FA13670831AE58418A049B0BBD5",
+    "clauth.TR_AppointmentScopeEvidence_HistoricalOwnership": "B10DCEBDCD4D39FF6821D886C5FAABA78E887610A2704CE34AFB6BB3DD54DAF3",
+    "clauth.TransferClinicalResponsibility": "7113FFDE365B1EDAF8A669C8CAB9CE0449EE6226A99C00E8D10DFAF314A2B47A",
+    "clauth.WritePersonalCalendarRange": "CC42969A86F1833E5D696A2FCC968686DCA09F80ECFB3A8380C5C821E9A107FE"
+  },
+  "pilot_dependencies": [
+    [
+      "clauth.CheckConfirmedTransferAuthority",
+      1,
+      1,
+      0
+    ],
+    [
+      "clauth.CheckDirectConfirmedTransferAuthority",
+      1,
+      1,
+      0
+    ],
+    [
+      "clauth.CheckDirectorDashboardService",
+      1,
+      0,
+      0
+    ],
+    [
+      "clauth.DirectorScope",
+      0,
+      1,
+      0
+    ],
+    [
+      "clauth.ExecuteDirectConfirmedTransfer",
+      1,
+      0,
+      0
+    ],
+    [
+      "clauth.SearchDirectorEmployees",
+      1,
+      0,
+      0
+    ],
+    [
+      "clauth.SetDirectorPersonnel",
+      1,
+      0,
+      0
+    ]
+  ],
+  "roles": [
+    [
+      "cl_r4b_counseling",
+      "cl9a_counseling_runtime"
+    ],
+    [
+      "cl_r4b_erp",
+      "cl9a_erp_runtime"
+    ]
+  ],
+  "signatures": [
+    [
+      "clauth.CheckConfirmedTransferAuthority",
+      "CL_R4B_AuthorityCert",
+      "NO_PRIVATE_KEY"
+    ],
+    [
+      "clauth.CheckDirectConfirmedTransferAuthority",
+      "CL_D21_0",
+      "NO_PRIVATE_KEY"
+    ],
+    [
+      "clauth.CheckDirectorDashboardService",
+      "CL_DirectorDashboardServiceCert",
+      "NO_PRIVATE_KEY"
+    ],
+    [
+      "clauth.DirectorScope",
+      "CL_SchoolwideCert",
+      "NO_PRIVATE_KEY"
+    ],
+    [
+      "clauth.ReadDirectorActiveCases",
+      "CL_D17_1",
+      "NO_PRIVATE_KEY"
+    ],
+    [
+      "clauth.ReadDirectorDashboardReport",
+      "CL_D18_0",
+      "NO_PRIVATE_KEY"
+    ],
+    [
+      "clauth.ReadDirectorReportOptions",
+      "CL_D19_1",
+      "NO_PRIVATE_KEY"
+    ],
+    [
+      "clauth.SearchDirectorEmployees",
+      "CL_D17_2",
+      "NO_PRIVATE_KEY"
+    ],
+    [
+      "clauth.SetDirectorPersonnel",
+      "CL_D20_2",
+      "NO_PRIVATE_KEY"
+    ]
+  ],
+  "signer_columns": 44,
+  "effective": {
+    "cl_r4b_erp": {
+      "clauth.PermissionGrant UPDATE": 0,
+      "clauth.PermissionGrant INSERT": 0,
+      "dbo.Appointment UPDATE": 0,
+      "clauth.DirectorAuditEvent DELETE": 0,
+      "clauth.DirectorAuditEvent UPDATE": 0,
+      "clauth.CrossDepartmentReceipt INSERT": 0,
+      "clauth.CurrentTransferredAppointment SELECT": 0,
+      "clauth.CheckDirectConfirmedTransferAuthority EXECUTE": 0,
+      "auth.Account SELECT": 1,
+      "clauth.SaveDirectorReceipt EXECUTE": 0
+    },
+    "cl_r4b_counseling": {
+      "clauth.PermissionGrant UPDATE": 0,
+      "clauth.PermissionGrant INSERT": 0,
+      "dbo.Appointment UPDATE": 0,
+      "clauth.DirectorAuditEvent DELETE": 0,
+      "clauth.DirectorAuditEvent UPDATE": 0,
+      "clauth.CrossDepartmentReceipt INSERT": 0,
+      "clauth.CurrentTransferredAppointment SELECT": 1,
+      "clauth.CheckDirectConfirmedTransferAuthority EXECUTE": 0,
+      "auth.Account SELECT": 0,
+      "clauth.SaveDirectorReceipt EXECUTE": 1
+    }
+  },
+  "grant_names": [
+    "clinical_completion",
+    "clinical_followup",
+    "director_aggregate",
+    "director_appointment_transfer",
+    "director_assignment_write",
+    "director_assignments",
+    "director_confirmed_appointment_transfer",
+    "director_confirmed_work_read",
+    "director_eligibility_write",
+    "director_intake_allocate",
+    "director_roster",
+    "director_schedule_read",
+    "director_schedule_write",
+    "director_work_review",
+    "portal_director"
+  ],
+  "counts": [
+    [
+      21,
+      11,
+      17,
+      51,
+      1
+    ]
+  ]
+}

@@ -1,0 +1,5 @@
+# Preserve fingerprints of the approved SQL and compiler inputs.
+pilot/** -text
+Database/Migrations/SA-*/** -text
+Database/Migrations/9A.11-DirectorDashboardService/** -text
+Database/Migrations/9A.12-SchoolwideDirector/** -text

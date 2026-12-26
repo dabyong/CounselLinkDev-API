@@ -1,0 +1,72 @@
+<header><b>CounselLink ERP</b><span>Superadmin</span>
+  <button mat-button (click)="leave('exit')">Exit admin mode</button>
+  <button mat-button (click)="leave('logout')">Sign Out</button>
+</header>
+<div class="layout">
+<nav aria-label="Superadmin">
+  <button mat-button *ngFor="let link of links" [class.selected]="view===link[0] || (link[0]==='accounts' && (view==='detail'||view==='student'))"
+    (click)="open(link[0])"><mat-icon>{{link[1]}}</mat-icon> {{link[2]}}</button>
+</nav>
+<main>
+  <p role="alert" *ngIf="warning">{{warning}}</p>
+  <h1>{{title}}</h1>
+  <p class="time" *ngIf="stamp">Updated {{date(stamp)}} · Philippine time</p>
+  <section *ngIf="view==='accounts'||view==='student'">
+    <form (ngSubmit)="search()">
+      <select aria-label="Account type" name="mode" [(ngModel)]="mode" (change)="clear(); query=''; role=''; state=''; page=0; busy=false">
+        <option value="employee">Employees</option><option value="student">Student ID lookup</option></select>
+      <input name="search" aria-label="Search" autocomplete="off" maxlength="80" [(ngModel)]="query"
+        [placeholder]="mode==='student'?'Exact student ID':'Employee ID or name prefix'">
+      <ng-container *ngIf="mode==='employee'">
+        <select name="state" aria-label="State" [(ngModel)]="state"><option value="">All states</option>
+          <option *ngFor="let s of ['ACTIVE','PENDING','DISABLED']">{{s}}</option></select>
+        <select name="role" aria-label="Role" [(ngModel)]="role"><option value="">All roles</option>
+          <option *ngFor="let s of ['Director','Counselor','ADMIN','CUSTODIAN','OFFICIAL']">{{s}}</option></select>
+      </ng-container>
+      <button mat-raised-button color="primary" type="submit">Search</button>
+    </form>
+  </section>
+  <p role="status" *ngIf="busy">Checking access…</p>
+  <p role="alert" *ngIf="error">{{error}}</p>
+  <p *ngIf="!busy && !error && stamp && !rows.length">No matching records.</p>
+  <ng-container *ngIf="rows.length">
+    <div class="cards" *ngIf="view==='overview'">
+      <mat-card *ngFor="let card of cards"><strong>{{rows[0][card[0]]}}</strong>{{card[1]}}</mat-card>
+    </div>
+    <section *ngIf="view==='accounts'">
+      <table><thead><tr><th>Employee ID</th><th>Name</th><th>Office</th><th>Role or scope</th><th>Account</th><th>Access</th></tr></thead>
+      <tbody><tr *ngFor="let r of rows"><td>{{r.EmployeeId}}</td><td>{{r.DisplayName}}</td><td>{{r.Office || 'Unavailable'}}</td>
+        <td>{{roles(r)}}</td><td>{{r.State}}</td><td><button mat-button (click)="read('detail',true,r.EmployeeId)">View</button></td></tr></tbody></table>
+    </section>
+    <mat-card *ngIf="view==='student'">{{rows[0].Masked}} · {{rows[0].State}} · {{rows[0].Eligibility}}</mat-card>
+    <section *ngIf="view==='detail'">
+      <button mat-button (click)="search(page)">Back to accounts</button>
+      <h2>{{rows[0].DisplayName}} · {{rows[0].EmployeeId}}</h2>
+      <p>{{rows[0].Office || 'Office unavailable'}} · Account {{rows[0].State}} · Employment {{rows[0].Eligibility}}</p>
+      <p>{{roles(rows[0])}} <b *ngIf="rows[0].Held"> · Technical access held</b></p>
+      <p>Protected ERP parent records · Last activity {{date(rows[0].LastActivity)}} · Latest expiry {{date(rows[0].Deadline)}}</p>
+      <p>Assignments and grants show recorded terms. Effective scope is listed separately. End times are exclusive.</p>
+      <button mat-button (click)="history=!history">{{history?'Hide':'Show'}} other terms</button>
+      <p *ngIf="!grouped.length">No terms in this view.</p>
+      <div *ngFor="let group of grouped"><h3>{{group.status}}</h3>
+        <table><thead><tr><th>Source</th><th>Duty or capability</th><th>Department</th><th>Year</th><th>Start</th><th>End</th></tr></thead>
+        <tbody><tr *ngFor="let t of group.items"><td>{{t.Kind}}</td><td>{{t.Title}}</td><td>{{t.Department || '—'}}</td>
+        <td>{{t.SchoolYear || '—'}}</td><td>{{date(t.Starts)}}</td><td>{{date(t.Ends)}}</td></tr></tbody></table></div>
+    </section>
+    <section *ngIf="view==='directors'">
+      <button mat-button (click)="history=!history">{{history?'Hide':'Show'}} prior designations</button>
+      <table><thead><tr><th>Director</th><th>Designation</th><th>Status</th><th>Year</th><th>Department</th><th>Capability</th></tr></thead>
+      <tbody><ng-container *ngFor="let r of rows"><tr *ngIf="history || r.Status!=='Revoked'"><td>{{r.DisplayName}} · {{r.EmployeeId}}</td>
+      <td>{{date(r.Starts)}} <span *ngIf="r.Ends">to {{date(r.Ends)}}</span></td><td>{{r.Status}}</td><td>{{r.SchoolYear || '—'}}</td>
+      <td>{{r.Department || '—'}}</td><td>{{r.Capability || 'Unavailable'}}</td></tr></ng-container></tbody></table>
+    </section>
+    <section *ngIf="view==='receipts'">
+      <h2>My receipts</h2><table><thead><tr><th>Time</th><th>Action</th><th>Reference</th><th>Outcome</th></tr></thead>
+      <tbody><tr *ngFor="let r of rows"><td>{{date(r.Occurred)}}</td><td>{{r.Action}}</td><td>{{r.Reference}}</td><td>{{r.Outcome}}</td></tr></tbody></table>
+    </section>
+  </ng-container>
+  <footer *ngIf="(view==='accounts' && mode==='employee' || view==='receipts') && stamp">
+    <button mat-button [disabled]="!page" (click)="page=page-1;read(view)">Previous</button> Page {{page+1}}
+    <button mat-button [disabled]="!rows.length || (page+1)*size>=rows[0].Total" (click)="page=page+1;read(view)">Next</button>
+  </footer>
+</main></div>

@@ -80,6 +80,11 @@ builder.Services.AddScoped<DirectoryRepository>();
 builder.Services.AddScoped<StudentAccess>();
 builder.Services.AddSingleton<CounselorScope>();
 builder.Services.AddSingleton<SimpleBridge>();
+if (config["DirectorIntegration:Enabled"] == "true")
+{
+    builder.Services.AddSingleton(new LegacyDirectorPortal(config));
+    builder.Services.AddScoped<LegacyDirectorBridgeIssuer>();
+}
 builder.Services.AddSingleton<ILocalAuthority>(services => services.GetRequiredService<SimpleBridge>());
 builder.Services.AddSingleton<ILocalCounselingScope>(services => services.GetRequiredService<SimpleBridge>());
 builder.Services.AddControllers(options => options.OutputFormatters

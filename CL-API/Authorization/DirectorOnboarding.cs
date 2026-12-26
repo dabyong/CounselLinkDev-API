@@ -38,6 +38,7 @@ internal sealed partial class DirectorManagement
         http.Response.Headers.CacheControl="no-store";
         return Within(http,false,async (store,request,ct) =>
         {
+            store.Schoolwide=true;
             await store.Grants(request.Actor.Account,Assignments,year,[department]);
             await store.Grants(request.Actor.Account,Eligibility,year,[department]);
             var facts=await authority.DirectorFacts(request.Token,null,department,year,null,null,Assignments,ct);
@@ -52,6 +53,7 @@ internal sealed partial class DirectorManagement
     private async Task<DirectorFact> AuthorizePersonnel(ManagementStore store,VerifiedRequest request,DirectorCommand c,
         CancellationToken ct)
     {
+        store.Schoolwide=true;
         var department=c.TargetDepartment ?? c.Department;
         await store.Grants(request.Actor.Account,Assignments,c.Year,[c.Department,department]);
         if (c.Operation==OnboardCounselor)

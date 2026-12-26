@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CounselLink · Superadmin sign-in</title>
+<style>
+body{font:16px/1.5 Roboto,Arial,sans-serif;background:#eef1f5;color:#24324a}
+main{max-width:31rem;padding:2rem;background:white;margin:6vh auto;border-top:5px solid #ffab1f;box-shadow:0 2px 7px #0002}
+h1{font-size:1.45rem}input,select,button{font:inherit;padding:.55rem;margin:.4rem 0;box-sizing:border-box}
+input,select{width:100%;border:1px solid #abb4bf}button{background:#334b94;color:white;border:0;border-radius:3px;cursor:pointer}
+output,p{display:block;overflow-wrap:anywhere}#warning{color:#983100}
+</style><main>
+CounselLink ERP · Fictional pilot
+<h1>Superadmin sign-in</h1>
+<p id="status" role="status">Checking access…</p><p id="warning" role="alert"></p>
+<section id="start" hidden>
+<label>ERP employee ID<input id="alias" autocomplete="off"></label>
+<label>ERP password<input id="password" type="password" autocomplete="off"></label>
+<button id="login">Sign in to ERP</button></section>
+<section id="tasks" hidden>
+<label>Action<select id="action"></select></label>
+<label id="subject">Employee ID to review<input id="target"></label>
+<button id="review">Review</button>
+<output id="summary"></output>
+<div id="confirm" hidden>
+<label id="extra">Re-enter your ERP password<input id="again" type="password" autocomplete="off"></label>
+<button id="verify">Confirm with passkey</button></div>
+<button id="exit">Exit admin mode</button> <button id="logout">ERP logout</button>
+</section><output role="status" id="message"></output>
+</main><script src="/entry.js"></script></html>
