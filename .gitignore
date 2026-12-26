@@ -17,3 +17,6 @@ publish/
 **/appsettings*.json
 **/settings.json
 **/web.config
+SECRETS*
+protected-settings.json
+*.cer

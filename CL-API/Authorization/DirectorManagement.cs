@@ -5,7 +5,6 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using CounselLink.API.Data;
-using CounselLink.Hosting;
 
 namespace CounselLink.API.Authorization;
 
@@ -21,7 +20,6 @@ internal sealed partial class DirectorManagement(IDbConnectionFactory connection
     private static readonly IReadOnlyDictionary<string,string> Operations=new Dictionary<string,string>(StringComparer.Ordinal)
     {
         ["appoint"]=Eligibility,["activate"]=Eligibility,["deactivate"]=Eligibility,
-        [OnboardCounselor]=Assignments,[MoveCounselor]=Assignments,[RemoveCounselor]=Assignments,
         ["assign"]=Assignments,["amend"]=Assignments,["transfer"]=Assignments,["end_assignment"]=Assignments,
         ["replace"]=Coverage,["amend_coverage"]=Coverage,["end_coverage"]=Coverage,
         ["allocate_intake"]=Allocate,["transfer_requested"]=TransferRequested,
@@ -36,8 +34,6 @@ internal sealed partial class DirectorManagement(IDbConnectionFactory connection
         if (ConfirmedTransfers.Enabled(configuration)) MapConfirmedTransfers(group);
         if (configuration["Phase72B:ManagementEnabled"]=="true")
         {
-            if (RestrictedRuntime.DirectorRevision(configuration)) group.MapGet("/employee-search",(HttpContext http,int year,string department,string q,DirectorManagement service)
-                => service.SearchPersonnel(http,year,department,q));
             group.MapPost("/previews",(HttpContext http,DirectorManagement service) => service.CreatePreview(http,clinical:false));
             group.MapPost("/commands/{previewId:guid}",(HttpContext http,Guid previewId,DirectorManagement service) =>
                 service.UsePreview(http,previewId,commit:true,clinical:false));
@@ -73,7 +69,6 @@ internal sealed partial class DirectorManagement(IDbConnectionFactory connection
         if (configuration["Phase73A:OperationsEnabled"]=="true")
         {
             if (combinedCatalog) MapDashboard(group);
-            if (RestrictedRuntime.DirectorRevision(configuration)) MapDirectorRevisionReads(group);
             if (configuration["PhaseR4A:AppointmentListsEnabled"]=="true") MapAppointmentLists(group,combinedCatalog);
             else group.MapGet("/work-items",(HttpContext http,int year,string department,long? after,int? limit,DirectorManagement service) =>
                 http.Request.Query.ContainsKey("studentId") ? Task.FromResult<IResult>(Results.NotFound()) :
@@ -99,9 +94,7 @@ internal sealed partial class DirectorManagement(IDbConnectionFactory connection
             await using var connection=(DbConnection)connections.CreateConnection();
             await connection.OpenAsync(ct);
             await using var tx=await connection.BeginTransactionAsync(isolation,ct);
-            var store=new ManagementStore(connection,tx,ct,calendar) {
-                IsDirectorRevision=RestrictedRuntime.DirectorRevision(http.RequestServices.GetRequiredService<IConfiguration>())
-            };
+            var store=new ManagementStore(connection,tx,ct,calendar);
             await store.Execute("""
                 SET ANSI_NULLS ON; SET ANSI_PADDING ON; SET ANSI_WARNINGS ON; SET ARITHABORT ON;
                 SET CONCAT_NULL_YIELDS_NULL ON; SET QUOTED_IDENTIFIER ON; SET NUMERIC_ROUNDABORT OFF;
@@ -111,7 +104,7 @@ internal sealed partial class DirectorManagement(IDbConnectionFactory connection
             return result;
         }
         catch (ManagementFailure error) { return Results.Json(new { code=error.Code },statusCode:error.Status); }
-        catch (Microsoft.Data.SqlClient.SqlException error) when ((PersonnelError(error.Number) ?? ScheduleError(error.Number) ?? (ConfirmedTransfers.Enabled(http.RequestServices.GetRequiredService<IConfiguration>()) ? ConfirmedTransfers.TransferError(error.Number) : null)) is { } outcome)
+        catch (Microsoft.Data.SqlClient.SqlException error) when ((ScheduleError(error.Number) ?? (ConfirmedTransfers.Enabled(http.RequestServices.GetRequiredService<IConfiguration>()) ? ConfirmedTransfers.TransferError(error.Number) : null)) is { } outcome)
         {
             return Results.Json(new { code=outcome.Code },statusCode:outcome.Status);
         }
@@ -123,8 +116,6 @@ internal sealed partial class DirectorManagement(IDbConnectionFactory connection
         try { command=await http.Request.ReadFromJsonAsync<DirectorCommand>(Json,http.RequestAborted); }
         catch (Exception e) when (e is JsonException or InvalidOperationException) { return Results.BadRequest(); }
         if (command is null || !Valid(command) || ClinicalCommand(command.Operation)!=clinical) return Results.BadRequest();
-        if (PersonnelCommand(command) && !RestrictedRuntime.DirectorRevision(http.RequestServices.GetRequiredService<IConfiguration>()))
-            return Results.NotFound();
         if (Operations[command.Operation]==ScheduleWrite || ConfirmedOperation(command))
             command=command with { ExpectedVersion=command.ExpectedVersion!.ToUpperInvariant() };
         if (command.Schedule is { } change)
@@ -151,7 +142,7 @@ internal sealed partial class DirectorManagement(IDbConnectionFactory connection
                 await Transition(store,request,bound,apply:false,ct);
             else if (care) await Authorize(store,request,bound,ct);
             await store.Execute("EXEC clauth.SaveDirectorPreview @id=@id,@Account=@Account,@Session=@Session,@RequestId=@RequestId,@Operation=@Operation,@target=@target,@digest=@digest,@payload=@payload;",new { id,request.Actor.Account,request.Actor.Session,command.RequestId,command.Operation,target,digest,payload });
-            return Results.Ok(new { previewId=id,bound.RequestId,bound.Operation,bound.EmployeeId,bound.Department,bound.Year,bound.Destination,bound.TargetDepartment });
+            return Results.Ok(new { previewId=id,bound.RequestId,bound.Operation,bound.EmployeeId,bound.Department,bound.Year,bound.Destination });
         },clinical,transfer ? IsolationLevel.Serializable : IsolationLevel.ReadCommitted);
     }
 
@@ -174,8 +165,6 @@ internal sealed partial class DirectorManagement(IDbConnectionFactory connection
             if (Operational(command) && http.RequestServices.GetRequiredService<IConfiguration>()["Phase73A:OperationsEnabled"]!="true")
                 return Results.NotFound();
             if (ConfirmedOperation(command) && !transferEnabled) return Results.NotFound();
-            if (PersonnelCommand(command) && !RestrictedRuntime.DirectorRevision(http.RequestServices.GetRequiredService<IConfiguration>()))
-                return Results.NotFound();
             var care=CaseCommand(command.Operation);
             if (care) await store.Grants(request.Actor.Account,Operations[command.Operation],command.Year,[command.Department]);
             else await Authorize(store,request,command,ct);
@@ -208,7 +197,7 @@ internal sealed partial class DirectorManagement(IDbConnectionFactory connection
                     schoolYear=store.Start,command.Reason,preview.Target,preview.Digest,result,
                     change=JsonSerializer.Serialize(new
                     {
-                        affected,command.EmployeeId,command.Destination,command.TargetDepartment,command.From,command.To,command.Program,command.Grade,
+                        affected,command.EmployeeId,command.Destination,command.From,command.To,command.Program,command.Grade,
                         predecessor=command.Id,previousVersion=command.ExpectedVersion
                     },Json) });
             return Results.Content(result,"application/json");
@@ -279,7 +268,6 @@ internal sealed partial class DirectorManagement(IDbConnectionFactory connection
         if (!ManagementStore.Departments.Contains(department)) return Results.BadRequest();
         return await Within(http,false,async (store,request,ct) =>
         {
-            store.Schoolwide=store.IsDirectorRevision;
             const string capability="director_assignments";
             await store.Grants(request.Actor.Account,capability,year,[department]);
             if (await authority.DirectorFacts(request.Token,null,department,year,null,null,capability,ct) is null)
@@ -311,11 +299,6 @@ internal sealed partial class DirectorManagement(IDbConnectionFactory connection
             if (await authority.DirectorFacts(request.Token,c.Destination!,appointment.Department,c.Year,appointment.Program,
                 appointment.Grade,Operations[c.Operation],ct) is not { Eligible:true })
                 throw new ManagementFailure(409,c.Operation=="allocate_intake" ? "coverage_unavailable" : "destination_ineligible");
-            return;
-        }
-        if (PersonnelCommand(c))
-        {
-            await AuthorizePersonnel(store,request,c,ct);
             return;
         }
         var capability=Operations[c.Operation];
@@ -372,12 +355,10 @@ internal sealed partial class DirectorManagement(IDbConnectionFactory connection
         ManagementStore.Departments.Contains(c.Department) && c.Year is >=2000 and <=2197 &&
         c.Reason is { Length:>0 and <=32 } && c.Reason.All(ch=>ch=='_' || char.IsAsciiLetterUpper(ch) || char.IsAsciiDigit(ch)) &&
         ValidProgram(c.Program) && c.Grade is null or >=1 and <=12 &&
-        (c.TargetDepartment is null || PersonnelCommand(c)) &&
         (ConfirmedOperation(c) ? c.Schedule is null && c.HandoffId is null && c.HandoffExpiresUtc is null &&
             c.HandoffItems is null && ValidConfirmed(c) : c.TransferProposalId is null &&
         (capability==ScheduleWrite ? ValidSchedule(c) : c.Schedule is null &&
         (CaseCommand(c.Operation) ? ValidCaseCommand(c) : c.HandoffId is null && c.HandoffExpiresUtc is null && c.HandoffItems is null &&
-        (PersonnelCommand(c) ? ValidPersonnelCommand(c) : c.TargetDepartment is null &&
         (Operational(c) ? ValidOperational(c,stored) : AuthorityClient.ValidId(c.EmployeeId) && c.EmployeeId!="EMP0307" &&
         (c.Operation is "transfer" or "replace" ? AuthorityClient.ValidId(c.Destination) && c.Destination!=c.EmployeeId && c.Destination!="EMP0307" :
             c.Destination is null) &&
@@ -385,7 +366,7 @@ internal sealed partial class DirectorManagement(IDbConnectionFactory connection
         (c.Operation=="assign" ? c.Id is null && c.ExpectedVersion is null :
             c.ExpectedVersion is { Length:16 } && c.ExpectedVersion.All(char.IsAsciiHexDigit) &&
             (capability==Eligibility ? c.Id is null : c.Id>0)) &&
-        (capability==Eligibility ? c.Program is null && c.Grade is null : true))))));
+        (capability==Eligibility ? c.Program is null && c.Grade is null : true)))));
 
     private static bool ValidOperational(DirectorCommand c,bool stored) =>
         c.Id is >0 and <=int.MaxValue && c.ExpectedVersion is { Length:64 } && c.ExpectedVersion.All(char.IsAsciiHexDigit) &&
@@ -403,7 +384,7 @@ internal sealed partial class DirectorManagement(IDbConnectionFactory connection
         {
             CaseTransfer or HandoffApprove or HandoffAccept => ChangeCase(store,request,c,apply,ct),
             Eligibility => ChangeEligibility(store,c,apply),
-            Assignments => PersonnelCommand(c) ? ChangePersonnel(store,request,c,apply,ct) : ChangeResponsibility(store,c,apply),
+            Assignments => ChangeResponsibility(store,c,apply),
             Coverage => ChangeCoverage(store,c,apply),
             ScheduleWrite => ChangeCalendar(store,c,apply),
             ConfirmedTransfers.Capability => ChangeConfirmed(store,request,c,apply),
