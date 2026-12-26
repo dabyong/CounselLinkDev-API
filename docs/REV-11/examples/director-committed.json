@@ -1,0 +1,14 @@
+{
+  "requestId": "6c7abeb7-362e-45ee-bbbf-fbac10e17bd5",
+  "affectedId": 85,
+  "transferId": "4ac2af92-41a3-49f2-bfe5-5f392975a4e7",
+  "outcome": "Committed",
+  "previousOwner": "EMP0301",
+  "newOwner": "EMP0302",
+  "appointmentDate": "2026-12-16T00:00:00",
+  "startTime": "09:30:15",
+  "endTime": "10:00:45",
+  "appointmentStatus": "Confirmed",
+  "version": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+  "occurredUtc": "2026-12-06T11:37:50.4479231Z"
+}

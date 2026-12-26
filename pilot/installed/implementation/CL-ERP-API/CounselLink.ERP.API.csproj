@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <DefineConstants>$(DefineConstants);COUNSELLINK_ERP</DefineConstants>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="CounselLink.Hosted.Verification" />
+    <Compile Include="../Shared/HostedStage.cs" Link="HostedStage.cs" />
+    <InternalsVisibleTo Include="CounselLink.Hosted" />
+    <PackageReference Include="Dapper" Version="2.1.89" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.1" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="10.3.1" />
+    <PackageReference Include="OpenIddict.Server.AspNetCore" Version="[7.10.0]" />
+    <PackageReference Include="OpenIddict.EntityFrameworkCore" Version="[7.10.0]" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="[10.0.15]" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Auth/Schema/catalog.sql;Auth/Schema/catalog.txt;Auth/Schema/runtime-catalog.txt;Auth/Schema/versions.txt"
+                      LogicalName="Phase5B.%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

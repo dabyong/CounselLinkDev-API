@@ -62,6 +62,8 @@ internal static class SimpleLogin
         var actor = await identity.Authenticate(ResourceIdentity.Bearer(context.Request), AuthorityHost.ErpAudience);
         if (actor is null) return Results.Unauthorized();
         await Revoke(actor, data);
+        if (context.RequestServices.GetService<LegacyDirectorPortal>() is { } portal)
+            await portal.Revoke(actor.SessionId);
         return Results.NoContent();
     }
 

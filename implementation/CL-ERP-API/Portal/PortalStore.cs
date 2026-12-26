@@ -47,6 +47,12 @@ internal sealed class PortalStore : IDisposable
     internal static string NewHandle() => Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
     internal static bool ValidHandle(string? handle) => handle is { Length: 64 } && handle.All(c => c is >= '0' and <= '9' or >= 'A' and <= 'F');
 
+    // A public, non-authorizing session generation marker. Never expose the handle, ticket key,
+    // issuer session identifier, account UUID or either audience token to JavaScript.
+    internal static string BrowserEpoch(string handle) => ValidHandle(handle)
+        ? Convert.ToHexString(SHA256.HashData(Encoding.ASCII.GetBytes("CounselLink.Guidance.BrowserEpoch.v1:"+handle)))
+        : throw new InvalidOperationException("Invalid portal handle.");
+
     private static string Key(string handle) => ValidHandle(handle)
         ? Convert.ToHexString(SHA256.HashData(Encoding.ASCII.GetBytes(handle)))
         : throw new InvalidOperationException("Invalid portal handle.");

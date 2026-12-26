@@ -108,6 +108,16 @@ internal sealed partial class ManagementStore
           WHERE CaseId=@caseId AND RecipientAccount=@account AND RevokedUtc IS NULL AND ExpiresUtc>SYSUTCDATETIME()) THEN 1 ELSE 0 END);
         """,new {caseId,account});
 
+    internal Task<IEnumerable<ClinicalHandoffChoice>> ClinicalHandoffs(int caseId,Guid account) => Many<ClinicalHandoffChoice>("""
+        SELECT TOP(25) HandoffId,RecipientEmployee,ExpiresUtc,
+            CONVERT(bit,CASE WHEN AuthorAccount=@account THEN 1 ELSE 0 END) AS CanRevoke,
+            CONVERT(bit,CASE WHEN RecipientAccount=@account AND AcceptedUtc IS NULL THEN 1 ELSE 0 END) AS CanAccept
+        FROM clauth.ClinicalHandoff WITH(HOLDLOCK)
+        WHERE CaseId=@caseId AND (AuthorAccount=@account OR RecipientAccount=@account)
+          AND RevokedUtc IS NULL AND ExpiresUtc>SYSUTCDATETIME()
+        ORDER BY ApprovedUtc DESC,HandoffId;
+        """,new {caseId,account});
+
     internal Task<IEnumerable<ReadyHandoff>> AcceptedHandoffs(CaseSnapshot snapshot) => Many<ReadyHandoff>("""
         SELECT TOP(25) HandoffId,RecipientEmployee FROM clauth.ClinicalHandoff WITH(HOLDLOCK)
         WHERE CaseId=@CaseId AND SourceAccount=@OwnerAccount AND CaseDigest=@digest
@@ -149,3 +159,5 @@ internal sealed partial class ManagementStore
         GROUP BY r.CurrentOwner ORDER BY r.CurrentOwner;
         """,new {department,Start});
 }
+
+internal sealed record ClinicalHandoffChoice(Guid HandoffId,string RecipientEmployee,DateTime ExpiresUtc,bool CanRevoke,bool CanAccept);

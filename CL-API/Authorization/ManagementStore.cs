@@ -13,7 +13,11 @@ internal sealed record DirectorCommand(Guid RequestId,string Operation,string Em
     [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     HandoffItem[]? HandoffItems=null,
     [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    ScheduleChange? Schedule=null);
+    ScheduleChange? Schedule=null,
+    [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    Guid? TransferProposalId=null,
+    [property:System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    string? TargetDepartment=null);
 internal sealed record EligibilityRow(long Id,string EmployeeId,string State,DateTime EffectiveFrom,DateTime? EffectiveTo,
     byte[] Version,string Provenance);
 internal sealed record ResponsibilityRow(long Id,string EmployeeId,string Department,string? Program,int? Grade,
@@ -59,14 +63,27 @@ internal sealed partial class ManagementStore(IDbConnection db,IDbTransaction tx
 
     internal async Task Grants(Guid account,string capability,int year,IEnumerable<string> needed)
     {
-        var granted=await Many<string>("""
+        var granted=await GrantDepartments(account,capability,year);
+        if (needed.Except(granted,StringComparer.Ordinal).Any()) throw new ManagementFailure(403,"operation_forbidden");
+    }
+
+    internal async Task<bool> HasGrant(Guid account,string capability,int year,string department) =>
+        (await GrantDepartments(account,capability,year)).Contains(department,StringComparer.Ordinal);
+
+    // Opt in only on approved Director endpoints. Legacy commands retain their own checks.
+    internal bool IsDirectorRevision { get; init; }
+    internal bool Schoolwide { get; set; }
+    private Task<IEnumerable<string>> GrantDepartments(Guid account,string capability,int year) =>
+        Schoolwide ? Many<string>("""
+            SELECT DepartmentCode FROM clauth.DirectorScope(@account)
+            WHERE Capability=@capability AND SchoolYearStart=@year;
+            """,new { account,capability,year }) :
+        Many<string>("""
             SELECT g.DepartmentCode FROM clauth.PermissionGrant g WITH(HOLDLOCK)
               JOIN clauth.DirectorGrantExpiry e WITH(HOLDLOCK) ON e.GrantId=g.GrantId
             WHERE g.AccountId=@account AND g.Capability=@capability AND g.SchoolYearStart=@year
               AND g.GrantedUtc<=SYSUTCDATETIME() AND g.RevokedUtc IS NULL AND e.ExpiresUtc>SYSUTCDATETIME();
             """,new { account,capability,year });
-        if (needed.Except(granted,StringComparer.Ordinal).Any()) throw new ManagementFailure(403,"operation_forbidden");
-    }
 
     internal async Task<string[]> EmployeeScopes(string employee,DateTime day)
     {

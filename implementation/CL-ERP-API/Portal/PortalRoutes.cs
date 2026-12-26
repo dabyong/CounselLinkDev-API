@@ -8,10 +8,10 @@ internal sealed record Forwarding(bool Erp,string Path,bool Bes);
 
 internal static class PortalRoutes
 {
-    private sealed record Rule(bool Erp,string Method,Regex Path,string[] Query);
-    private static Rule Route(bool erp,string method,string path,string query="") =>
+    private sealed record Rule(bool Erp,string Method,Regex Path,string[] Query,bool ProtectedOnly);
+    private static Rule Route(bool erp,string method,string path,string query="",bool protectedOnly=false) =>
         new(erp,method,new Regex("\\A"+path+"\\z",RegexOptions.CultureInvariant | RegexOptions.NonBacktracking),
-            query.Split(' ',StringSplitOptions.RemoveEmptyEntries));
+            query.Split(' ',StringSplitOptions.RemoveEmptyEntries),protectedOnly);
     private const string Id="[A-Z0-9]{7}";
     private const string Key="[1-9][0-9]{0,9}";
     private const string Academic="[A-Z0-9-]{6,30}";
@@ -32,12 +32,23 @@ internal static class PortalRoutes
         Route(false,"GET","api/constants/(AppointmentType|AppointmentStatus|AttendanceStatus|ConcernType|SessionType|SpecialistReferral)"),
         Route(false,"GET","api/(counselors|counselor-assignments)"),
         Route(false,"GET","api/director/v1/eligibility-candidates","employeeId year department"),
+        Route(false,"GET","api/director/v1/employee-search","year department q",protectedOnly:true),
         Route(false,"GET",$"api/director/v1/counselors/{Id}/eligibility","year department"),
         Route(false,"GET",$"api/director/v1/counselors/{Id}/schedule","year department from to"),
         Route(false,"GET","api/director/v1/responsibilities","year department"),
         Route(false,"GET","api/director/v1/coverage","year department date program grade"),
-        Route(false,"GET","api/director/v1/(work-items|audit-events)","year department after limit"),
+        Route(false,"GET","api/director/v1/(work-items|confirmed-work-items)","year department after limit studentId"),
+        Route(false,"GET","api/director/v1/(confirmed-transfers|confirmed-transfer-destinations)","year department appointmentId"),
+        Route(false,"GET","api/confirmed-transfers/v2/notifications","after"),
+        Route(false,"GET","api/director/v1/audit-events","year department after limit"),
         Route(false,"GET","api/director/v1/(workload|reports/aggregate)","year department"),
+        Route(false,"GET","api/director/v1/appointment-list-years","view",protectedOnly:true),
+        Route(false,"GET","api/director/v1/academic-years","view",protectedOnly:true),
+        Route(false,"GET","api/director/v1/dashboard","year department asOfDate",protectedOnly:true),
+        Route(false,"POST","api/director/v1/dashboard/report",protectedOnly:true),
+        Route(false,"GET","api/director/v1/dashboard/filter-options","department",protectedOnly:true),
+        Route(false,"GET","api/director/v1/active-cases","employeeId year department after limit",protectedOnly:true),
+        Route(false,"GET","api/director/v1/reports/aggregate-scope","year department",protectedOnly:true),
         Route(false,"POST","api/director/v1/previews"),
         Route(false,"POST",$"api/director/v1/commands/{GuidKey}"),
         Route(false,"POST","api/clinical/v1/previews"),
@@ -58,36 +69,45 @@ internal static class PortalRoutes
         Route(false,"DELETE",$"api/appointment-drafts/{Key}","idNumber"),
         Route(false,"DELETE",$"api/appointments/{Key}"),
         Route(false,"PUT",$"api/appointments/{Key}(/(confirm|student-confirm|no-show|clinical-completion|accept-reschedule))?"),
+        Route(false,"PUT",$"api/appointments/{Key}/concern",protectedOnly:true),
         Route(false,"GET",$"api/appointments/{Key}/reschedule-v2/pending","actorRole actorId"),
         Route(false,"POST",$"api/appointments/{Key}/reschedule-v2/proposals"),
         Route(false,"PUT",$"api/appointments/{Key}/reschedule-v2/(accept|decline|withdraw)"),
         Route(false,"GET","api/appointments/reschedule-history/permanent","appointmentId employeeId idNumber"),
+        Route(false,"GET","api/appointments/reschedule-history","employeeId",protectedOnly:true),
         Route(false,"GET","api/notifications","searchNotificationID searchIDNumber searchStatus"),
         Route(false,"GET","api/follow-ups/(student|counselor|reschedule-requests/student|reschedule-requests/counselor)","employeeId idNumber originalAppointmentId view status followUpId"),
         Route(false,"POST",$"api/follow-ups(/{Key}/(reschedule-requests|complete|cancel)|/reschedule-requests/{Key}/(approve|decline))?"),
         Route(false,"PUT",$"api/follow-ups/{Key}/schedule"),
         Route(false,"GET",$"api/clinical/(sessions|assessments|monitoring|follow-up-needs|follow-ups(/details)?|counseling-form/{Key})",
             "searchAppointmentID searchSessionID searchAssessmentID searchIDNumber searchEmployeeID searchStatus"),
+        Route(false,"PUT",$"api/clinical/assessments/{Key}",protectedOnly:true),
         Route(false,"GET","api/reports/(summary|masterlist|monthly/(completed|concerns|modes|referrals))","startDate endDate employeeID schoolYearStart reportMonth")
     ];
 
-    internal static Forwarding? Select(HttpRequest request)
+    internal static Forwarding? Select(HttpRequest request,bool protectedPortal=false)
     {
         var parts=request.Path.Value?.Split('/',StringSplitOptions.None);
         if (parts is not { Length:>=5 } || parts[3] is not ("erp" or "counseling") ||
             parts.Skip(4).Any(part=>part.Length is 0 or >120 || part is "." or "..")) return null;
         var erp=parts[3]=="erp";
         var unencoded=string.Join('/',parts.Skip(4));
-        var rule=Allow.FirstOrDefault(item=>item.Erp==erp && item.Method==request.Method && item.Path.IsMatch(unencoded));
+        var rule=Allow.FirstOrDefault(item=>(!item.ProtectedOnly || protectedPortal) && item.Erp==erp && item.Method==request.Method && item.Path.IsMatch(unencoded));
         if (rule is null || request.Query.Count>rule.Query.Length) return null;
         var query=new Dictionary<string,string?>(StringComparer.OrdinalIgnoreCase);
         foreach (var (name,values) in request.Query)
         {
             if (!rule.Query.Contains(name,StringComparer.OrdinalIgnoreCase) || values.Count!=1 ||
-                values[0] is not { Length:>0 and <=50 } value || value.Any(c=>!char.IsAsciiLetterOrDigit(c) && c is not ('-' or ':' or ' ')))
+                values[0] is not { Length:>0 and <=50 } value || (unencoded=="api/director/v1/employee-search" && name=="q"
+                    ? value.Any(char.IsControl)
+                    : value.Any(c=>!char.IsAsciiLetterOrDigit(c) && c is not ('-' or ':' or ' '))))
                 return null;
             if (!query.TryAdd(name,value)) return null;
         }
+        if (!erp && unencoded=="api/director/v1/academic-years" &&
+            query.TryGetValue("view",out var view) && view is not ("workload" or "aggregate")) return null;
+        if (!erp && unencoded=="api/director/v1/appointment-list-years" &&
+            (!query.TryGetValue("view",out var listView) || listView is not ("requested" or "confirmed"))) return null;
         var escaped=string.Join('/',parts.Skip(4).Select(Uri.EscapeDataString));
         return new Forwarding(erp,QueryHelpers.AddQueryString(escaped,query),erp &&
             (unencoded.Contains("/BES/Schedule/",StringComparison.Ordinal) || unencoded.StartsWith("api/StudentPortal/ClassSchedule/",StringComparison.Ordinal)));

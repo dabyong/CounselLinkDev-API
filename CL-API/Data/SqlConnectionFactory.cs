@@ -14,8 +14,9 @@ public sealed class SqlConnectionFactory : IDbConnectionFactory
 
     public SqlConnectionFactory(IConfiguration configuration)
     {
-        _connectionString = HostedStage.Enabled(configuration)
-            ? HostedStage.Connection(configuration, enlist: true)
+        _connectionString = RestrictedRuntime.Enabled(configuration)
+            ? RestrictedRuntime.Connection(configuration, erp: false, enlist: true)
+            : HostedStage.Enabled(configuration) ? HostedStage.Connection(configuration, enlist: true)
             : configuration.GetConnectionString("DefaultConnection")
             ?? throw new InvalidOperationException(
                 "Connection string 'DefaultConnection' was not found in configuration.");

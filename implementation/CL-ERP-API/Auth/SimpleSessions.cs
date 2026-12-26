@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using System.Security.Cryptography;
+using CounselLink.DirectorIntegration;
 using CounselLink.Erp.Resource;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Caching.Memory;
@@ -73,6 +74,23 @@ internal sealed class SimpleSessions(Passwords passwords, IMemoryCache cache, Au
         await tx.CommitAsync();
         return valid ? new(subject, id, id.ToString("D"), audience, expires,
             session!.Alias, session.StudentId is not null, raw!) : null;
+    }
+
+    internal async Task<DirectorBridgeIdentity?> ValidateBridgeSource(string? raw, AuthorityData data)
+    {
+        var validated = await Validate(raw);
+        if (validated is not { } token)
+            return null;
+
+        await using var tx = await data.Begin();
+        var session = await data.GetSession(token.Session);
+        await tx.CommitAsync();
+        if (session is not { StudentId: null, EmployeeId: { } employee } ||
+            session.AccountId != token.Subject)
+            return null;
+
+        var deadline = DateTime.SpecifyKind(session.DeadlineUtc, DateTimeKind.Utc);
+        return new(token.Subject, token.Session, employee, token.Expires < deadline ? token.Expires : deadline);
     }
 
     internal async Task<(Guid Subject, Guid Session, DateTime Expires)?> Validate(string? raw)

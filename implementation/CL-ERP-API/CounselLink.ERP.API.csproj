@@ -9,6 +9,7 @@
   <ItemGroup>
     <InternalsVisibleTo Include="CounselLink.Hosted.Verification" />
     <Compile Include="../Shared/HostedStage.cs" Link="HostedStage.cs" />
+    <Compile Include="../Shared/RestrictedRuntime.cs" Link="RestrictedRuntime.cs" />
     <InternalsVisibleTo Include="CounselLink.Hosted" />
     <PackageReference Include="Dapper" Version="2.1.89" />
     <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.1" />

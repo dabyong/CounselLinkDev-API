@@ -15,7 +15,7 @@ public class ReportsController : ControllerBase
     public ReportsController(IReportRepository repository) => _repository = repository;
     private int[] Authorized => (int[])HttpContext.Items[CounselingAccessFilter.ReportCaseIds]!;
 
-    /// <summary>GET /api/reports/monthly/completed -> dbo.sp_GenerateMonthlyReport_CompletedAppointments</summary>
+    /// <summary>Returns completed appointments grouped by historical department within the authorized record set.</summary>
     [CounselingAccess(CounselingPolicy.Report)]
     [HttpGet("monthly/completed")]
     public async Task<IActionResult> Completed([FromQuery] MonthlyReportFilterDto filter)

@@ -20,22 +20,48 @@ internal static class PortalContext
         var actor=request.Actor;
         var mode="student";
         string[] capabilities=["appointments.self","booking.self","notifications.self"];
+        string[] managementDepartments=[];
         PortalAssignment[] assignments=[];
+        var directTransfers=ConfirmedTransfers.Enabled(http.RequestServices.GetRequiredService<IConfiguration>());
+        string[] transferDepartments=[];
+        int? transferYear=null;
         if (!actor.Student)
         {
             var service=await authority.Facts(request.Token,"employee_service",actor.Id,ct);
             if (service is null) return Results.StatusCode(503);
             if (!CounselingScope.Active(service)) return Results.StatusCode(403);
             var year=CounselingScope.AcademicYear(service.AsOf);
-            var management=await scope.GrantedDepartments(actor.Account,"portal_director",year,ct);
+            Task<string[]> DepartmentsForPortal(string capability,int schoolYear,CancellationToken token) =>
+                CounselLink.Hosting.RestrictedRuntime.DirectorRevision(http.RequestServices.GetRequiredService<IConfiguration>())
+                    ? scope.DirectorDepartments(actor.Account,capability,schoolYear,token)
+                    : scope.GrantedDepartments(actor.Account,capability,schoolYear,token);
+            var management=await DepartmentsForPortal("portal_director",year,ct);
             if (management.Length>0)
             {
                 mode="director";
+                managementDepartments=ManagementStore.Departments.Intersect(management,StringComparer.Ordinal).ToArray();
                 var controls=new List<string>();
                 foreach (var (grant,label) in new[] { ("director_roster","roster.read"),("director_assignments","assignments.read"),("director_aggregate","reports.aggregate") })
-                    if ((await scope.GrantedDepartments(actor.Account,grant,year,ct)).Intersect(management,StringComparer.Ordinal).Any())
+                    if ((await DepartmentsForPortal(grant,year,ct)).Intersect(management,StringComparer.Ordinal).Any())
                         controls.Add(label);
                 capabilities=controls.ToArray();
+                // Advisory projection only. The direct command still performs its own live, locked authorization.
+                // Preserve the current fictional Director restriction; never derive permission from the UI.
+                if (directTransfers && actor.Id=="EMP0307")
+                {
+                    var read=await DepartmentsForPortal("director_confirmed_work_read",year,ct);
+                    var write=await DepartmentsForPortal(ConfirmedTransfers.Capability,year,ct);
+                    var eligible=new List<string>();
+                    foreach (var department in ManagementStore.Departments.Intersect(management,StringComparer.Ordinal)
+                        .Intersect(read,StringComparer.Ordinal).Intersect(write,StringComparer.Ordinal))
+                    {
+                        if (await authority.DirectorFacts(request.Token,null,department,year,null,null,"director_confirmed_work_read",ct) is not null &&
+                            await authority.DirectorFacts(request.Token,null,department,year,null,null,ConfirmedTransfers.Capability,ct) is not null)
+                            eligible.Add(department);
+                    }
+                    transferDepartments=eligible.ToArray();
+                    if (transferDepartments.Length>0) transferYear=year;
+                }
             }
             else
             {
@@ -47,7 +73,9 @@ internal static class PortalContext
                 if (assignments.Length>0)
                 {
                     controls.AddRange(["appointments.cases","schedule.self","reports.cases"]);
-                    foreach (var (grant,label) in new[] { ("clinical_read","clinical.read"),("clinical_completion","clinical.complete") })
+                    foreach (var (grant,label) in new[] { ("clinical_read","clinical.read"),("clinical_completion","clinical.complete"),
+                        ("clinical_followup","clinical.followup"),("clinical_handoff_authorize","clinical.handoff.authorize"),
+                        ("clinical_handoff_accept","clinical.handoff.accept"),("legacy_clinical_write","clinical.assessments.write") })
                         if ((await scope.GrantedDepartments(actor.Account,grant,year,ct))
                             .Intersect(assignments.Select(a=>a.DepartmentCode),StringComparer.Ordinal).Any()) controls.Add(label);
                 }
@@ -55,7 +83,10 @@ internal static class PortalContext
             }
         }
         await audit.Write(http,"portal-context","allowed",actor);
-        return Results.Ok(new { mode,capabilities,assignments });
+        return Results.Ok(new { mode,capabilities,assignments,managementDepartments,rev11=new {
+            inboxAvailable=directTransfers && mode is ("student" or "counselor" or "unassignedCounselor"),
+            directorYear=transferYear,directorDepartments=transferDepartments
+        } });
     }
 
     private sealed record PortalAssignment(DateOnly SchoolYearStart,string DepartmentCode,string? ProgramCode,int? GradeOrYearLevel);

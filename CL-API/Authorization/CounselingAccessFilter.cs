@@ -171,9 +171,8 @@ internal sealed class CounselingAccessFilter(AuthorityClient authority, Counseli
             context.HttpContext.Items[ReportOwner] = actor.Id;
             return await CaseReadSet(context, request, year, actor.Id, fact => assigned.Any(a => CounselingScope.Matches(a, fact)));
         }
-        if (policy == CounselingPolicy.Historical) return 404;
-        if (policy == CounselingPolicy.StudentOrHistorical)
-            return await CounselorHistory(context, request);
+        if (policy is CounselingPolicy.Historical or CounselingPolicy.StudentOrHistorical)
+            return await CounselorHistory(context, request, legacy:policy == CounselingPolicy.Historical);
         if (operation.ControllerName == "CounselorRecords")
         {
             var date = new DateTime(year,8,1);
@@ -232,12 +231,13 @@ internal sealed class CounselingAccessFilter(AuthorityClient authority, Counseli
         return 503;
     }
 
-    private async Task<int> CounselorHistory(ActionExecutingContext context, VerifiedRequest request)
+    private async Task<int> CounselorHistory(ActionExecutingContext context, VerifiedRequest request, bool legacy)
     {
         var values = context.ActionArguments;
         if (!Bind(values,"employeeId",request.Actor.Id)) return 404;
         var ct = context.HttpContext.RequestAborted;
-        var rows = await scope.ProposalHistory(request.Actor.Id, values.BoundValue("appointmentId") as int?, ct);
+        var rows = legacy ? await scope.LegacyHistory(request.Actor.Id, ct) :
+            await scope.ProposalHistory(request.Actor.Id, values.BoundValue("appointmentId") as int?, ct);
         if (rows.Length > 256) return 503;
         var allowed = new List<int>();
         foreach (var group in rows.GroupBy(row => (row.Student, Year: CounselingScope.AcademicYear(DateOnly.FromDateTime(row.OriginalStart)))))
@@ -250,7 +250,9 @@ internal sealed class CounselingAccessFilter(AuthorityClient authority, Counseli
             if (candidates.Length == 0 || candidates.Select(f => (f.DepartmentCode,f.ProgramCode,f.Grade)).Distinct().Count() != 1) continue;
             if (await scope.HasGrant(request.Actor.Account,"history_read",group.Key.Year,candidates[0].DepartmentCode,ct))
                 foreach (var row in group)
-                    if ((await scope.HistoricalAssignments(request.Actor.Id,row.OriginalStart,ct)).Any(a => CounselingScope.Matches(a,candidates[0])))
+                    if ((!legacy || candidates.Any(f=>f.EnrollmentId==row.Enrollment && f.DepartmentCode==row.Department &&
+                            f.ProgramCode==row.Program && f.Grade==row.Grade)) &&
+                        (await scope.HistoricalAssignments(request.Actor.Id,row.OriginalStart,ct)).Any(a => CounselingScope.Matches(a,candidates[0])))
                         allowed.Add(row.HistoryId);
         }
         context.HttpContext.Items[HistoryIds] = allowed.ToArray();

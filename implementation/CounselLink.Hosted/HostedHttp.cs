@@ -76,7 +76,9 @@ internal static class HostedHttp
         app.UseWhen(context => GetModule(context.GetEndpoint(), context.Request.Path) == Module.Counseling,
             branch => branch.Use(PolicyGate.Invoke));
 
-        SimpleLogin.Map(app.MapGroup("").WithMetadata(new ModuleOwner(Module.Authority)));
+        var authority = app.MapGroup("").WithMetadata(new ModuleOwner(Module.Authority));
+        SimpleLogin.Map(authority);
+        if (app.Configuration["DirectorIntegration:Enabled"] == "true") LegacyDirectorPortal.Map(authority);
         CounselingModule.Map(app.MapGroup("").WithMetadata(new ModuleOwner(Module.Counseling)), app.Configuration,
             remoteWorkloads: false);
         app.MapControllers();

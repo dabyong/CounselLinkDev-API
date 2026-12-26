@@ -13,7 +13,7 @@ namespace CounselLink.Erp.Portal;
 
 internal sealed class PortalRoute;
 
-internal static class PortalEndpoints
+internal static partial class PortalEndpoints
 {
     internal const string Scheme="phase5e-portal";
     private const string PendingCookie="__Host-CLPortalPending";
@@ -24,6 +24,11 @@ internal static class PortalEndpoints
         var group=app.MapGroup("/guidance").WithMetadata(new PortalRoute());
         group.MapGet("/",PortalHarness.Page);
         group.MapGet("/harness.js",PortalHarness.Script);
+        // Separate entry points; no SPA fallback can capture /auth, /api, issuer or unknown routes.
+        group.MapGet("/erp/",(HttpContext http,PortalStore store,AuthorityData data,PortalUpstreams upstream)=>Shell(http,store,data,upstream,false));
+        group.MapGet("/student/",(HttpContext http,PortalStore store,AuthorityData data,PortalUpstreams upstream)=>Shell(http,store,data,upstream,true));
+        group.MapGet("/erp/{asset}",(HttpContext http,string asset)=>PortalShells.Asset(http,false,asset));
+        group.MapGet("/student/{asset}",(HttpContext http,string asset)=>PortalShells.Asset(http,true,asset));
         group.MapGet("/auth/csrf",Csrf).RequireRateLimiting("credentials");
         group.MapPost("/auth/start",Start).RequireRateLimiting("credentials");
         group.MapPost("/auth/callback",Callback).RequireRateLimiting("credentials");
@@ -71,6 +76,38 @@ internal static class PortalEndpoints
         if (!PortalStore.ValidHandle(handle)) return null;
         http.User=auth.Principal!;
         return handle;
+    }
+
+    private const string EpochHeader="X-CL-Guidance-Epoch";
+
+    private static bool CookieOnly(HttpContext http) =>
+        !PortalShells.Enabled(http.RequestServices.GetRequiredService<IConfiguration>()) ||
+        !http.Request.Headers.ContainsKey("Authorization");
+
+    private static bool MatchEpoch(HttpContext http,string handle)
+    {
+        if (!CookieOnly(http)) return false;
+        var supplied=http.Request.Headers[EpochHeader];
+        // Keep the existing harness contract when the new shell is disabled. Once enabled,
+        // all authenticated operations must be bound to the bootstrap generation.
+        if (supplied.Count==0) return !PortalShells.Enabled(http.RequestServices.GetRequiredService<IConfiguration>());
+        return supplied.Count==1 && string.Equals(supplied[0],PortalStore.BrowserEpoch(handle),StringComparison.Ordinal);
+    }
+
+    private static async Task<IResult> Shell(HttpContext http,PortalStore store,AuthorityData data,PortalUpstreams upstream,bool student)
+    {
+        if (!PortalShells.Enabled(http.RequestServices.GetRequiredService<IConfiguration>())) return Results.NotFound();
+        if (!SameOrigin(http,upstream,false) || !CookieOnly(http) || http.Request.QueryString.HasValue) return Results.StatusCode(403);
+        var handle=await BrowserHandle(http);
+        if (handle is null) return Redirect(http,"/guidance/");
+        return await WithTicket(store,handle,async ticket=>
+        {
+            if (!await Live(ticket,data)) return await Close(http,store,handle,ticket,data,401);
+            if (ticket!.Student!=student) return Redirect(http,"/guidance/");
+            var canonical=student ? "/guidance/student/" : "/guidance/erp/";
+            if (http.Request.Path.Value!=canonical) return Redirect(http,canonical);
+            return PortalShells.Index(http,student);
+        });
     }
 
     private static bool SameOrigin(HttpContext http, PortalUpstreams upstream, bool requireOrigin)
@@ -226,6 +263,7 @@ internal static class PortalEndpoints
     {
         var handle=await BrowserHandle(http);
         if (!await CheckCsrf(http,csrf,upstream)) return Results.StatusCode(403);
+        if (handle is not null && !MatchEpoch(http,handle)) return Results.Unauthorized();
         return handle is null ? Results.NoContent() : await WithTicket(store,handle,ticket=>Close(http,store,handle,ticket,data));
     }
 
@@ -264,7 +302,7 @@ internal static class PortalEndpoints
         IAntiforgery csrf, PortalUpstreams upstream)
     {
         var handle=await BrowserHandle(http);
-        if (handle is null) return Results.Unauthorized();
+        if (handle is null || !MatchEpoch(http,handle)) return Results.Unauthorized();
         if (!await CheckCsrf(http,csrf,upstream)) return Results.StatusCode(403);
         return await WithTicket(store,handle,async ticket =>
         {
@@ -290,7 +328,7 @@ internal static class PortalEndpoints
         IAntiforgery csrf, Func<Session,Task<IResult>> operation)
     {
         var handle = await BrowserHandle(http);
-        if (handle is null) return Results.Unauthorized();
+        if (handle is null || !MatchEpoch(http,handle)) return Results.Unauthorized();
         if (!await CheckCsrf(http,csrf,upstream)) return Results.StatusCode(403);
         if (http.Request.QueryString.HasValue) return Results.BadRequest();
         return await WithTicket(store,handle,async ticket =>
@@ -309,13 +347,13 @@ internal static class PortalEndpoints
     }
 
     [System.Text.Json.Serialization.JsonUnmappedMemberHandling(System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow)]
-    private sealed record StepUpSelection(Guid PreviewId);
+    private sealed record StepUpSelection(Guid PreviewId,string? Password=null);
 
     private static async Task<IResult> DirectorStepUp(HttpContext http, PortalStore store, AuthorityData data,
-        PortalUpstreams upstream, IAntiforgery csrf, PrivilegedPasskeys passkeys,StepUpSelection selection)
+        PortalUpstreams upstream, IAntiforgery csrf, PrivilegedPasskeys passkeys,Passwords passwords,StepUpSelection selection)
     {
         var handle=await BrowserHandle(http);
-        if (handle is null) return Results.Unauthorized();
+        if (handle is null || !MatchEpoch(http,handle)) return Results.Unauthorized();
         if (!await CheckCsrf(http,csrf,upstream)) return Results.StatusCode(403);
         if (selection.PreviewId==Guid.Empty || http.Request.QueryString.HasValue) return Results.BadRequest();
         return await WithTicket(store,handle,async ticket =>
@@ -326,12 +364,25 @@ internal static class PortalEndpoints
             if (grant is null) return await Close(http,store,handle,ticket,data,401);
             // CL may call the issuer to check the live actor and ERP facts.
             // This request must precede the local issuer transaction.
-            var command=await upstream.DirectorPreview(grant.AccessToken,selection.PreviewId,http.RequestAborted);
+            var (command,conflict)=await upstream.DirectorPreview(grant.AccessToken,selection.PreviewId,
+                DirectorPhase26Conflicts.Enabled(http),http.RequestAborted);
+            if (conflict is not null) return Results.Json(new { code=conflict },statusCode:409);
             if (command is null || !command.Valid()) return Results.StatusCode(403);
             await using var tx=await data.Begin();
             var session=await IssuerSession(http,data);
             if (session is null || session.SessionId!=ticket.IssuerSession || session.AccountId!=ticket.Account ||
                 session.EmployeeId!=ticket.Alias) return Results.Unauthorized();
+            if (command.Operation=="execute_confirmed_transfer" ||
+                ticket.Alias=="EMP0307" && PortalShells.Enabled(http.RequestServices.GetRequiredService<IConfiguration>()))
+            {
+                if (ticket.Alias!="EMP0307" || selection.Password is not { Length:>0 and <=256 })
+                    return Results.StatusCode(403);
+                var account=await data.GetAccount(session.Alias);
+                if (passwords.Verify(account?.PasswordHash,selection.Password)==Microsoft.AspNetCore.Identity.PasswordVerificationResult.Failed ||
+                    account is not { State:"ACTIVE" } || account.AccountId!=session.AccountId)
+                    return Results.StatusCode(403);
+            }
+            else if (selection.Password is not null) return Results.BadRequest();
             var result=await passkeys.Options(http,session,false,command);
             await tx.CommitAsync();
             return result;
@@ -355,7 +406,7 @@ internal static class PortalEndpoints
 
     private static async Task<IResult> Bootstrap(HttpContext http,PortalStore store,AuthorityData data,PortalUpstreams upstream,IAntiforgery csrf)
     {
-        if (!SameOrigin(http,upstream,false)) return Results.StatusCode(403);
+        if (!SameOrigin(http,upstream,false) || !CookieOnly(http)) return Results.StatusCode(403);
         var handle=await BrowserHandle(http);
         if (handle is null || http.Request.QueryString.HasValue) return Results.Unauthorized();
         return await WithTicket(store,handle,async ticket =>
@@ -369,17 +420,24 @@ internal static class PortalEndpoints
             }
             catch (Exception ex) when (Unavailable(ex)) { return await Close(http,store,handle,ticket,data,503); }
             if (erp is null || counseling is null) return await Close(http,store,handle,ticket,data,401);
-            return await PortalBootstrap.Read(http,ticket!,erp,counseling,upstream,csrf);
+            return await PortalBootstrap.Read(http,ticket!,erp,counseling,upstream,csrf,handle);
         });
     }
 
     private static async Task<IResult> Business(HttpContext http,PortalStore store,AuthorityData data,PortalUpstreams upstream,IAntiforgery csrf)
     {
         var handle=await BrowserHandle(http);
-        if (handle is null) return Results.Unauthorized();
+        if (handle is null || !MatchEpoch(http,handle)) return Results.Unauthorized();
         var isGet=HttpMethods.IsGet(http.Request.Method);
         if (!SameOrigin(http,upstream,!isGet) || !isGet && !await CheckCsrf(http,csrf,upstream)) return Results.StatusCode(403);
-        if (PortalRoutes.Select(http.Request) is not { } forwarding) return Results.NotFound();
+        if (http.Request.Path.Value is "/guidance/api/counseling/api/director/v1/work-items" or
+            "/guidance/api/counseling/api/director/v1/confirmed-work-items" or
+            "/guidance/api/counseling/api/director/v1/active-cases" or
+            "/guidance/api/counseling/api/director/v1/confirmed-transfer-destinations" or
+            "/guidance/api/counseling/api/director/v1/confirmed-transfers" or
+            "/guidance/api/counseling/api/confirmed-transfers/v2/notifications")
+            http.Response.Headers.CacheControl="no-store";
+        if (PortalRoutes.Select(http.Request,protectedPortal:true) is not { } forwarding) return Results.NotFound();
         var body=!forwarding.Erp && (forwarding.Path.StartsWith("api/director/v1/commands/",StringComparison.Ordinal) ||
                                    forwarding.Path.StartsWith("api/clinical/v1/commands/",StringComparison.Ordinal))
             ? (Accepted:http.Request.ContentLength is null or 0 && !http.Request.Headers.ContainsKey("Transfer-Encoding"),Payload:(byte[]?)null)
@@ -401,6 +459,11 @@ internal static class PortalEndpoints
                 var json=JsonDocument.Parse(await result.Content.ReadAsStringAsync(http.RequestAborted));
                 using (json) return Results.Json(json.RootElement.Clone(),statusCode:status);
             }
+            if (status==409 && !isGet && !forwarding.Erp &&
+                (forwarding.Path=="api/director/v1/previews" || forwarding.Path.StartsWith("api/director/v1/commands/",StringComparison.Ordinal)) &&
+                DirectorPhase26Conflicts.Enabled(http) &&
+                await DirectorPhase26Conflicts.Read(result.Content,http.RequestAborted) is { } conflict)
+                return Results.Json(new { code=conflict },statusCode:409);
             if (status is not (400 or 403 or 404 or 409 or 429 or 503)) status=503;
             return Results.Json(new { code=status==503 && !isGet ? "outcome_uncertain" : "request_refused" },statusCode:status);
         });

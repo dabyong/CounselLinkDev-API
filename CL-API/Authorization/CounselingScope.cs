@@ -10,7 +10,8 @@ namespace CounselLink.API.Authorization;
 internal sealed record Assignment(string Department, string? Program, int? Grade, DateTime Year);
 internal sealed record ScopedCase(int AppointmentId, string Student);
 internal sealed record BookingAssignment(string Employee, string Department, string? Program, int? Grade, DateTime Year);
-internal sealed record ProposalParticipation(int HistoryId, string Student, DateTime OriginalStart);
+internal sealed record ProposalParticipation(int HistoryId, string Student, DateTime OriginalStart,
+    int? Enrollment, string? Department, string? Program, int? Grade);
 internal enum ChildSelector { Session, Assessment, FollowUp, Decision }
 
 internal sealed class CounselingScope(IDbConnectionFactory connections)
@@ -56,6 +57,15 @@ internal sealed class CounselingScope(IDbConnectionFactory connections)
             WHERE AccountID=@Account AND Capability=@Capability AND SchoolYearStart=@Year AND DepartmentCode=@Department
               AND GrantedUtc<=SYSUTCDATETIME() AND RevokedUtc IS NULL AND (e.GrantId IS NULL OR e.ExpiresUtc>SYSUTCDATETIME());
             """, new { Account = account, Capability = capability, Year = year, Department = department }, cancellationToken: ct)) == 1;
+    }
+
+    internal async Task<string[]> DirectorDepartments(Guid account,string capability,int year,CancellationToken ct)
+    {
+        using var db=connections.CreateConnection();
+        return (await db.QueryAsync<string>(new CommandDefinition("""
+            SELECT DepartmentCode FROM clauth.DirectorScope(@account)
+            WHERE Capability=@capability AND SchoolYearStart=@year;
+            """,new { account,capability,year },cancellationToken:ct))).ToArray();
     }
 
     internal async Task<string[]> GrantedDepartments(Guid account, string capability, int year, CancellationToken ct)
@@ -178,7 +188,8 @@ internal sealed class CounselingScope(IDbConnectionFactory connections)
         using var db = connections.CreateConnection();
         return (await db.QueryAsync<ProposalParticipation>(new CommandDefinition("""
             SELECT TOP(257) h.RescheduleHistoryID AS HistoryId,h.ProposalStudentID AS Student,
-                           h.OriginalStartDateTime AS OriginalStart
+                           h.OriginalStartDateTime AS OriginalStart,CAST(NULL AS int) AS Enrollment,
+                           CAST(NULL AS varchar(10)) AS Department,CAST(NULL AS varchar(10)) AS Program,CAST(NULL AS int) AS Grade
             FROM dbo.AppointmentRescheduleHistory h WITH(HOLDLOCK)
             JOIN dbo.Appointment a WITH(HOLDLOCK) ON a.AppointmentID=h.AppointmentID AND a.IDNumber=h.ProposalStudentID
             WHERE h.ProposalCounselorID=@Employee AND h.OriginalStartDateTime IS NOT NULL
@@ -186,6 +197,27 @@ internal sealed class CounselingScope(IDbConnectionFactory connections)
             ORDER BY h.RescheduleHistoryID;
             """, new { Employee = Id(counselor), Appointment = appointment }, cancellationToken: ct))).ToArray();
     }
+
+    internal async Task<ProposalParticipation[]> LegacyHistory(string counselor, CancellationToken ct)
+    {
+        using var db = connections.CreateConnection();
+        return (await db.QueryAsync<ProposalParticipation>(new CommandDefinition("""
+            SELECT TOP(257) s.ScheduleID AS HistoryId,e.StudentId AS Student,
+                CONVERT(datetime2,e.OriginalDate) AS OriginalStart,e.EnrollmentId AS Enrollment,e.Department,e.Program,e.Grade
+            FROM dbo.AppointmentSchedule s
+            """ + LegacyHistoryOwner + """
+            ORDER BY s.ScheduleID;
+            """, new { Employee = Id(counselor) }, cancellationToken: ct))).ToArray();
+    }
+
+    // Legacy rows have no author. Require verified original ownership without any intervening owner event.
+    internal const string LegacyHistoryOwner = """
+        JOIN dbo.Appointment a ON a.AppointmentID=s.AppointmentID
+        JOIN clauth.AppointmentScopeEvidence e ON e.AppointmentId=a.AppointmentID AND e.StudentId=a.IDNumber
+        WHERE a.EmployeeID=@Employee AND e.OriginalEmployeeId=@Employee
+          AND a.ProgramOrCourse=e.Program AND a.GradeOrYearLevel=e.Grade
+          AND NOT EXISTS (SELECT 1 FROM clauth.AppointmentOwnerEvent o WHERE o.AppointmentId=a.AppointmentID)
+        """ + "\n";
 
     internal static bool Matches(Assignment assignment, EnrollmentFact fact) =>
         assignment.Year == new DateTime(fact.StartYear, 8, 1) && assignment.Department == fact.DepartmentCode &&

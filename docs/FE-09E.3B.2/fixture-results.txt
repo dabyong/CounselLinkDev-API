@@ -1,0 +1,8 @@
+PASS source check: protected-only exact GET rule
+PASS source check: only requested or confirmed selector
+PASS source check: combined-catalog registration
+PASS source check: existing operations and R4A flag guard
+PASS source check: independent list capability
+PASS source check: live grant and authority recheck
+PASS source check: existing scope lock and serializable read
+No C# compilation, SQL, or HTTP verification executed.

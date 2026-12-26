@@ -13,7 +13,8 @@ internal static class DisposableHost
 
     internal static void Configure(WebApplicationBuilder builder)
     {
-        if (!builder.Environment.IsEnvironment("Synthetic") || builder.Configuration["Phase5D:Enabled"] != "true" ||
+        var restricted = RestrictedRuntime.Enabled(builder.Configuration);
+        if ((!builder.Environment.IsEnvironment("Synthetic") && !restricted) || builder.Configuration["Phase5D:Enabled"] != "true" ||
             !Framework(typeof(object), "Microsoft.NETCore.App") ||
             !Framework(typeof(WebApplication), "Microsoft.AspNetCore.App") ||
             !Uri.TryCreate(builder.Configuration["Phase5D:Endpoint"], UriKind.Absolute, out var address) ||
@@ -21,11 +22,13 @@ internal static class DisposableHost
             address.AbsolutePath != "/" || address.UserInfo.Length + address.Query.Length + address.Fragment.Length != 0)
             throw new InvalidOperationException("The guarded Phase 5D HTTPS runtime is required.");
 
-        var connection = new SqlConnectionStringBuilder(builder.Configuration.GetConnectionString("DefaultConnection"));
-        if (connection.InitialCatalog != Database || connection.DataSource != @"lpc:.\CLSTAGING" ||
+        var connection = new SqlConnectionStringBuilder(restricted
+            ? RestrictedRuntime.Connection(builder.Configuration, erp: false, enlist: true)
+            : builder.Configuration.GetConnectionString("DefaultConnection"));
+        if (!restricted && (connection.InitialCatalog != Database || connection.DataSource != @"lpc:.\CLSTAGING" ||
             !connection.IntegratedSecurity || connection.AttachDBFilename.Length != 0 ||
             connection.UserID.Length + connection.Password.Length != 0 || connection.FailoverPartner.Length != 0 ||
-            connection.ConnectRetryCount != 0 || connection.MultipleActiveResultSets || !connection.Enlist || connection.TrustServerCertificate)
+            connection.ConnectRetryCount != 0 || connection.MultipleActiveResultSets || !connection.Enlist || connection.TrustServerCertificate))
             throw new InvalidOperationException("Counseling database connection refused.");
 
         var tls = X509CertificateLoader.LoadPkcs12FromFile(
@@ -57,9 +60,13 @@ internal static class DisposableHost
     internal static async Task CheckSql(IConfiguration configuration)
     {
         var hosted = HostedStage.Enabled(configuration);
-        await using var connection = new SqlConnection(hosted
-            ? HostedStage.Connection(configuration, enlist: true)
-            : configuration.GetConnectionString("DefaultConnection"));
+        var restricted = RestrictedRuntime.Enabled(configuration);
+        var binding = restricted ? RestrictedRuntime.Connection(configuration, erp: false, enlist: true)
+            : hosted ? HostedStage.Connection(configuration, enlist: true)
+            : configuration.GetConnectionString("DefaultConnection");
+        await using var connection = new SqlConnection(binding);
+        if (restricted)
+            await RestrictedRuntime.VerifySql(connection, erp: false);
         if (hosted)
         {
             await connection.OpenAsync();
@@ -70,7 +77,7 @@ internal static class DisposableHost
             WHERE class=0 AND name='CounselLink.SyntheticStaging'
               AND CONVERT(varchar(36),value)='058bc56c-9362-4bb0-8881-80063647dc7a'
               AND EXISTS(SELECT 1 FROM sys.extended_properties WHERE class=0 AND name='CounselLink.CombinedSynthetic' AND CONVERT(varchar(36),value)='e4475aa9-0ccc-42e4-b319-960cf3ee86fd')
-              AND (@hosted=1 OR (DB_NAME()='CounselLinkDev'
+              AND (@hosted=1 OR @restricted=1 OR (DB_NAME()='CounselLinkDev'
               AND CONVERT(sysname,SERVERPROPERTY('InstanceName'))='CLSTAGING'
               AND CONVERT(varchar(32),SERVERPROPERTY('ProductVersion'))='15.0.4510.2'
               AND CONVERT(int,SERVERPROPERTY('ProductMajorVersion'))=15
@@ -102,7 +109,47 @@ internal static class DisposableHost
                          AND CONVERT(varchar(16),value)='9A.1B')
               AND EXISTS(SELECT 1 FROM sys.databases WHERE database_id=DB_ID() AND compatibility_level=150
                          AND is_trustworthy_on=0 AND is_db_chaining_on=0)
-              AND (SELECT COUNT(*) FROM clauth.SchemaMigration)=7
+              AND ((@restricted=0 AND (SELECT COUNT(*) FROM clauth.SchemaMigration)=9)
+                  OR (@restricted=1 AND (SELECT COUNT(*) FROM clauth.SchemaMigration)=10
+                      AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='010-r4b-confirmed-transfer-authority'
+                       AND ScriptSha256=0xB380865871DD4729088DD035182C09B8BBF3F45871F876FCA48EE267D3E4CAEF))
+                  OR (@restricted=1 AND (SELECT COUNT(*) FROM clauth.SchemaMigration)=11
+                      AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='010-r4b-confirmed-transfer-authority'
+                       AND ScriptSha256=0xB380865871DD4729088DD035182C09B8BBF3F45871F876FCA48EE267D3E4CAEF)
+                      AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='011-r4b-confirmed-transfer-workflow'
+                       AND ScriptSha256=0xDE39D6AECDD4252D9EA2C49776B94E57C5ACD36DD7906988957069B2271B20FE))
+                  OR (@restricted=1 AND ((@directorRevision=0 AND (SELECT COUNT(*) FROM clauth.SchemaMigration)=12)
+                      OR (@directorRevision=1 AND (SELECT COUNT(*) FROM clauth.SchemaMigration)=17
+                          AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='017-schoolwide-director'
+                            AND ScriptSha256=0xDB2B599D26282E2CD313184681EF3E570D9AB7D81CB373572D6353B6CA611735)
+                          AND HAS_PERMS_BY_NAME('clauth.DirectorScope','OBJECT','SELECT')=1
+                          AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='016-director-dashboard-service-boundary'
+                            AND ScriptSha256=0x1B9EEE9D9D8C237A67561193E6CAA347194ADF8123E38E756CF7A6B4AAC80DC9)
+                          AND HAS_PERMS_BY_NAME('clauth.CheckDirectorDashboardService','OBJECT','EXECUTE')=1
+                          AND ISNULL(HAS_PERMS_BY_NAME('directory.Office','OBJECT','SELECT'),0)=0
+                          AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='015-director-phase26-reads'
+                            AND ScriptSha256=0xE3E2AE7DB3FDABF7A709B31814DE58F403DEE01C99F12B2E4B22D75CBC5CB08B)
+                          AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='014-director-phase2-erp-boundary'
+                            AND ScriptSha256=0xD919448E267A0017937CA5C3B10515360ADDE5626683A1F8D3012FF89B597C7C)
+                          AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='013-director-phase2'
+                            AND ScriptSha256=0x89F6B7C048B637860060D21ABF7C65FAEDFB08D60877E6C45296021FBF9B91D0)))
+                      AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='010-r4b-confirmed-transfer-authority'
+                       AND ScriptSha256=0xB380865871DD4729088DD035182C09B8BBF3F45871F876FCA48EE267D3E4CAEF)
+                      AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='011-r4b-confirmed-transfer-workflow'
+                       AND ScriptSha256=0xDE39D6AECDD4252D9EA2C49776B94E57C5ACD36DD7906988957069B2271B20FE)
+                      AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='012-rev11-direct-confirmed-transfer'
+                       AND ScriptSha256=0x4AE642266FA46D1A2949CD55887D5E7082372F7818E1932EE9CCAA74C8C28531)))
+              AND (@workflow=0 OR (EXISTS(SELECT 1 FROM clauth.SchemaMigration
+                WHERE VersionKey='012-rev11-direct-confirmed-transfer' AND ScriptSha256=0x4AE642266FA46D1A2949CD55887D5E7082372F7818E1932EE9CCAA74C8C28531)
+                AND HAS_PERMS_BY_NAME('clauth.ExecuteDirectConfirmedTransfer','OBJECT','EXECUTE')=1
+                AND HAS_PERMS_BY_NAME('clauth.ReadDirectConfirmedTransfers','OBJECT','EXECUTE')=1
+                AND HAS_PERMS_BY_NAME('clauth.ReadDirectConfirmedTransferNotices','OBJECT','EXECUTE')=1
+                AND ISNULL(HAS_PERMS_BY_NAME('clauth.CreateConfirmedTransfer','OBJECT','EXECUTE'),0)=0
+                AND ISNULL(HAS_PERMS_BY_NAME('clauth.DecideConfirmedTransfer','OBJECT','EXECUTE'),0)=0
+                AND ISNULL(HAS_PERMS_BY_NAME('clauth.ReadConfirmedTransferReconcile','OBJECT','EXECUTE'),0)=0
+                AND ISNULL(HAS_PERMS_BY_NAME('clauth.ReadConfirmedTransfers','OBJECT','EXECUTE'),0)=0
+                AND ISNULL(HAS_PERMS_BY_NAME('clauth.ReadConfirmedTransferNotices','OBJECT','EXECUTE'),0)=0
+                AND ISNULL(HAS_PERMS_BY_NAME('clauth.CheckDirectConfirmedTransferAuthority','OBJECT','EXECUTE'),0)=0))
               AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='001-counseling-authorization'
                 AND ScriptSha256=0xC0EE6407BFAFC725182F29981CB72E48A106083DDA03C595289DA0581E6D31DF)
               AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='002-clinical-authorization'
@@ -116,8 +163,12 @@ internal static class DisposableHost
               AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='006-clinical-case-responsibility'
                   AND ScriptSha256=0x544F3192A5C0426F59D23317A8A272F20566491F5AE30D0C8E3ECB84818713B4)
               AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='007-configurable-scheduling'
-                  AND ScriptSha256=0xAF0F83A0D6E71B9D48D99A55CD104D6805027A9DA46E7695FE83DCC3069F127A);
-            """, new { hosted });
+                  AND ScriptSha256=0xAF0F83A0D6E71B9D48D99A55CD104D6805027A9DA46E7695FE83DCC3069F127A)
+              AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='008-r1a-clinical-completion-integrity'
+                  AND ScriptSha256=0x6C64297522F41F564CABEDAD37A0B1AC781E77F2671B4E13FCA0AF95E438D30D)
+              AND EXISTS(SELECT 1 FROM clauth.SchemaMigration WHERE VersionKey='009-r1b-historical-department-ownership'
+                  AND ScriptSha256=0x5F3D5FC08F48753D02E0C065827D7AE54F8E130D372FE90092E179CFC951DFB5);
+            """, new { hosted, restricted, directorRevision = RestrictedRuntime.DirectorRevision(configuration), workflow = ConfirmedTransfers.Enabled(configuration) });
         if (valid != 1) throw new InvalidOperationException("Counseling startup fixture refused.");
         if (configuration["Phase73B:CaseTransfersEnabled"]!="true" &&
             await connection.ExecuteScalarAsync<bool>("""

@@ -1,0 +1,26 @@
+{
+  "items": [
+    {
+      "appointmentId": 77,
+      "employeeId": "EMP0302",
+      "date": "2026-12-09T00:00:00",
+      "start": "10:00:00",
+      "end": "10:30:00",
+      "allocated": true,
+      "version": "7874BF1427FA6A0F3F52EDAC04E2A75D18C3B4AB3FDB6D6EB25009C35072F24C",
+      "studentId": "0012AB3"
+    },
+    {
+      "appointmentId": 78,
+      "employeeId": "EMP0302",
+      "date": "2026-12-09T00:00:00",
+      "start": "11:00:00",
+      "end": "11:30:00",
+      "allocated": true,
+      "version": "F7ED42CA0BEBC751AA3FE0DB0480BFA12F3424BF249DAEF8893501F75AB73493",
+      "studentId": "0012AB3"
+    }
+  ],
+  "next": null,
+  "canReadStudentId": true
+}

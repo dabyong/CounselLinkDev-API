@@ -1,0 +1,15 @@
+{
+  "proposalId": "c9d2b784-6b24-4206-88c4-6cb350e6222a",
+  "appointmentId": 85,
+  "currentOwner": "EMP0301",
+  "destination": "EMP0302",
+  "currentCounselorName": "Caldera Fiction Staff",
+  "destinationCounselorName": "Delta Fiction Staff",
+  "appointmentDate": "2026-12-16T00:00:00",
+  "startTime": "10:00:00",
+  "endTime": "10:30:00",
+  "createdUtc": "2026-12-06T09:37:08.2581579",
+  "expiresUtc": "2026-12-06T11:36:08.2581579",
+  "state": "Expired",
+  "version": "000000000001405E"
+}

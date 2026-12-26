@@ -87,7 +87,9 @@ internal sealed class AuthorityData(ProtocolStore protocol, IConfiguration confi
     internal async Task<IDbContextTransaction> Begin()
     {
         await protocol.Database.OpenConnectionAsync();
-        if (HostedStage.Enabled(configuration))
+        if (RestrictedRuntime.Enabled(configuration))
+            await RestrictedRuntime.VerifySql(Db, erp: true);
+        else if (HostedStage.Enabled(configuration))
             await HostedStage.VerifySql(Db, configuration);
         else
             await Db.ExecuteAsync(new CommandDefinition(Guard, commandTimeout: 5));

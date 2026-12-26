@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseAppHost>false</UseAppHost>
+    <AspNetCoreHostingModel>InProcess</AspNetCoreHostingModel>
+    <RuntimeFrameworkVersion>10.0.15</RuntimeFrameworkVersion>
+    <RollForward>Disable</RollForward>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="CounselLink.Hosted.Verification" />
+    <ProjectReference Include="../../CL-API/CounselLink.API.csproj" />
+    <ProjectReference Include="../CL-ERP-API/CounselLink.ERP.API.csproj" />
+  </ItemGroup>
+</Project>

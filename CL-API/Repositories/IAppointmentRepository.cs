@@ -19,6 +19,7 @@ public interface IAppointmentRepository
     Task<WriteResult> AcceptRescheduleAsync(int id, string idNumber);
     Task<WriteResult> SetNoShowAsync(int id);
 
-    Task<IEnumerable<dynamic>> GetRescheduleHistoryAsync(string? employeeId);
+    Task<IEnumerable<dynamic>> GetRescheduleHistoryAsync(string employeeId, int[] authorized);
+    Task<WriteResult> EditConcernAsync(int id,string actor,bool student,EditAppointmentConcern detail);
     Task<IEnumerable<dynamic>> GetPermanentRescheduleHistoryAsync(int? appointmentId, string? employeeId, string? idNumber);
 }

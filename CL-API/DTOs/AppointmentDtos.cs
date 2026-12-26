@@ -2,6 +2,9 @@ using System.ComponentModel.DataAnnotations;
 
 namespace CounselLink.API.DTOs;
 
+[System.Text.Json.Serialization.JsonUnmappedMemberHandling(System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow)]
+public sealed record EditAppointmentConcern(int ConcernTypeID,string? ConcernDescription);
+
 /// <summary>
 /// Request payload for PUT /api/appointments/{id}. Property names match the
 /// dbo.spAppointment_Update parameters exactly (the appointment id comes from

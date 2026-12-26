@@ -43,8 +43,9 @@ internal sealed partial class DirectorManagement
                 own ? HandoffApprove : HandoffAccept,ct);
             if (live is not {Eligible:true} || !await store.CareScope(snapshot,request.Actor.Id,ManagementStore.Day(live.AsOf)))
                 return Results.NotFound();
-            return Results.Ok(new {caseId=id,version=snapshot.Version,
-                sessionId=own ? (int?)snapshot.SessionId : null,assessmentId=own ? (int?)snapshot.AssessmentId : null});
+            return Results.Ok(new {caseId=id,version=snapshot.Version,sourceEmployee=snapshot.Author,asOf=live.AsOf,
+                sessionId=own ? (int?)snapshot.SessionId : null,assessmentId=own ? (int?)snapshot.AssessmentId : null,
+                handoffs=await store.ClinicalHandoffs(id,request.Actor.Account)});
         },clinical:true);
 
     private async Task<IResult> DisclosedItem(HttpContext http,int id,string type,int item) =>

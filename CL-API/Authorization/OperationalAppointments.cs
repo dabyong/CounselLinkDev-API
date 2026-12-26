@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+using Dapper;
 using Microsoft.Data.SqlClient;
 
 namespace CounselLink.API.Authorization;
@@ -5,7 +7,9 @@ namespace CounselLink.API.Authorization;
 internal sealed record OperationalAppointment(int AppointmentId,string StudentId,int EnrollmentId,DateTime SchoolYear,
     string Department,string Program,int Grade,string? Owner,string? RecordedOwner,DateTime ServiceDate,
     TimeSpan SlotStart,TimeSpan SlotEnd,int Status,int Attendance,int Type,bool Consistent,string Version);
-internal sealed record QueueItem(int AppointmentId,string? EmployeeId,DateTime Date,TimeSpan Start,TimeSpan End,bool Allocated,string Version);
+internal sealed record QueueItem(int AppointmentId,string? EmployeeId,DateTime Date,TimeSpan Start,TimeSpan End,
+    bool Allocated,string Version,
+    [property: JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] string? StudentId);
 internal sealed record OperationalCount(string? EmployeeId,int Requested,int Confirmed);
 internal sealed record OperationalAudit(long Id,DateTime OccurredUtc,string Operation,string Department,
     string ReasonCode,Guid RequestId);
@@ -99,17 +103,29 @@ internal sealed partial class ManagementStore
     private const string CurrentQueue="""
         SELECT operational.AppointmentId,operational.Owner AS EmployeeId,operational.ServiceDate AS Date,
             operational.SlotStart AS Start,operational.SlotEnd AS [End],
-            CONVERT(bit,CASE WHEN operational.Owner IS NULL THEN 0 ELSE 1 END) AS Allocated,operational.Version
+            CONVERT(bit,CASE WHEN operational.Owner IS NULL THEN 0 ELSE 1 END) AS Allocated,operational.Version,
+            CASE WHEN @includeStudentId=1 THEN operational.StudentId END AS StudentId
         FROM (SELECT
         """;
 
-    internal Task<IEnumerable<QueueItem>> Queue(string department,int after,int limit) =>
+    private const string ConfirmedQueueConditions="""
+        AND operational.Owner IS NOT NULL
+        AND NOT EXISTS (SELECT 1 FROM dbo.AppointmentSchedule legacy
+            WHERE legacy.AppointmentId=operational.AppointmentId AND legacy.IsAcceptedByStudent=0)
+        AND NOT EXISTS (SELECT 1 FROM dbo.fnCL_ActiveV2Reservations(DATEADD(hour,8,SYSUTCDATETIME())) proposal
+            WHERE proposal.AppointmentId=operational.AppointmentId)
+        """;
+
+    internal Task<IEnumerable<QueueItem>> Queue(string department,int after,int limit,
+        bool confirmed=false,bool includeStudentId=false,string? studentId=null) =>
         Many<QueueItem>(CurrentQueue+" "+OperationalProjection+" "+OperationalFrom+" "+"""
         WHERE e.Department=@department AND e.SchoolYear=@Start AND e.AppointmentId>@after AND a.AppointmentDate IS NOT NULL
-           AND a.StartTime<a.EndTime) operational
-        WHERE operational.Consistent=1 AND operational.Type=1 AND operational.Status=1 AND operational.Attendance=1
+           AND a.StartTime<a.EndTime AND (@studentId IS NULL OR e.StudentId COLLATE Latin1_General_100_BIN2=@studentId)) operational
+        WHERE operational.Consistent=1 AND operational.Type=1 AND operational.Status=@status AND operational.Attendance=1
+        """+" "+(confirmed ? ConfirmedQueueConditions : "")+" "+"""
         ORDER BY operational.AppointmentId OFFSET 0 ROWS FETCH NEXT @limit ROWS ONLY;
-        """,new { department,after,limit,Start });
+        """,new { department,after,limit,Start,status=confirmed ? 2 : 1,includeStudentId,
+            studentId=new DbString { Value=studentId,IsAnsi=true,Length=7 } });
 
     internal Task<IEnumerable<OperationalCount>> Totals(string department) =>
         Many<OperationalCount>("""
@@ -235,7 +251,7 @@ internal sealed partial class DirectorManagement
         {
             var cap=endpoint switch
             {
-                "work-items"=>"director_work_review",
+                "work-items"=>RequestedWorkRead,
                 "workload"=>"director_workload_read",
                 "aggregate"=>"director_aggregate",
                 _=>"director_audit_read"
